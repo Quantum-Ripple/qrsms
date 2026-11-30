@@ -266,6 +266,7 @@ const openSubmenu = ref(null)
 
 function isActive(target) {
   if (!target?.name) return false
+  if (route.meta.activeNav === target.name) return true
 
   // School Fee redirects to a tab inside its unnamed parent route.
   const targetRecord = router.resolve(target).matched.at(-1)
@@ -329,6 +330,10 @@ const icons = {
   'Payment Register': [
     'M5 3h14v18l-3-2-4 2-4-2-3 2V3Z',
     'M8 7h8M8 11h8M8 15h4',
+  ],
+  'Payment Verification': [
+    'M5 3h14v18H5V3Z',
+    'M8 7h8M8 11h4m-4 5 2 2 5-5',
   ],
   'Fee Invoices': [
     'M7 3h10a2 2 0 0 1 2 2v16l-7-3-7 3V5a2 2 0 0 1 2-2Z',

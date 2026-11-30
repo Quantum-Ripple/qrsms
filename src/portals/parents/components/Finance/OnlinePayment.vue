@@ -43,6 +43,31 @@
       </select>
     </div>
 
+    <!-- ========================= -->
+    <!-- ACADEMIC TERM -->
+    <!-- ========================= -->
+
+    <div
+      v-if="selectedStudentId"
+      class="bg-white rounded-xl shadow border p-5 space-y-3"
+    >
+      <label for="payment-term" class="block text-sm font-semibold text-gray-700">
+        Academic Term
+      </label>
+      <select
+        id="payment-term"
+        v-model="selectedTermId"
+        @change="onTermChange"
+        :disabled="paymentInProgress || financeLoading || !terms.length"
+        class="w-full border border-blue-200 rounded-xl px-4 py-3 bg-blue-50 text-gray-800 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-60"
+      >
+        <option value="" disabled>Select academic term</option>
+        <option v-for="term in terms" :key="term.id" :value="String(term.id)">
+          {{ termLabel(term) }}
+        </option>
+      </select>
+    </div>
+
 
     <!-- ========================= -->
     <!-- PAYMENT DETAILS -->
@@ -434,6 +459,7 @@ import {
 } from "vue";
 
 import { getStudent } from "../../api/Students";
+import { fetchTerms } from "../../api/terms";
 
 import {
   getStudentFinanceDetails,
@@ -452,6 +478,35 @@ const students = ref([]);
 const studentsLoading = ref(true);
 
 const selectedStudentId = ref("");
+const terms = ref([]);
+const selectedTermId = ref("");
+let financeRequestId = 0;
+
+const termLabel = (term) => {
+  const year = term.academic_year_name || term.academic_year?.year || term.academic_year || "";
+  return [term.name, year].filter(Boolean).join(" · ");
+};
+
+const resolveCurrentTerm = (availableTerms) => {
+  if (!availableTerms.length) return null;
+
+  const marked = availableTerms.find((term) =>
+    term.is_current === true || term.is_current === 1 ||
+    String(term.is_current).toLowerCase() === "true"
+  );
+  if (marked) return marked;
+
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const dated = availableTerms.find((term) => {
+    if (!term.start_date || !term.end_date) return false;
+    const start = new Date(`${term.start_date}T00:00:00`);
+    const end = new Date(`${term.end_date}T00:00:00`);
+    return !Number.isNaN(start.getTime()) && !Number.isNaN(end.getTime()) &&
+      today >= start && today <= end;
+  });
+  return dated || availableTerms[0];
+};
 
 const selectedInvoiceId = ref("");
 const selectedTransportInvoiceId = ref("");
@@ -686,7 +741,11 @@ const paymentStatusDescription = computed(() => {
 */
 
 const loadStudentFinance = async (studentId) => {
-  if (!studentId) {
+  const requestId = ++financeRequestId;
+  if (!studentId || !selectedTermId.value) {
+    invoices.value = [];
+    transportInvoices.value = [];
+    error.value = "Select a student and academic term first.";
     return;
   }
 
@@ -703,8 +762,11 @@ const loadStudentFinance = async (studentId) => {
   amount.value = "";
 
   try {
-    const response =
-      await getStudentFinanceDetails(studentId);
+    const response = await getStudentFinanceDetails(
+      studentId,
+      selectedTermId.value,
+    );
+    if (requestId !== financeRequestId) return;
 
     /*
      * School fee invoices
@@ -752,6 +814,7 @@ const loadStudentFinance = async (studentId) => {
       });
 
   } catch (err) {
+    if (requestId !== financeRequestId) return;
     console.error(err);
 
     invoices.value = [];
@@ -762,7 +825,7 @@ const loadStudentFinance = async (studentId) => {
       "Failed to load student finance details.";
 
   } finally {
-    financeLoading.value = false;
+    if (requestId === financeRequestId) financeLoading.value = false;
   }
 };
 
@@ -774,13 +837,13 @@ const loadStudentFinance = async (studentId) => {
 */
 
 const onStudentChange = async () => {
-  if (paymentInProgress.value) {
-    return;
-  }
+  if (paymentInProgress.value) return;
+  await loadStudentFinance(selectedStudentId.value);
+};
 
-  await loadStudentFinance(
-    selectedStudentId.value
-  );
+const onTermChange = async () => {
+  if (paymentInProgress.value) return;
+  await loadStudentFinance(selectedStudentId.value);
 };
 
 
@@ -1253,50 +1316,41 @@ const submitPayment = async () => {
 */
 
 onMounted(async () => {
-
   studentsLoading.value = true;
-
   error.value = null;
 
   try {
+    const [studentResponse, termResponse] = await Promise.all([
+      getStudent(),
+      fetchTerms(),
+    ]);
 
-    const response =
-      await getStudent();
-
-    students.value = response;
+    students.value = Array.isArray(studentResponse)
+      ? studentResponse
+      : (studentResponse?.data?.results || studentResponse?.data || studentResponse?.results || []);
+    terms.value = Array.isArray(termResponse)
+      ? termResponse
+      : (termResponse?.data?.results || termResponse?.data || termResponse?.results || []);
 
     if (!students.value.length) {
-
-      error.value =
-        "No students found for this parent.";
-
+      error.value = "No students found for this parent.";
+      return;
+    }
+    if (!terms.value.length) {
+      error.value = "No academic terms are available.";
       return;
     }
 
+    selectedStudentId.value = students.value[0].id;
+    const currentTerm = resolveCurrentTerm(terms.value);
+    selectedTermId.value = String(currentTerm.id);
 
-    /*
-     * Automatically select first student.
-     */
-
-    selectedStudentId.value =
-      students.value[0].id;
-
-
-    await loadStudentFinance(
-      selectedStudentId.value
-    );
-
+    await loadStudentFinance(selectedStudentId.value);
   } catch (err) {
-
-    console.error(err);
-
-    error.value =
-      "Failed to load students.";
-
+    console.error("Payment page initialization failed:", err);
+    error.value = "Failed to load students or academic terms.";
   } finally {
-
     studentsLoading.value = false;
-
   }
 });
 

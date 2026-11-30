@@ -265,6 +265,7 @@ const openSubmenu = ref(null)
 
 function isActive(target) {
   if (!target?.name) return false
+  if (route.meta.activeNav === target.name) return true
 
   return route.matched.some(
     (record) => record.name === target.name

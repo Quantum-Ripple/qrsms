@@ -9,6 +9,7 @@ import FeeStatements from './components/Finance/FeeStatements.vue'
 import FeeStructure from './components/Finance/FeeStructure.vue'
 import FeeSummary from './components/Finance/FeeSummary.vue'
 import OnlinePayment from './components/Finance/OnlinePayment.vue'
+const ProofOfPayment = () => import('./views/ProofOfPayment.vue')
 
 import NotesPage from './views/Notes.vue'
 import AssignmentsPage from './views/Assignment.vue'
@@ -59,6 +60,8 @@ export default [
       { path: 'fee-structure', name: 'ParentFeeStructure', component: FeeStructure },
       { path: 'fee-statement', name: 'ParentFeeStatements', component: FeeStatements },
       { path: 'online-payment', name: 'ParentOnlinePayment', component: OnlinePayment },
+      { path: 'proof-of-payment', name: 'ParentProofOfPayment', component: ProofOfPayment },
+      { path: 'proof-of-payment/:id', name: 'ParentPaymentProofDetail', component: ProofOfPayment, meta: { activeNav: 'ParentProofOfPayment' } },
     ],
   },
 

@@ -77,6 +77,7 @@ const navItems = [
       { label: 'Fee Statement', route: { name: 'ParentFeeStatements' } },
       { label: 'Fee Structure', route: { name: 'ParentFeeStructure' } },
       { label: 'Make Payment', route: { name: 'ParentOnlinePayment' } },
+      { label: 'Proof of Payment', route: { name: 'ParentProofOfPayment' } },
       { label: 'Invoices', route: { name: 'ParentInvoices' } },
       { label: 'Receipts', route: { name: 'ParentReceipts' } },
     ],

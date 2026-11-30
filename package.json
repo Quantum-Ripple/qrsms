@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "test:payproof": "node --experimental-vm-modules tests/finance/payment-proof.test.mjs",
     "build": "vite build",
     "preview": "vite preview"
   },

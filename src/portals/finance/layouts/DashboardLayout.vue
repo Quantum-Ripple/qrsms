@@ -71,6 +71,7 @@ const navItems = [
   { label: 'Dashboard', route: { name: 'FinanceDashboard' } },
   { label: 'School Fee', route: { name: 'FinanceSchoolFees' } },
   { label: 'Payment Register', route: { name: 'FinancePaymentRegister' } },
+  { label: 'Payment Verification', route: { name: 'FinancePaymentVerification' } },
   { label: 'Fee Invoices', route: { name: 'FinanceInvoices' } },
   { label: 'Generate Bills', route: { name: 'FinanceBilling' } },
   { label: 'Expenditures', route: { name: 'FinanceExpenditures' } },
