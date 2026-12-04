@@ -179,7 +179,7 @@
 
 
         <!-- Teacher Account -->
-        <section class="rounded-2xl bg-white p-6 shadow">
+       <!-- <section class="rounded-2xl bg-white p-6 shadow">
 
           <h3 class="mb-5 text-lg font-semibold text-gray-800">
             Teacher Account
@@ -217,7 +217,7 @@
 
           </div>
 
-        </section>
+        </section>-->
 
 
         <!-- ACTIONS -->
@@ -232,12 +232,12 @@
               Edit Teacher
             </button>
 
-            <button
+            <!--<button
               @click="deleteTeacher"
               class="rounded-lg bg-red-600 px-5 py-3 text-white transition hover:bg-red-700"
             >
               Delete Teacher
-            </button>
+            </button>-->
 
           </div>
 
@@ -498,6 +498,7 @@ import teachersApi from '../api/Teachers.js'
 import { fetchClassLevels } from "@/api/classes.js"
 import AssignmentForm from '../composables/AssignmentForm.vue'
 import InfoItem from '../../teachers/components/InfoItem.vue'
+import { getErrorMessage } from '@/utils/apiError.js'
 
 
 const route = useRoute()
@@ -758,7 +759,7 @@ async function updateTeacher() {
     normalizeForm()
   } catch (error) {
     console.error(error.response?.data || error)
-    toast.error("Update failed")
+    toast.error(getErrorMessage(error, "Failed to update teacher."))
   }
 }
 
@@ -820,17 +821,7 @@ async function deleteTeacher() {
     closeResetPassword()
 
   } catch (error) {
-    const data = error.response?.data
-
-    if (data?.password?.length) {
-      toast.error(data.password[0])
-    } else if (data?.confirm_password?.length) {
-      toast.error(data.confirm_password[0])
-    } else if (data?.detail) {
-      toast.error(data.detail)
-    } else {
-      toast.error('Failed to reset teacher password.')
-    }
+    toast.error(getErrorMessage(error, 'Failed to reset teacher password.'))
 
   } finally {
     resetting.value = false

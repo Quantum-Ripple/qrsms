@@ -2,7 +2,7 @@ import api from '../../../api/axios'
 
 export const getStudent = async() => {
   try {
-    const response = await api.get("/student/");
+    const response = await api.get("/students/");
     return response.data;
   } catch (error) {
     console.error("Error fetching student:", error);
@@ -31,3 +31,10 @@ export const getStudentGrades = async (studentId) => {
     throw error;
   }
 };
+export const searchStudents = async (search, params = {}) => {
+  const response = await api.get('/students/', {
+    params: { search, ...params },
+  })
+  const data = response.data
+  return Array.isArray(data) ? data : data?.results ?? []
+}

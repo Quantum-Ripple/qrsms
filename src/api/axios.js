@@ -1,9 +1,11 @@
 import axios from "axios"
 import { useAuthStore } from "@/stores/authStore"
 
-const BASE_URL ="https://smsv2-fzda.onrender.com/api/v1/" //preview version
+
+
 //const BASE_URL = "http://localhost:8000/api/v1/"//local version
-//const BASE_URL = "https://sms-zpq6.onrender.com/api/v1/" //production version
+const BASE_URL = "https://sms-i0hb.onrender.com/api/v1/" //production version
+
 
 
 const api = axios.create({

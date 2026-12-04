@@ -9,6 +9,7 @@ import FeeStatements from './components/Finance/FeeStatements.vue'
 import FeeStructure from './components/Finance/FeeStructure.vue'
 import FeeSummary from './components/Finance/FeeSummary.vue'
 import OnlinePayment from './components/Finance/OnlinePayment.vue'
+const ProofOfPayment = () => import('./views/ProofOfPayment.vue')
 
 import NotesPage from './views/Notes.vue'
 import AssignmentsPage from './views/Assignment.vue'
@@ -19,8 +20,11 @@ import AssignmentResults from './components/lms/AssignmentResults.vue'
 
 import EventDetail from './components/events/EventDetail.vue'
 import Assessment from './views/Assessment.vue'
+import HowToPay from './views/Howtopay.vue'
+import HowToPayDetail from './views/Howtopaydetail.vue'
 
-
+import Invoices from './components/Finance/Invoices.vue'
+import Receipts from './components/Finance/Receipts.vue'
 
 export default [
  
@@ -56,6 +60,8 @@ export default [
       { path: 'fee-structure', name: 'ParentFeeStructure', component: FeeStructure },
       { path: 'fee-statement', name: 'ParentFeeStatements', component: FeeStatements },
       { path: 'online-payment', name: 'ParentOnlinePayment', component: OnlinePayment },
+      { path: 'proof-of-payment', name: 'ParentProofOfPayment', component: ProofOfPayment },
+      { path: 'proof-of-payment/:id', name: 'ParentPaymentProofDetail', component: ProofOfPayment, meta: { activeNav: 'ParentProofOfPayment' } },
     ],
   },
 
@@ -65,4 +71,11 @@ export default [
   { path: "assignments/:id/result", name: "ParentAssignmentResult", component: AssignmentResults },
   // Settings
   { path: 'settings', name: 'ParentSettings', component: Settings },
+
+  { path: 'how-to-pay', name: 'ParentHowToPay', component: HowToPay },
+  { path: 'how-to-pay/:id', name: 'ParentHowToPayDetail', component: HowToPayDetail },
+
+  { path: 'invoices', name: 'ParentInvoices', component: Invoices },
+  { path: 'receipts', name: 'ParentReceipts', component: Receipts },
 ]
+

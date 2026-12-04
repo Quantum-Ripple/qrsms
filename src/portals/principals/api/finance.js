@@ -38,10 +38,20 @@ export const getClasswiseFinanceSummary = async (termId) => {
 
 export const getTransactions = async (termId) => {
   try {
-    const response = await api.get('/payments/', {
+    const first = await api.get('/payments/', {
       params: termId ? { term: termId } : {},
     })
-    return response.data
+    const data = first.data
+    if (Array.isArray(data)) return data        // not paginated
+
+    const rows = [...(data.results ?? [])]
+    let next = data.next
+    while (next) {
+      const page = await api.get(next)          // `next` already carries the query string
+      rows.push(...(page.data.results ?? []))
+      next = page.data.next
+    }
+    return rows
   } catch (error) {
     console.error('Error fetching transactions:', error)
     throw error
@@ -87,4 +97,12 @@ export const getPayment = async (id) => {
     console.error('Error fetching payment:', error)
     throw error
   }
+}
+
+export const getAdmissionCharges = async (termId) => {
+  const response = await api.get('/charges/', {
+    params: { active: 1, offer_at_admission: 1, ...(termId ? { term: termId } : {}) },
+  })
+  const data = response.data
+  return Array.isArray(data) ? data : (data.results ?? [])
 }

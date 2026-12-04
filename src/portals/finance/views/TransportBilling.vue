@@ -119,6 +119,9 @@
                   <div class="font-medium text-gray-800">
                     {{ invoice.student_name }}
                   </div>
+                  <div class="mt-1 text-xs text-gray-500">
+                    {{ invoice.admission_number || invoice.student_admission_number || invoice.student?.admission_number || '—' }}
+                  </div>
                 </td>
 
                 <td class="px-4 py-4 text-gray-600">
@@ -169,6 +172,13 @@
                   >
                     Record Payment
                   </button>
+                  <button
+                    v-if="!invoice.is_fully_paid"
+                    @click="openPrompt(invoice)"
+                    class="px-3 py-1.5 text-blue-600 hover:bg-blue-50 rounded-lg"
+                  >
+                    Prompt
+                  </button>
                   <span v-else class="text-sm text-gray-400">
                       {{ invoice.is_overpaid ? 'Overpaid' : 'Paid' }}
                     </span>
@@ -198,6 +208,9 @@
             <div>
               <div class="font-semibold text-gray-800">
                 {{ invoice.student_name }}
+              </div>
+              <div class="text-xs text-gray-500 mt-1">
+                {{ invoice.admission_number || invoice.student_admission_number || invoice.student?.admission_number || '—' }}
               </div>
               <div class="text-sm text-gray-500 mt-1">
                 {{ invoice.route_name }}
@@ -243,13 +256,20 @@
               </div>
           </div>
 
-          <button
-            v-if="!invoice.is_fully_paid"
-            @click="openPayment(invoice)"
-            class="w-full mt-4 px-3 py-2.5 bg-green-600 text-white rounded-lg hover:bg-green-700"
-          >
-            Record Payment
-          </button>
+          <div v-if="!invoice.is_fully_paid" class="flex gap-2 mt-4">
+            <button
+              @click="openPayment(invoice)"
+              class="flex-1 px-3 py-2.5 bg-green-600 text-white rounded-lg hover:bg-green-700"
+            >
+              Record Payment
+            </button>
+            <button
+              @click="openPrompt(invoice)"
+              class="flex-1 px-3 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+            >
+              Prompt
+            </button>
+          </div>
         </div>
 
         <div
@@ -475,6 +495,14 @@
         </div>
       </div>
 
+      <PromptPayment
+        v-if="showPromptModal"
+        :invoice="selectedPromptInvoice"
+        transport-invoice
+        @close="closePrompt"
+        @payment-recorded="loadInvoices"
+      />
+
     </div>
   </div>
 </template>
@@ -495,8 +523,10 @@ import {
   fetchAcademicYears,
   fetchTerms,
 } from '../api/term.js'
+import PromptPayment from '../components/Invoices/PromptPayment.vue'
+import { useAcademicContextStore } from '@/stores/academicContextStore'
 
-
+const academicContext = useAcademicContextStore()
 const toast = useToast()
 
 // --------------------------------------------------
@@ -509,7 +539,11 @@ const academicYears = ref([])
 const terms = ref([])
 
 const selectedAcademicYear = ref('')
+let selectedAcademicYearOverride = false
+let syncingSelectedAcademicYearFromGlobal = false
 const selectedTerm = ref('')
+let selectedTermOverride = false
+let syncingSelectedTermFromGlobal = false
 const selectedStatus = ref('')
 
 const loading = ref(false)
@@ -519,6 +553,8 @@ const showGenerateModal = ref(false)
 
 const showPaymentModal = ref(false)
 const selectedInvoice = ref(null)
+const showPromptModal = ref(false)
+const selectedPromptInvoice = ref(null)
 
 const submittingPayment = ref(false)
 
@@ -604,6 +640,48 @@ async function loadTerms() {
     toast.error('Failed to load terms.')
   }
 }
+
+watch(
+  () => academicContext.selectedYearId,
+  (nextYearId) => {
+    if (!selectedAcademicYearOverride) {
+      syncingSelectedAcademicYearFromGlobal = true
+      selectedAcademicYear.value = nextYearId ? String(nextYearId) : ''
+    }
+  },
+  { immediate: true }
+)
+
+watch(selectedAcademicYear, (nextYear, previousYear) => {
+  if (nextYear === previousYear || syncingSelectedAcademicYearFromGlobal) {
+    syncingSelectedAcademicYearFromGlobal = false
+    return
+  }
+
+  const currentGlobalYear = academicContext.selectedYearId ? String(academicContext.selectedYearId) : ''
+  selectedAcademicYearOverride = nextYear !== currentGlobalYear
+})
+
+watch(
+  () => academicContext.selectedTermId,
+  (nextTerm) => {
+    if (!selectedTermOverride) {
+      syncingSelectedTermFromGlobal = true
+      selectedTerm.value = nextTerm ? String(nextTerm) : ''
+    }
+  },
+  { immediate: true }
+)
+
+watch(selectedTerm, (nextTerm, previousTerm) => {
+  if (nextTerm === previousTerm || syncingSelectedTermFromGlobal) {
+    syncingSelectedTermFromGlobal = false
+    return
+  }
+
+  const currentGlobalTerm = academicContext.selectedTermId ? String(academicContext.selectedTermId) : ''
+  selectedTermOverride = nextTerm !== currentGlobalTerm
+})
 
 
 // --------------------------------------------------
@@ -731,6 +809,16 @@ function openPayment(invoice) {
     transaction_code: '',
   }
   showPaymentModal.value = true
+}
+
+function openPrompt(invoice) {
+  selectedPromptInvoice.value = invoice
+  showPromptModal.value = true
+}
+
+function closePrompt() {
+  showPromptModal.value = false
+  selectedPromptInvoice.value = null
 }
 
 function closePayment() {

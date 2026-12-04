@@ -49,7 +49,7 @@
           <option
             v-for="term in terms"
             :key="term.id"
-            :value="term.name"
+                    :value="String(term.id)"
           >
             {{ term.name }}, {{ term.academic_year_name }}
           </option>
@@ -134,7 +134,10 @@
 
 
             <td class="p-3">
-              {{ invoice.student_name }}
+              <div class="font-medium">{{ invoice.student_name }}</div>
+              <div class="text-sm text-gray-500">
+                {{ invoice.admission_number || invoice.student_admission_number || invoice.student?.admission_number || '—' }}
+              </div>
             </td>
 
 
@@ -179,6 +182,8 @@
 
 
             <td class="p-3 text-right space-x-3 whitespace-nowrap">
+                <button class="text-blue-600 hover:underline" @click="viewInvoice(invoice.id)">View</button>
+                
                 <button class="text-green-600 hover:underline" @click="openRecordPayment(invoice.id)">
                   Record Payment
                 </button>
@@ -230,21 +235,19 @@
 
 
         <div class="flex justify-between">
+          <div>
+            <span class="font-medium">
+              {{ invoice.student_name }}
+            </span>
+            <div class="text-sm text-gray-500 mt-1">
+              {{ invoice.admission_number || invoice.student_admission_number || invoice.student?.admission_number || '—' }}
+            </div>
+          </div>
 
-
-          <span class="font-medium">
-            {{ invoice.student_name }}
-          </span>
-
-
-           <span class="px-2 py-1 rounded text-sm" :class="statusClass(invoice)">
+          <span class="px-2 py-1 rounded text-sm" :class="statusClass(invoice)">
             {{ statusLabel(invoice) }}
           </span>
-
-
         </div>
-
-
 
         <div>
           Grade:
@@ -272,6 +275,7 @@
 
 
         <div class="flex gap-2">
+          <button class="text-blue-600 hover:underline" @click="viewInvoice(invoice.id)">View</button>
           <button class="bg-blue-600 text-white px-3 py-2 rounded flex-1" @click="openRecordPayment(invoice.id)">
             Record Payment
           </button>
@@ -369,6 +373,7 @@ import { useRouter } from 'vue-router'
 import RecordPayment from '../components/Invoices/RecordPayment.vue'
 import { getClassLevels } from '@/api/classes'
 import { listTerms } from '../api/term'
+import { useAcademicContextStore } from '@/stores/academicContextStore'
 
 import PromptPayment from '../components/Invoices/PromptPayment.vue'
 
@@ -376,9 +381,8 @@ import PromptPayment from '../components/Invoices/PromptPayment.vue'
 
 
 
-
 const router = useRouter()
-
+const academicContext = useAcademicContextStore()
 
 // -------------------------
 // STATE
@@ -395,6 +399,8 @@ const selectedPromptInvoice = ref(null)
 
 const classLevels = ref([])
 const terms = ref([])
+let selectedTermOverride = false
+let syncingSelectedTermFromGlobal = false
 
 
 const currentPage = ref(1)
@@ -414,6 +420,7 @@ const closePrompt = () => {
   showPromptModal.value = false
   selectedPromptInvoice.value = null
 }
+const viewInvoice = (id) => router.push({ name: 'InvoiceDetail', params: { id } })
 
 const statusLabel = (invoice) => {
   if (invoice.is_overpaid) return `Overpaid +${Number(invoice.overpaid_amount).toFixed(2)}`
@@ -444,7 +451,9 @@ const loadClassLevels = async () => {
 
 const loadTerms = async () => {
   try {
-    terms.value = await listTerms()
+    const response = await listTerms()
+    const list = Array.isArray(response) ? response : response?.results || []
+    terms.value = list
   } catch (error) {
     console.error(
       "Failed loading terms:",
@@ -454,7 +463,6 @@ const loadTerms = async () => {
 }
 
 
-
 // -------------------------
 // FETCH INVOICES
 // -------------------------
@@ -462,6 +470,9 @@ const loadTerms = async () => {
 const refreshInvoices = async () => {
 
   try {
+    const termFilter = selectedTerm.value && !Number.isNaN(Number(selectedTerm.value))
+      ? Number(selectedTerm.value)
+      : undefined
 
     const response = await getInvoices({
 
@@ -471,7 +482,7 @@ const refreshInvoices = async () => {
         selectedClassLevel.value || undefined,
 
       term:
-        selectedTerm.value || undefined,
+        termFilter,
 
       student:
         search.value || undefined
@@ -579,21 +590,17 @@ const closeRecordPayment = () => {
 // NAVIGATION
 // -------------------------
 
-const goToCreateInvoice = () => {
-
-  router.push({
-    name:'InvoiceCreate'
-  })
-
-}
-
-
+   const goToCreateInvoice = () => router.push({ name: 'FinanceBilling' })
 
 // -------------------------
 // LIFECYCLE
 // -------------------------
 
 onMounted(async()=>{
+
+  if (!academicContext.loaded && !academicContext.loading) {
+    await academicContext.init()
+  }
 
   await loadClassLevels()
 
@@ -621,6 +628,27 @@ watch(
 )
 
 
+
+watch(
+  () => academicContext.selectedTermId,
+  (nextTerm) => {
+    if (!selectedTermOverride) {
+      syncingSelectedTermFromGlobal = true
+      selectedTerm.value = nextTerm ? String(nextTerm) : ''
+    }
+  },
+  { immediate: true }
+)
+
+watch(selectedTerm, (nextTerm, previousTerm) => {
+  if (nextTerm === previousTerm || syncingSelectedTermFromGlobal) {
+    syncingSelectedTermFromGlobal = false
+    return
+  }
+
+  const currentGlobalTerm = academicContext.selectedTermId ? String(academicContext.selectedTermId) : ''
+  selectedTermOverride = nextTerm !== currentGlobalTerm
+})
 
 // When filtering
 watch(
