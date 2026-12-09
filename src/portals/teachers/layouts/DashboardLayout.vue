@@ -66,6 +66,7 @@ import SimpleSideBar from '../components/SideBar.vue'
 import BottomBar from '../components/BottomBar.vue'
 import Auth from '../api/Auth'
 import { useAuthStore } from '@/stores/authStore'
+import { communicationSidebar } from '@/communication/navigation.js'
 import { useClassStore } from '@/stores/classStore'
 
 const navItems = [
@@ -81,7 +82,7 @@ const navItems = [
   },
   { label: 'Assignments', route: { name: 'TeachersAssignmentsPage' } },
   { label: 'My Pay', route: { name: 'TeachersMyPay' } },
-  { label: 'Announcements', route: { name: 'TeachersAnnouncementsPage' } },
+  communicationSidebar('teacher'),
   { label: 'Settings', route: { name: 'TeachersSettings' } },
 ]
 

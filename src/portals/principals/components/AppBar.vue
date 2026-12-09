@@ -75,6 +75,7 @@
 
     <!-- RIGHT: Academic context and profile -->
     <div class="qr-appbar-right">
+      <NotificationBell />
       <div class="qr-context-desktop">
         <AcademicContextSelector />
       </div>
@@ -187,6 +188,7 @@ import { useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
 import { useAcademicContextStore } from '@/stores/academicContextStore'
 import AcademicContextSelector from '@/components/AcademicContextSelector.vue'
+import NotificationBell from '@/components/NotificationBell.vue'
 
 const props = defineProps({
   title: {

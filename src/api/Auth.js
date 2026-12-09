@@ -36,6 +36,26 @@ export default {
     }
   },
 
+  // Shared account recovery. Old methods below remain for existing callers.
+  async requestPasswordReset(identifier, login = '') {
+    const response = await api.post('auth/password-reset/request/', {
+      identifier: identifier.trim(), ...(login.trim() ? { login: login.trim() } : {}),
+    })
+    return response.data
+  },
+
+  async verifyPasswordReset(challengeId, code) {
+    const response = await api.post('auth/password-reset/verify/', { challenge_id: challengeId, code: String(code) })
+    return response.data
+  },
+
+  async confirmPasswordReset({ resetToken, password, confirmPassword }) {
+    const response = await api.post('auth/password-reset/confirm/', {
+      reset_token: resetToken, password, confirm_password: confirmPassword,
+    })
+    return response.data
+  },
+
   // STAFF PASSWORD RECOVERY
 
   async requestStaffOTP(identifier) {

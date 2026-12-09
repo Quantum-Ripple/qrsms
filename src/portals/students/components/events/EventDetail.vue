@@ -24,17 +24,10 @@
           ← Back
         </button>
 
-    
+
       </div>
 
-      
-      <div v-if="successMessage" class="bg-green-100 text-green-700 p-3 rounded mt-4">
-        {{ successMessage }}
-      </div>
 
-      <div v-if="deleteError" class="bg-red-100 text-red-700 p-3 rounded mt-4">
-        {{ deleteError }}
-      </div>
     </div>
   </div>
 </template>
@@ -49,10 +42,7 @@ const router = useRouter();
 
 const event = ref({});
 const loading = ref(false);
-const deleting = ref(false);
 const error = ref(null);
-const successMessage = ref("");
-const deleteError = ref("");
 
 async function fetchEvent() {
   loading.value = true;
@@ -64,29 +54,6 @@ async function fetchEvent() {
     error.value = "Could not load announcement details.";
   } finally {
     loading.value = false;
-  }
-}
-
-async function handleDelete() {
-  if (!confirm("Are you sure you want to delete this announcement?")) return;
-
-  deleting.value = true;
-  deleteError.value = "";
-  successMessage.value = "";
-
-  try {
-    await eventApi.deleteEvent(route.params.id);
-    successMessage.value = "Announcement deleted successfully!";
-
-    
-    setTimeout(() => {
-      router.push({ name: "Events" });
-    }, 1200);
-  } catch (err) {
-    console.error("Delete failed:", err);
-    deleteError.value = err.message || "Failed to delete announcement.";
-  } finally {
-    deleting.value = false;
   }
 }
 

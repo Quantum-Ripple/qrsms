@@ -1,7 +1,7 @@
 <template>
-  <div v-if="modelValue" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-    <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
-      <h3 class="text-xl font-semibold text-gray-800 mb-1">Top up SMS credits</h3>
+  <div v-if="modelValue" class="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center sm:p-4">
+    <div role="dialog" aria-modal="true" aria-labelledby="sms-topup-heading" class="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-lg border border-slate-200 bg-white p-4 shadow-lg sm:rounded-lg sm:p-6">
+      <h3 id="sms-topup-heading" class="mb-1 text-lg font-semibold text-slate-900">Top up SMS credits</h3>
       <p v-if="price" class="text-sm text-gray-500 mb-4">KES {{ price }} per SMS credit</p>
 
       <div v-if="state === 'success'" class="bg-green-100 text-green-700 p-3 rounded">
@@ -10,14 +10,14 @@
 
       <form v-else class="space-y-4" @submit.prevent="start">
         <div>
-          <label class="block text-gray-700 font-medium mb-1">Amount (KES)</label>
-          <input v-model="amount" type="number" min="50" step="1" required
+          <label for="sms-topup-amount" class="mb-1 block text-sm font-medium text-slate-700">Amount (KES)</label>
+          <input id="sms-topup-amount" v-model="amount" type="number" min="50" step="1" required
                  class="w-full border rounded-lg p-2" :disabled="busy" />
           <p v-if="credits" class="text-sm text-gray-500 mt-1">About {{ credits }} credits</p>
         </div>
         <div>
-          <label class="block text-gray-700 font-medium mb-1">M-Pesa phone number</label>
-          <input v-model="phone" type="tel" placeholder="0712345678" required
+          <label for="sms-topup-phone" class="mb-1 block text-sm font-medium text-slate-700">M-Pesa phone number</label>
+          <input id="sms-topup-phone" v-model="phone" type="tel" placeholder="0712345678" required
                  class="w-full border rounded-lg p-2" :disabled="busy" />
         </div>
 
@@ -25,10 +25,10 @@
           {{ message }}
         </p>
 
-        <div class="flex justify-end gap-3">
-          <button type="button" class="px-4 py-2 text-gray-600" @click="close">Cancel</button>
+        <div class="flex flex-col-reverse gap-2 border-t border-slate-200 pt-4 sm:flex-row sm:justify-end">
+          <button type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50" @click="close">Cancel</button>
           <button type="submit" :disabled="busy"
-                  class="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 disabled:bg-gray-400">
+                  class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">
             {{ state === 'sending' ? 'Sending...' : state === 'waiting' ? 'Waiting for payment...' : 'Pay with M-Pesa' }}
           </button>
         </div>
@@ -41,6 +41,9 @@
 import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import * as smsApi from '../../api/sms.js'
 import { getErrorMessage } from '@/utils/apiError.js'
+import { useCommunicationScope } from '@/communication/useScope.js'
+
+const current = useCommunicationScope('principal')
 
 const props = defineProps({
   modelValue: Boolean,
@@ -71,10 +74,12 @@ watch(() => props.modelValue, async (open) => {
 })
 
 async function start() {
+  if (!current()) return
   state.value = 'sending'
   message.value = ''
   try {
     const topup = await smsApi.createTopUp({ amount_kes: Number(amount.value), phone: phone.value })
+    if (!current()) return
     state.value = 'waiting'
     message.value = 'Check your phone and enter your M-Pesa PIN.'
     pollStatus(topup.id)
@@ -87,9 +92,11 @@ async function start() {
 function pollStatus(id) {
   let tries = 0
   poll = setInterval(async () => {
+    if (!current()) return stopPolling()
     tries++
     try {
       const topup = await smsApi.getTopUp(id)
+      if (!current()) return stopPolling()
       if (topup.status === 'success') {
         stopPolling()
         state.value = 'success'

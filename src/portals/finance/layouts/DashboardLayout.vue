@@ -66,6 +66,7 @@ import SimpleSideBar from '../components/SideBar.vue'
 import BottomBar from '../components/BottomBar.vue'
 import Auth from '../api/Auth'
 import { useAuthStore } from '@/stores/authStore'
+import { communicationSidebar } from '@/communication/navigation.js'
 
 const navItems = [
   { label: 'Dashboard', route: { name: 'FinanceDashboard' } },
@@ -78,7 +79,7 @@ const navItems = [
   { label: 'Transport Billing', route: { name: 'TransportBilling' } },
   { label: 'Payroll', route: { name: 'finance-payroll' } },
   { label: 'Arrears', route: { name: 'FinanceArrears' } },
-  { label: 'Announcements', route: { name: 'FinanceAnnouncements' } },
+  communicationSidebar('finance'),
   { label: 'How to pay', route: { name: 'FinanceHowToPay' } },
   { label: 'Settings', route: { name: 'FinanceSettings' } },
 ]

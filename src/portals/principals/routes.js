@@ -1,3 +1,4 @@
+import { communicationRoutes } from '@/communication/routes.js'
 import Dashboard from './views/Dashboard.vue'
 import StudentsPage from './views/StudentsPage.vue'
 import InactiveStudents from './views/InactiveStudents.vue'
@@ -8,8 +9,6 @@ import OtherStaffPage from './views/OtherStaff.vue'
 import CreateOtherStaff from './components/CreateOtherStaff.vue'
 import OtherStaffDetail from './components/OtherStaffDetail.vue'
 import TeachersDetail from './components/TeachersDetail.vue'
-import EventsPage from './views/EventsPage.vue'
-import EventDetail from './components/events/EventDetail.vue'
 import FinancePage from './views/Finance.vue'
 import FeeOverview from './views/Finance.vue'
 import DetailedTransactions from './components/finance/DetailedTransactions.vue'
@@ -18,7 +17,6 @@ import GenerateInvoice from './components/finance/GenerateInvoice.vue'
 import ReportsPage from './views/ReportsPage.vue'
 import StudentsReport from './components/reports/StudentsReport.vue'
 import Transactions from './components/reports/Transactions.vue'
-import CommunicationsPage from './views/EventsPage.vue'
 import SettingsPage from './views/SettingsPage.vue'
 import ParentDetails from './components/parents/ParentDetails.vue'
 
@@ -35,10 +33,9 @@ import ExamManagement from './views/ExamManagement.vue'
 import AttendanceManagement from './views/AttendanceManagement.vue'
 
 import ClassResultsView from './views/ClassResultsView.vue'
-import SmsCampaign from './components/events/Smscampaigns.vue'
-import SmsCampaignDetail from './components/events/Smscampaigndetail.vue'
 
 export default [
+  ...communicationRoutes('principal'),
   { path: '', name: 'PrincipalDashboard', component: Dashboard },
   
   // Students
@@ -54,11 +51,6 @@ export default [
   { path: 'other-staff/:id', name: 'OtherStaffDetail', component: OtherStaffDetail, props: true },
   { path: 'teacher/:id', name: 'TeachersDetail', component: TeachersDetail, props: true },
    {path: 'teachers/create',name: 'PrincipalCreateTeacher',component: CreateTeacher},
-
-  // Events
-  { path: 'pr/events', name: 'PrincipalEvents', component: EventsPage },
-  { path: 'pr/events/create', name: 'EventCreate', component: () => import('./components/events/EventCreate.vue') },
-  { path: 'pr/events/:id', name: 'PrincipalEventDetail', component: EventDetail, props: true },
 
   // Finance
   { path: 'principal/finance/overview', name: 'PrincipalFeeOverview', component: FeeOverview },
@@ -92,9 +84,6 @@ export default [
 
   //EXAMS
   { path: 'exams', name: 'ExamManagement', component: ExamManagement },
-
-  // Communications
-  { path: 'pr/communications', name: 'PrincipalCommunications', component: CommunicationsPage },
 
   // Parents
   { 
@@ -156,6 +145,6 @@ export default [
   component: ClassResultsView,
 },
 
-{ path: 'sms', name: 'PrincipalSmsCampaigns', component: SmsCampaign },
-{ path: 'sms/:id', name: 'PrincipalSmsCampaignDetail', component: SmsCampaignDetail},
+
+
 ]

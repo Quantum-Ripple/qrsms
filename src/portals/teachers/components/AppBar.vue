@@ -74,6 +74,7 @@
 
     <!-- RIGHT: Teaching class and profile -->
     <div class="qr-appbar-right">
+      <NotificationBell />
       <div class="qr-context-desktop">
         <button
           type="button"
@@ -211,6 +212,7 @@ import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
 import { useClassStore } from '@/stores/classStore'
+import NotificationBell from '@/components/NotificationBell.vue'
 
 const props = defineProps({
   title: { type: String, default: '' },

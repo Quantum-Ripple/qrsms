@@ -33,6 +33,9 @@ export const getAttendanceSession = async (sessionId) => {
   }
 };
 
+export const confirmAttendanceSession = async sessionId =>
+  (await api.post(`/attendance/${sessionId}/confirm/`, {})).data;
+
 
 export const updateAttendanceSession = async (sessionId, payload) => {
   try {

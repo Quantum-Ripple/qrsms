@@ -20,12 +20,12 @@ const success = ref('')
 
 // ACCOUNT
 const identifier = ref('')
-const username = ref('')
+const login = ref('')
 
 // OTP
 const challengeId = ref('')
 const maskedPhone = ref('')
-const expiresIn = ref(600)
+const expiresIn = ref(300)
 const secondsLeft = ref(0)
 const otp = ref('')
 const otpInput = ref(null)
@@ -38,6 +38,9 @@ const showPassword = ref(false)
 const showConfirm = ref(false)
 
 let timer = null
+let resendDeadline = 0
+let codeDeadline = 0
+let disposed = false
 
 const pageTitle = computed(() => {
   if (step.value === 1) return 'Forgot password?'
@@ -52,16 +55,14 @@ const pageDescription = computed(() => {
 
   if (step.value === 2) {
     const destination = maskedPhone.value || 'your registered phone'
-    const minutes = Math.ceil(expiresIn.value / 60)
-
-    return `We sent a six-digit code to ${destination}. The code expires in ${minutes} minutes.`
+    return `If your details identify an eligible account, a six-digit code will arrive at ${destination}. Each code lasts five minutes. Only the latest requested code can be used.`
   }
 
   return 'Create a secure password for your school account.'
 })
 
 const canVerify = computed(() =>
-  /^\d{6}$/.test(otp.value) && !loading.value
+  /^\d{6}$/.test(otp.value) && !loading.value && !resending.value && expiresIn.value > 0
 )
 
 const passwordValid = computed(() =>
@@ -131,19 +132,22 @@ function stopTimer() {
 
 function startTimer(seconds) {
   stopTimer()
-
-  secondsLeft.value = Math.max(0, Number(seconds) || 0)
-
-  if (!secondsLeft.value) return
-
+  resendDeadline = Date.now() + Math.max(0, Number(seconds) || 0) * 1000
+  updateDeadlines()
   timer = setInterval(() => {
-    secondsLeft.value--
-
-    if (secondsLeft.value <= 0) {
-      secondsLeft.value = 0
-      stopTimer()
-    }
+    updateDeadlines()
   }, 1000)
+}
+
+function updateDeadlines() {
+  secondsLeft.value = Math.max(0, Math.ceil((resendDeadline - Date.now()) / 1000))
+  if (codeDeadline) expiresIn.value = Math.max(0, Math.ceil((codeDeadline - Date.now()) / 1000))
+}
+
+function requestError(err) {
+  const retryAfter = Number(err?.response?.headers?.['retry-after'])
+  if (Number.isFinite(retryAfter) && retryAfter > 0) startTimer(retryAfter)
+  error.value = getErrorMessage(err)
 }
 
 function applyChallenge(data) {
@@ -155,7 +159,8 @@ function applyChallenge(data) {
 
   challengeId.value = challenge.challenge_id
   maskedPhone.value = challenge.masked_phone || ''
-  expiresIn.value = Number(challenge.expires_in ?? 600)
+  expiresIn.value = Number(challenge.expires_in ?? 300)
+  codeDeadline = Date.now() + expiresIn.value * 1000
 
   startTimer(challenge.resend_after ?? 60)
 }
@@ -174,7 +179,8 @@ function focusOTP() {
 
 // STEP 1 - REQUEST CODE
 async function requestOTP() {
-  if (loading.value) return
+  updateDeadlines()
+  if (loading.value || resending.value || secondsLeft.value > 0) return
 
   clearMessages()
 
@@ -188,7 +194,8 @@ async function requestOTP() {
   loading.value = true
 
   try {
-    const response = await Auth.requestStaffOTP(value)
+    const response = await Auth.requestPasswordReset(value, login.value)
+    if (disposed) return
 
     applyChallenge(response)
 
@@ -198,7 +205,7 @@ async function requestOTP() {
     await nextTick()
     focusOTP()
   } catch (err) {
-    error.value = getErrorMessage(err)
+    if (!disposed) requestError(err)
   } finally {
     loading.value = false
   }
@@ -206,16 +213,18 @@ async function requestOTP() {
 
 // STEP 2 - VERIFY CODE
 async function verifyOTP() {
+  updateDeadlines()
   if (!canVerify.value) return
 
   clearMessages()
   loading.value = true
 
   try {
-    const response = await Auth.verifyStaffOTP(
+    const response = await Auth.verifyPasswordReset(
       challengeId.value,
       otp.value
     )
+    if (disposed) return
 
     const verified = response?.verified ?? response
 
@@ -224,7 +233,6 @@ async function verifyOTP() {
     }
 
     resetToken.value = verified.reset_token
-    username.value = verified.username || ''
 
     password.value = ''
     confirmPassword.value = ''
@@ -245,6 +253,7 @@ async function verifyOTP() {
 
 // RESEND CODE
 async function resendOTP() {
+  updateDeadlines()
   if (
     resending.value ||
     loading.value ||
@@ -255,19 +264,20 @@ async function resendOTP() {
   resending.value = true
 
   try {
-    const response = await Auth.requestStaffOTP(
-      identifier.value.trim()
+    const response = await Auth.requestPasswordReset(
+      identifier.value.trim(), login.value
     )
+    if (disposed) return
 
     applyChallenge(response)
 
     otp.value = ''
-    success.value = 'A new verification code has been sent.'
+    success.value = 'If your account is eligible, a new code will arrive shortly. Use only the latest code.'
 
     await nextTick()
     focusOTP()
   } catch (err) {
-    error.value = getErrorMessage(err)
+    if (!disposed) requestError(err)
   } finally {
     resending.value = false
   }
@@ -297,11 +307,12 @@ async function savePassword() {
   loading.value = true
 
   try {
-    await Auth.setStaffPassword({
+    await Auth.confirmPasswordReset({
       resetToken: resetToken.value,
       password: password.value,
       confirmPassword: confirmPassword.value,
     })
+    if (disposed) return
 
     // Remove sensitive values from memory.
     resetToken.value = ''
@@ -325,7 +336,7 @@ function goBack() {
   if (loading.value || resending.value) return
 
   if (step.value === 2) {
-    stopTimer()
+    codeDeadline = 0
     challengeId.value = ''
     otp.value = ''
     clearMessages()
@@ -346,7 +357,10 @@ function goBack() {
 }
 
 onUnmounted(() => {
+  disposed = true
   stopTimer()
+  challengeId.value = ''
+  otp.value = ''
   resetToken.value = ''
   password.value = ''
   confirmPassword.value = ''
@@ -541,21 +555,29 @@ onUnmounted(() => {
               />
 
               <p class="mt-2 text-xs text-slate-400 leading-5">
-                We'll send a verification code to the phone
-                number registered with your school account.
+                Eligible accounts receive a code at the phone registered with the school.
+                If your phone or email is shared, use your unique login username.
               </p>
             </div>
 
+            <details class="text-sm text-slate-600">
+              <summary class="cursor-pointer">Using a shared phone or email?</summary>
+              <label for="recoveryLogin" class="block mt-3 mb-2 font-semibold">Unique login username (optional)</label>
+              <input id="recoveryLogin" v-model="login" autocomplete="off" :disabled="loading"
+                class="w-full h-12 px-4 rounded-xl border border-slate-300 text-sm"
+                placeholder="Enter the account's existing login username" />
+            </details>
+
             <button
               type="submit"
-              :disabled="loading"
+              :disabled="loading || secondsLeft > 0"
               class="w-full h-12 rounded-xl bg-blue-600 text-white
                      font-semibold text-sm hover:bg-blue-700
                      focus:outline-none focus:ring-4 focus:ring-blue-100
                      disabled:opacity-50 disabled:cursor-not-allowed
                      transition-all"
             >
-              {{ loading ? 'Sending code...' : 'Send verification code' }}
+              {{ loading ? 'Requesting code...' : secondsLeft > 0 ? `Try again in ${secondsLeft}s` : 'Send verification code' }}
             </button>
           </form>
 
@@ -617,7 +639,7 @@ onUnmounted(() => {
               </div>
 
               <p class="mt-3 text-xs text-slate-400 text-center">
-                Enter the six-digit code sent by SMS.
+                {{ expiresIn > 0 ? 'Enter the six-digit code from your SMS.' : 'This code has expired. Request a new code.' }}
               </p>
             </div>
 
@@ -668,21 +690,6 @@ onUnmounted(() => {
             @submit.prevent="savePassword"
             class="space-y-5"
           >
-
-            <!-- ACCOUNT USERNAME -->
-            <div v-if="username">
-              <label class="block text-sm font-semibold text-slate-700 mb-2">
-                Account username
-              </label>
-
-              <div
-                class="h-12 flex items-center px-4 rounded-xl
-                       bg-slate-50 border border-slate-200
-                       text-sm font-medium text-slate-700"
-              >
-                {{ username }}
-              </div>
-            </div>
 
             <!-- NEW PASSWORD -->
             <div>

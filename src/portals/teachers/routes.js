@@ -1,8 +1,8 @@
+import { communicationRoutes } from '@/communication/routes.js'
 import Dashboard from './views/Dashboard.vue'
 import StudentsPage from './views/Students.vue'
 import AttendancePage from './views/Attendance.vue'
 import GradesPage from './views/Grades.vue'
-import AnnouncementsPage from './views/Announcements.vue'
 
 import PerformancePage from './views/Performance.vue'
 import Settings from './views/Settings.vue'
@@ -11,7 +11,6 @@ import CreateExam from './components/grades/CreateExam.vue'
 import GradeDetails from './components/grades/GradeDetails.vue'
 import ListGrades from './components/grades/ListGrades.vue'
 import AddGrades from './components/grades/AddGrades.vue'
-import EventDetail from './components/events/EventDetail.vue'
 import MarkAttendance from './components/attendance/MarkAttendance.vue'
 import EditAttendance from './components/attendance/EditAttendance.vue'
 //import AssignmentPage from './components/lms/AssignmentPage.vue'
@@ -27,11 +26,14 @@ import FinalResults from './components/assessments/FinalResults.vue'
 
 
 export default [
+  ...communicationRoutes('teacher'),
   {
     path: '',
     name: 'TeachersDashboard', 
     component: Dashboard,
   },
+
+
   {
     path: 'students',
     name: 'TeachersStudentsPage',
@@ -74,11 +76,7 @@ export default [
     name:'TeachersSubjectScore',
     component: SubjectScore
   },
-  {
-    path: 'announcements',
-    name: 'TeachersAnnouncementsPage',
-    component: AnnouncementsPage,
-  },
+
   {
     path: 'my-pay',
     name: 'TeachersMyPay',
@@ -133,11 +131,7 @@ export default [
         name: 'AddGrades',
         component: AddGrades,
       },
-      {
-        path: 'announcements/:id',
-        name: 'TeacherEventDetail',
-        component: EventDetail
-      },
+
   
       {
         path: 'results',

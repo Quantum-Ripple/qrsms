@@ -186,7 +186,7 @@ const handleLogin = async () => {
 
       <div class="mt-4 flex justify-end">
         <router-link
-          to="/staff/password"
+          to="/password-reset"
           class="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline"
         >
           Forgot password?

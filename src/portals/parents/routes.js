@@ -1,9 +1,9 @@
+import { communicationRoutes } from '@/communication/routes.js'
 import Dashboard from './views/Dashboard.vue'
 import StudentsPage from './views/Students.vue'
 
 import AttendancePage from './views/Attendance.vue'
 import GradesPage from './views/Grades.vue'
-import AnnouncementsPage from './views/Announcements.vue'
 import Settings from './views/Settings.vue'
 import FeeStatements from './components/Finance/FeeStatements.vue'
 import FeeStructure from './components/Finance/FeeStructure.vue'
@@ -18,7 +18,6 @@ import AssignmentResults from './components/lms/AssignmentResults.vue'
 
 
 
-import EventDetail from './components/events/EventDetail.vue'
 import Assessment from './views/Assessment.vue'
 import HowToPay from './views/Howtopay.vue'
 import HowToPayDetail from './views/Howtopaydetail.vue'
@@ -27,8 +26,11 @@ import Invoices from './components/Finance/Invoices.vue'
 import Receipts from './components/Finance/Receipts.vue'
 
 export default [
+  ...communicationRoutes('parent'),
  
   { path: '', name: 'ParentDashboard', component: Dashboard },
+
+
 
   // Students
   { path: 'students', name: 'ParentStudent', component: StudentsPage },
@@ -43,12 +45,6 @@ export default [
   // Grades
   { path: 'grades', name: 'ParentGrade', component: GradesPage },
   { path: 'assessments', name: 'ParentAssessment', component: Assessment },
-
-  // Announcements
-  { path: 'announcements', name: 'ParentAnnouncements', component: AnnouncementsPage },
-
-  // Events
-  { path: 'event-details/:id', name: 'ParentEventDetail', component: EventDetail, props: true },
 
   // Finance nested routes
   {

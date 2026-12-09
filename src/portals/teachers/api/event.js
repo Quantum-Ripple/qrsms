@@ -1,9 +1,9 @@
 import api from '../../../api/axios'
 
 
-export const fetchEvents = async () => {
+export const fetchEvents = async (params = {}) => {
   try {
-    const response = await api.get("/announcements");
+    const response = await api.get("/announcements/", { params });
     return response.data;
   } catch (error) {
     console.error("Error fetching events:", error);
@@ -12,7 +12,7 @@ export const fetchEvents = async () => {
 
 export const createEvent = async (eventData) => {
   try {
-    const response = await api.post("/announcements/", eventData); 
+    const response = await api.post("/announcements/", eventData);
     return response.data;
   } catch (error) {
     console.error("Error creating event:", error);
@@ -24,7 +24,7 @@ export const createEvent = async (eventData) => {
 
 export const viewEvent = async (eventId) => {
   try {
-    const response = await api.get(`/announcements/${eventId}`);  
+    const response = await api.get(`/announcements/${eventId}/`);
     return response.data;
     } catch (error) {
     console.error("Error viewing event:", error);

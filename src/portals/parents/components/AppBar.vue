@@ -74,6 +74,7 @@
 
     <!-- RIGHT: Quick navigation and profile -->
     <div class="qr-appbar-right">
+      <NotificationBell />
       <nav class="qr-context-desktop" aria-label="Quick navigation">
         <router-link :to="{ name: 'ParentStudent' }" class="qr-quick-link" active-class="qr-quick-active">Students</router-link>
         <router-link :to="{ name: 'ParentAnnouncements' }" class="qr-quick-link" active-class="qr-quick-active">Announcements</router-link>
@@ -138,6 +139,7 @@
 import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
+import NotificationBell from '@/components/NotificationBell.vue'
 
 const props = defineProps({
   title: { type: String, default: '' },

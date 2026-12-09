@@ -1,201 +1,71 @@
 <template>
-  <div class="p-6 space-y-6">
-    
-    <div class="flex justify-between items-center">
-      <h2 class="text-2xl font-bold mb-4">Edit Attendance</h2>
-
-      
-      <router-link
-        :to="{name: 'TeachersAttendancePage'}"
-        class="text-blue-600 hover:underline text-sm"
-      >
-        ← Back to Attendance View
-      </router-link>
+  <section v-if="active" class="min-w-0 space-y-4 p-3 sm:p-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h2 class="text-xl font-semibold text-slate-900">Review attendance</h2>
+      <RouterLink :to="{ name: 'TeachersAttendancePage' }" class="text-sm text-blue-700 hover:underline">← Back to attendance</RouterLink>
     </div>
-
-    
-    <div v-if="!sessionLoaded" class="text-gray-500">
-      Loading attendance...
-    </div>
-
-    
-    <div v-else>
-      <table class="w-full border text-sm mt-3">
-        <thead class="bg-gray-100">
-          <tr>
-            <th class="border px-2 py-1 text-left">Student</th>
-            <th class="border px-2 py-1 text-left">Admission</th>
-            <th class="border px-2 py-1 text-center">Status</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          <tr v-for="record in records" :key="record.id">
-            <td class="border px-2 py-1">{{ record.student_name }}</td>
-            <td class="border px-2 py-1">{{ record.admission_number }}</td>
-            <td class="border px-2 py-1 text-center">
-              <div class="flex justify-center space-x-2">
-                <button
-                  v-for="option in statusOptions"
-                  :key="option.value"
-                  @click="record.status = option.value"
-                  :class="[
-                    'p-1 rounded-full',
-                    record.status === option.value
-                      ? option.activeClass
-                      : 'bg-gray-200'
-                  ]"
-                  :title="option.label"
-                >
-                  <component :is="option.icon" class="w-5 h-5" />
-                </button>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-
-      
-      <button
-        @click="saveAttendance"
-        class="bg-blue-600 text-white px-4 py-2 rounded mt-4 hover:bg-blue-700"
-        :disabled="saving"
-      >
-        {{ saving ? "Saving..." : "Save Attendance" }}
-      </button>
-    </div>
-  </div>
+    <p v-if="loading" role="status" class="text-sm text-slate-500">Loading attendance…</p>
+    <p v-if="error" role="alert" class="text-sm text-red-700">{{ error }}</p>
+    <p v-if="notice" role="status" class="text-sm text-green-800">{{ notice }}</p>
+    <template v-if="session">
+      <p class="text-sm text-slate-500">{{ session.class_instance_display }} · {{ session.date }}</p>
+      <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <table class="w-full text-sm"><thead class="border-b border-slate-200 bg-slate-50 text-left text-slate-600"><tr><th class="p-3">Student</th><th class="p-3">Admission</th><th class="p-3">Status</th></tr></thead>
+          <tbody><tr v-for="record in records" :key="record.id" class="border-t border-slate-100"><td class="p-3 text-slate-800">{{ record.first_name }} {{ record.last_name }}</td><td class="p-3 text-slate-600">{{ record.admission_number }}</td><td class="p-3"><select v-model="record.status" :aria-label="'Attendance for ' + record.first_name" :disabled="busy || !canEdit" class="rounded-lg border border-slate-300 bg-white px-3 py-2"><option value="PRESENT">Present</option><option value="ABSENT">Absent</option><option value="LATE">Late</option><option value="EXCUSED">Excused</option></select></td></tr></tbody>
+        </table>
+      </div>
+      <p class="text-xs leading-5 text-slate-500">Saving is provisional. Confirm complete attendance separately to notify guardians of confirmed absences. SMS follows the principal's settings.</p>
+      <div class="flex flex-wrap items-center gap-3">
+        <button type="button" :disabled="busy || !dirty || !canEdit" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50" @click="save">Save attendance</button>
+        <button type="button" :disabled="busy || dirty || !canEdit || !!session.confirmed_at" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 disabled:opacity-50" @click="confirm">Confirm completed attendance</button>
+        <span v-if="session.confirmed_at" class="text-xs text-green-800">Attendance confirmed</span>
+      </div>
+      <p class="text-xs leading-5 text-slate-500">Corrections suppress eligible unsubmitted alerts. SMS already submitted cannot be recalled.</p>
+    </template>
+  </section>
+  <p v-else class="text-sm text-slate-500">This attendance session is unavailable for the current account.</p>
 </template>
-
-<script>
-import { getAttendanceSession, updateAttendanceSession } from "../../api/attendance";
-import studentApi from "../../api/Students";
-
-import { useRouter } from "vue-router";
-import { useToast } from "vue-toastification";
-
-import { useClassStore } from "@/stores/classStore"
-import { watch } from "vue"
-
-
-
-
-import PresentIcon from "../icons/PresentIcon.vue";
-import AbsentIcon from "../icons/AbsentIcon.vue";
-import LateIcon from "../icons/LateIcon.vue";
-import DocumentIcon from "../icons/UnavailableIcon.vue";
-
-const router = useRouter()
-const toast = useToast()
-
-
-export default {
-  data() {
-    return {
-      sessionId: null,
-      records: [],
-      sessionLoaded: false,
-      saving: false,
-
-      classLevel: "",
-      stream: "",
-      classInstance: null,
-
-      
-      statusOptions: [
-        { value: "PRESENT", label: "Present", icon: PresentIcon, activeClass: "bg-green-500" },
-        { value: "ABSENT", label: "Absent", icon: AbsentIcon, activeClass: "bg-red-500" },
-        { value: "LATE", label: "Late", icon: LateIcon, activeClass: "bg-yellow-500" },
-        { value: "EXCUSED", label: "Excused", icon: DocumentIcon, activeClass: "bg-blue-500" },
-      ]
-    };
-  },
-
-  methods: {
-    getStoredClassInfo() {
-      const classStore = useClassStore()
-
-      watch(
-        () => classStore.activeClass,
-        (cls) => {
-          if (!cls) return
-
-          this.classInstance = cls.class_instance || null
-          this.classLevel = cls.class_level
-          this.stream = cls.stream
-
-          this.loadSession()
-        },
-        { immediate: true }
-      )
-    },
-
-    async loadSession() {
-      try {
-        if (!this.classInstance) return
-
-        const session = await getAttendanceSession(this.sessionId);
-        const students = await studentApi.filter(this.classLevel, this.stream);
-
-        this.records = session.records.map(r => {
-          const student = students.find(s => s.id === r.student);
-          return {
-              id: r.id,
-              student: r.student,
-              student_name: student?.full_name || "Unknown",
-              admission_number: student?.admission_number || "N/A",
-              //class_instance: student?.class_instance_id,
-               class_level: student?.class_level_id,
-               stream: student?.stream_id,
-              status: r.status,
-            };
-        });
-
-        this.sessionLoaded = true;
-      } catch (err) {
-        //console.error("Failed to load session:", err);
-        toast.error("Failed to load attendance session.");
-      }
-    },
-
-    async saveAttendance() {
-      
-      try {
-        this.saving = true;
-
-        const payload = {
-          class_instance: this.classInstance || this.records[0]?.class_instance || null,
-          records_input: this.records.map(r => ({
-            id: r.id,
-            student: r.student,
-            status: r.status,
-          })),
-        };
-
-        //console.log("PATCH payload:", payload);
-        const res = await updateAttendanceSession(this.sessionId, payload);
-       //console.log("PATCH response:", res);
-       this.$router.push({ name: "TeachersAttendancePage" })
-        toast.success("Attendance saved successfully!");
-      } catch (err) {
-        console.error("Failed to save attendance:", err);
-        toast.error("Failed to save attendance.");
-      } finally {
-        
-        this.saving = false;
-      }
-    },
-  },
-
-  mounted() {
-  this.sessionId = this.$route.params.sessionId;
-  this.getStoredClassInfo();
-},
-};
-</script>
-
-<style scoped>
-button:focus {
-  outline: none;
+<script setup>
+import { computed, onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
+import { useAuthStore } from '@/stores/authStore'
+import { useCommunicationScope } from '@/communication/useScope.js'
+import { getAttendanceSession, updateAttendanceSession, confirmAttendanceSession } from '../../api/attendance'
+const route = useRoute()
+const auth = useAuthStore()
+const current = useCommunicationScope('teacher')
+const active = computed(() => current())
+const session = ref(null), records = ref([]), saved = ref(''), loading = ref(true), busy = ref(false), error = ref(''), notice = ref('')
+const signature = () => JSON.stringify(records.value.map(row => [row.student, row.status]))
+const dirty = computed(() => signature() !== saved.value)
+const canEdit = computed(() => Number(session.value?.teacher) === Number(auth.user?.id) || !!auth.user?.is_superuser)
+function accept(data) { session.value = data; records.value = data.records.map(row => ({ ...row })); saved.value = signature() }
+function message(err) {
+  const data = err?.response?.data
+  if (typeof data?.detail === 'string') return data.detail
+  const first = data && Object.values(data)[0]
+  return Array.isArray(first) ? first.join(' ') : 'Attendance could not be updated.'
 }
-</style>
+async function load() {
+  try { const data = await getAttendanceSession(route.params.sessionId); if (current()) accept(data) }
+  catch (err) { if (current()) error.value = message(err) }
+  finally { if (current()) loading.value = false }
+}
+async function save() {
+  if (!current() || !canEdit.value || !dirty.value || busy.value) return
+  busy.value = true; error.value = notice.value = ''
+  try {
+    const data = await updateAttendanceSession(session.value.id, { records_input: records.value.map(row => ({ student: row.student, status: row.status })) })
+    if (current()) { accept(data); notice.value = 'Attendance saved. Review the absences before confirming.' }
+  } catch (err) { if (current()) error.value = message(err) }
+  finally { if (current()) busy.value = false }
+}
+async function confirm() {
+  if (!current() || !canEdit.value || dirty.value || busy.value || session.value?.confirmed_at) return
+  busy.value = true; error.value = notice.value = ''
+  try { const data = await confirmAttendanceSession(session.value.id); if (current()) { accept(data); notice.value = 'Attendance confirmed. Eligible guardian notices have been saved.' } }
+  catch (err) { if (current()) error.value = message(err) }
+  finally { if (current()) busy.value = false }
+}
+onMounted(load)
+</script>

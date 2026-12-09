@@ -359,6 +359,7 @@ const icons = {
 }
 
 function getIcon(label) {
+  if (label === 'Communication') return icons.Announcements
   return icons[label] || icons.Dashboard
 }
 </script>

@@ -8,12 +8,15 @@ export const previewSms = async (payload) => (await api.post('/preview/', payloa
 
 export const sendSmsCampaign = async (payload) => (await api.post('/campaigns/', payload)).data
 
-export const listCampaigns = async () => (await api.get('/campaigns/')).data
+export const composeCommunication = async (payload) => (await api.post('/compose/', payload)).data
+
+export const listCampaigns = async (page = 1) =>
+  (await api.get('/campaigns/', { params: { page } })).data
 
 export const getCampaignStats = async (id) => (await api.get(`/campaigns/${id}/stats/`)).data
 
-export const getCampaignRecipients = async (id, status = '') =>
-  (await api.get(`/campaigns/${id}/recipients/`, { params: status ? { status } : {} })).data
+export const getCampaignRecipients = async (id, status = '', page = 1) =>
+  (await api.get(`/campaigns/${id}/recipients/`, { params: { page, ...(status ? { status } : {}) } })).data
 
 export const createTopUp = async (payload) => (await api.post('/topups/', payload)).data
 

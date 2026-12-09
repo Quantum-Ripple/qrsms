@@ -1,7 +1,7 @@
+import { communicationRoutes } from '@/communication/routes.js'
 
 import Dashboard from './views/Dashboard.vue'
 import Settings from './views/Settings.vue'
-import AnnouncementsPage from './views/Announcements.vue'
 import Payments from './views/Payments.vue'
 import FeeStructures from './views/FeeStructures.vue'
 import Expenditures from './views/Expenditures.vue'
@@ -14,7 +14,6 @@ import InvoiceCreate from './components/Invoices/InvoiceCreate.vue'
 import InvoiceDetail from './components/Invoices/InvoiceDetail.vue'
 import PaymentDetails from './components/payments/PaymentDetails.vue'
 import ExpenseDetails from './components/Expenses/ExpenseDetails.vue'
-import EventDetail from './components/events/EventDetail.vue'
 import TransportBilling from './views/TransportBilling.vue'
 import SchoolFees from './views/SchoolFees.vue'
 import UniformPage from './components/uniform/UniformPage.vue'
@@ -24,11 +23,11 @@ import ChargeAssignment from './components/charges/ChargeAssignment.vue'
 const PaymentVerification = () => import('./views/PaymentVerification.vue')
 
 export default [
+  ...communicationRoutes('finance'),
   // Base dashboard
   { path: '', name: 'FinanceDashboard', component: Dashboard },
 
-  // Announcements
-  { path: 'announcements', name: 'FinanceAnnouncements', component: AnnouncementsPage },
+
 
   // School fees
   {
@@ -70,9 +69,6 @@ export default [
   // Payroll
   { path: 'payroll', name: 'finance-payroll', component: () => import('./views/Payroll.vue') },
   { path: 'payroll/runs/:id', name: 'finance-payroll-run', component: () => import('./views/PayrollRun.vue') },
-
-  // Events
-  { path: 'event-details/:id', name: 'FinanceEventDetail', component: EventDetail, props: true },
 
   // Settings
   { path: 'settings', name: 'FinanceSettings', component: Settings },

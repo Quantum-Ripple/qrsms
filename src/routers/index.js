@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import Auth from '../api/Auth'
+import { communicationAccess } from '@/communication/navigation.js'
 
 import LoginPage from '../views/LoginPage.vue'
 import PrivacyPage from '../views/privacy.vue'
@@ -61,9 +62,15 @@ const routes = [
   },
 
 {
+  path: '/password-reset',
+  name: 'PasswordReset',
+  component: StaffPassword,
+  meta: { public: true },
+},
+{
   path: '/staff/password',
   name: 'StaffPassword',
-  component: StaffPassword,
+  redirect: to => ({ name: 'PasswordReset', query: to.query, hash: to.hash }),
   meta: { public: true },
 },
 
@@ -146,6 +153,9 @@ router.beforeEach((to, from, next) => {
     Auth.logout()
     return next('/login')
   }
+
+  const communicationResult = communicationAccess(to, user)
+  if (communicationResult !== true) return next(communicationResult)
 
   if (requestedPortalRole) {
     const normalizedUserRole = normalizeRole(user?.role)

@@ -67,8 +67,9 @@ import SimpleSideBar from '../components/SideBar.vue'
 import BottomBar from '../components/BottomBar.vue'
 import Auth from '../api/Auth'
 import { useAuthStore } from '@/stores/authStore'
+import { communicationSidebar } from '@/communication/navigation.js'
 
-const navItems = [
+const navItems = computed(() => [
   {
     label: 'Dashboard',
     route: { name: 'PrincipalDashboard' },
@@ -117,10 +118,7 @@ const navItems = [
     label: 'Promotions',
     route: { name: 'Promotions' },
   },
-  {
-    label: 'Communications',
-    route: { name: 'PrincipalCommunications' },
-  },
+  auth.user?.role === 'admin' ? { label: 'Announcements', route: { name: 'AdminAnnouncements' } } : communicationSidebar('principal'),
   {
     label: 'Calendar',
     route: { name: 'PrincipalCalendar' },
@@ -133,7 +131,7 @@ const navItems = [
     label: 'Settings',
     route: { name: 'PrincipalSettings' },
   },
-]
+])
 
 const auth = useAuthStore()
 const route = useRoute()

@@ -82,9 +82,9 @@ const navigation = [
     ]
   },
   {
-    "label": "Inbox",
+    "label": "Communication",
     "route": {
-      "name": "ParentAnnouncements"
+      "name": "ParentCommunication"
     },
     "paths": [
       "M3 10v4h4l12 5V5L7 10H3Z",
