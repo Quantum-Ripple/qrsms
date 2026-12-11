@@ -56,12 +56,14 @@
             <input
               v-model="amount"
               type="number"
-              min="1"
+              :min="MIN_MPESA_AMOUNT"
               step="1"
               class="border rounded px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-green-500"
               :disabled="state === 'sending'"
+              aria-describedby="staff-mpesa-minimum-amount"
               @keyup.enter="send"
             />
+            <p id="staff-mpesa-minimum-amount" class="mt-1 text-xs text-gray-500">Minimum payment: KES {{ MIN_MPESA_AMOUNT }}.</p>
           </div>
 
           <p v-if="error" class="text-sm text-red-600 bg-red-50 border border-red-100 rounded px-3 py-2">
@@ -70,7 +72,7 @@
 
           <button
             class="w-full py-2.5 rounded-lg bg-green-600 hover:bg-green-700 text-white font-medium disabled:opacity-60 flex items-center justify-center gap-2"
-            :disabled="state === 'sending'"
+            :disabled="state === 'sending' || !hasValidAmount"
             @click="send"
           >
             <svg v-if="state === 'sending'" class="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
@@ -186,6 +188,7 @@
 <script setup>
 import { ref, computed, onBeforeUnmount } from 'vue'
 import { initiateStaffStkPush, getMpesaTransactionStatus } from '../../api/fee'
+import { MIN_MPESA_AMOUNT } from '@/constants/payment'
 
 const props = defineProps({
   invoice: { type: Object, required: true },
@@ -227,6 +230,7 @@ const fullBalance = computed(() => {
 
 const phone = ref('')
 const amount = ref(fullBalance.value || '')
+const hasValidAmount = computed(() => Number.isFinite(Number(amount.value)) && Number(amount.value) >= MIN_MPESA_AMOUNT)
 const state = ref('idle') // idle | sending | waiting | success | timeout | failed
 const error = ref('')
 const receipt = ref('')
@@ -261,6 +265,10 @@ const send = async () => {
   error.value = ''
   if (!phone.value || !amount.value) {
     error.value = "Enter the parent's phone number and the amount."
+    return
+  }
+  if (!hasValidAmount.value) {
+    error.value = `The minimum M-Pesa payment is KES ${MIN_MPESA_AMOUNT}.`
     return
   }
   state.value = 'sending'

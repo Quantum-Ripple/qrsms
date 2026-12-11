@@ -10,7 +10,7 @@
       <div class="pb-4">
         <dt class="text-xs font-medium text-slate-500">Sender ID</dt>
         <dd class="mt-1 break-words font-semibold text-slate-900">{{ wallet?.sender_is_approved ? wallet.sender_id : 'Not configured' }}</dd>
-        <p class="mt-1 text-xs leading-5 text-slate-500">{{ wallet?.sender_is_approved ? 'Approved sender · read only' : 'An approved sender ID is required for live SMS.' }}</p>
+        <p v-if="!wallet?.sender_is_approved" class="mt-1 text-xs leading-5 text-amber-800">An approved sender ID is required to send SMS.</p>
       </div>
       <div class="py-4">
         <dt class="text-xs font-medium text-slate-500">SMS credit balance</dt>
@@ -18,18 +18,24 @@
           <span class="font-semibold tabular-nums text-slate-900">{{ formatCredits(wallet?.balance) }} <span class="text-xs font-normal text-slate-500">credits</span></span>
           <button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50" @click="showTopUp = true">Top up</button>
         </dd>
-        <p class="mt-1 text-xs leading-5 text-slate-500">Credits cover SMS parts, not the provider's live balance.</p>
       </div>
       <div class="py-4">
         <dt class="text-xs font-medium text-slate-500">Mobile push</dt>
         <dd class="mt-1 font-medium text-slate-800">Mobile app only</dd>
-        <p class="mt-1 text-xs leading-5 text-slate-500">Announcement push uses registered mobile devices. Browser push is not available.</p>
       </div>
       <div class="pt-4">
         <dt class="text-xs font-medium text-slate-500">Delivery outcomes</dt>
         <dd class="mt-2"><RouterLink :to="{ name: 'PrincipalSmsCampaigns' }" class="font-semibold text-blue-700 hover:underline">View SMS history →</RouterLink></dd>
       </div>
     </dl>
+    <details v-if="wallet && !loading && !error" class="mt-4 border-t border-slate-100 pt-3 text-xs text-slate-500">
+      <summary class="w-fit cursor-pointer font-medium text-slate-600">About delivery</summary>
+      <div class="mt-2 space-y-2 leading-5">
+        <p>Sender IDs are managed by your SMS provider.</p>
+        <p>School credits cover SMS parts; they are separate from your provider's balance.</p>
+        <p>Push notifications reach registered mobile apps only.</p>
+      </div>
+    </details>
     <SmsTopUpModal v-model="showTopUp" @done="load" />
   </section>
 </template>

@@ -3,13 +3,12 @@
     <div class="flex flex-wrap items-center justify-between gap-3">
       <h2 class="text-base font-semibold text-slate-900">SMS history</h2>
       <div class="flex flex-wrap items-center gap-3">
-        <p v-if="wallet" class="text-sm text-slate-600">School wallet: <strong class="tabular-nums text-slate-900">{{ wallet.balance }}</strong> credits</p>
+        <p v-if="wallet" class="text-sm text-slate-600"><strong class="tabular-nums text-slate-900">{{ wallet.balance }}</strong> credits</p>
         <button type="button" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" @click="showTopUp = true">
           Top up
         </button>
       </div>
     </div>
-    <p class="text-xs text-slate-500">School credits count SMS parts, not the provider's live balance.</p>
 
     <div v-if="loading" role="status" class="rounded-lg border border-slate-200 bg-white p-6 text-sm text-slate-500">Loading SMS history…</div>
     <div v-else-if="error" role="alert" class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{{ error }}</div>

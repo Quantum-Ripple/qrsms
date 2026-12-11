@@ -35,7 +35,7 @@ test('Settings loads payment controls, real delivery data and templates without 
     assert.equal(ui.fixture.calls.every(call => call.method === 'get'), true)
     assert.equal(ui.all(node => String(node.props.class).includes('lg:grid-cols-3')).length, 1)
     assert.match(ui.text(ui.root), /Brian Kamau/)
-    assert.match(ui.text(ui.root), /Synthetic sample values/)
+    assert.match(ui.text(ui.root), /Sample data/)
     await ui.button('Top up').props.onClick(); await ui.settle()
     assert.match(ui.text(ui.root), /Top up SMS credits/)
     assert.equal(ui.fixture.calls.some(call => call.path === 'topups/' && call.method === 'post'), false)

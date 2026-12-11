@@ -32,12 +32,12 @@ test('Academic SMS switches default off and save without changing payment polici
     assert.equal(input(ui, 'absence_sms_enabled').checked, false)
     await update(ui, 'results_sms_enabled', true)
     await update(ui, 'absence_sms_enabled', true)
-    await ui.button('Save academic & attendance settings').props.onClick(); await ui.settle()
+    await ui.button('Save alerts').props.onClick(); await ui.settle()
     assert.deepEqual(api.businessPolicies.get(10), { results_sms_enabled: true, absence_sms_enabled: true })
     assert.equal(api.policies.size, 0); assert.equal(api.overrides.size, 0)
     assert.equal(writes(ui).length, 1)
     assert.match(ui.text(ui.root), /settings saved/)
-    assert.match(ui.text(ui.root), /Re-enabling does not send old events/)
+    assert.match(ui.text(ui.root), /Switching it on applies to new events/)
   } finally { await ui.unmount() }
 })
 

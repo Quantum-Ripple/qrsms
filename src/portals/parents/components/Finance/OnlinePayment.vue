@@ -286,14 +286,18 @@
           <input
             v-model="amount"
             type="number"
-            min="1"
+            :min="MIN_MPESA_AMOUNT"
             step="0.01"
             :max="currentInvoiceBalance"
             placeholder="Enter amount"
             :disabled="paymentInProgress"
             class="w-full border rounded-lg px-4 py-3 disabled:bg-gray-100"
+            aria-describedby="mpesa-minimum-amount"
           />
 
+          <p id="mpesa-minimum-amount" class="text-sm text-gray-500 mt-1">
+            Minimum payment: KES {{ MIN_MPESA_AMOUNT }}.
+          </p>
           <p
             v-if="currentInvoiceBalance > 0"
             class="text-sm text-gray-500 mt-1"
@@ -460,6 +464,7 @@ import {
 
 import { getStudent } from "../../api/Students";
 import { fetchTerms } from "../../api/terms";
+import { MIN_MPESA_AMOUNT } from "@/constants/payment";
 
 import {
   getStudentFinanceDetails,
@@ -709,7 +714,8 @@ const canSubmit = computed(() => {
     selectedStudentId.value &&
     invoiceSelected &&
     phoneNumber.value &&
-    paymentAmount > 0 &&
+    Number.isFinite(paymentAmount) &&
+    paymentAmount >= MIN_MPESA_AMOUNT &&
     paymentAmount <= currentInvoiceBalance.value
   );
 });
@@ -1128,11 +1134,11 @@ const submitPayment = async () => {
     Number(amount.value);
 
   if (
-    !paymentAmount ||
-    paymentAmount <= 0
+    !Number.isFinite(paymentAmount) ||
+    paymentAmount < MIN_MPESA_AMOUNT
   ) {
     error.value =
-      "Enter a valid payment amount.";
+      `The minimum M-Pesa payment is KES ${MIN_MPESA_AMOUNT}.`;
 
     return;
   }

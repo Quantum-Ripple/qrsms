@@ -3,7 +3,7 @@
     <header v-if="section === 'all'">
       <h2 class="text-lg font-semibold text-slate-900">Payment receipts</h2>
       <p class="mt-1 max-w-3xl text-sm leading-6 text-slate-500">
-        Choose who receives a saved receipt when a new payment is confirmed. Automatic SMS is a separate switch and uses the saved guardian contacts.
+        Choose receipt recipients and manage automatic SMS.
       </p>
     </header>
 
@@ -16,8 +16,7 @@
       <h3 class="mt-5 text-xs font-semibold uppercase tracking-wide text-slate-500">Finance</h3>
       <div class="mt-3 flex items-start justify-between gap-4">
         <div>
-          <label for="payment-automatic-sms" class="text-sm font-medium text-slate-800">Payment received</label>
-          <p class="mt-1 text-xs leading-5 text-slate-500">Send SMS receipts for new confirmed payments.</p>
+          <label for="payment-automatic-sms" class="text-sm font-medium text-slate-800">Payment receipts</label>
         </div>
         <label class="relative mt-0.5 inline-flex shrink-0 cursor-pointer items-center">
           <input id="payment-automatic-sms" v-model="draft.automatic_sms_enabled" type="checkbox" role="switch" aria-label="Send automatic SMS receipts" :disabled="!draft.recipient_policy || loading || saving" class="peer sr-only" />
@@ -27,15 +26,17 @@
       <label class="mt-4 block">
         <span class="text-sm font-medium text-slate-700">Receipt recipients</span>
         <select id="payment-receipt-policy" v-model="draft.recipient_policy" :disabled="loading || saving" class="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 disabled:opacity-50">
-          <option value="">Select a policy</option>
-          <option value="all_linked_guardians">All active guardians linked to the student</option>
+          <option value="">Choose recipients</option>
+          <option value="all_linked_guardians">All linked active guardians</option>
         </select>
       </label>
-      <p class="mt-2 text-xs leading-5 text-slate-500">The recipient policy applies to saved inbox receipts and eligible SMS recipients. The switch controls SMS only.</p>
-      <p v-if="!draft.recipient_policy" class="mt-2 text-xs text-amber-800">Select a recipient policy before enabling SMS.</p>
+      <p v-if="!draft.recipient_policy" class="mt-2 text-xs text-amber-800">Choose recipients to enable SMS.</p>
+      <details class="mt-3 text-xs text-slate-500">
+        <summary class="w-fit cursor-pointer font-medium text-slate-600">About payment receipts</summary>
+        <p class="mt-2 leading-5">Recipients receive saved inbox receipts. Enable SMS to also send receipts to eligible guardian contacts for future confirmed payments.</p>
+      </details>
       <div class="mt-4 flex flex-wrap items-center gap-3">
         <button type="button" :disabled="saving || loading" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50" @click="saveSettings">{{ saving ? 'Saving…' : 'Save settings' }}</button>
-        <span class="text-xs text-slate-500">SMS {{ draft.automatic_sms_enabled ? 'enabled for future payments' : 'disabled' }}</span>
       </div>
       <BusinessMessageSettings />
     </section>
@@ -43,14 +44,13 @@
     <section v-if="section !== 'settings'" id="payment-receipts" class="space-y-3">
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h3 class="text-base font-semibold text-slate-900">Recent confirmed payments</h3>
-          <p class="mt-1 text-sm text-slate-500">Inbox and SMS dispositions for newly recorded payments.</p>
+          <h3 class="text-base font-semibold text-slate-900">Payment receipts</h3>
         </div>
         <button type="button" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50" @click="loadSettings">Refresh</button>
       </div>
 
       <div v-if="loading" role="status" class="rounded-lg border border-slate-200 bg-white p-6 text-sm text-slate-500">Loading payment communication history…</div>
-      <div v-else-if="!events.length" class="rounded-lg border border-slate-200 bg-white p-6 text-sm text-slate-500">No new payment communication events yet.</div>
+      <div v-else-if="!events.length" class="rounded-lg border border-slate-200 bg-white p-6 text-sm text-slate-500">No payment receipts yet.</div>
       <div v-else class="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
         <article v-for="event in events" :key="event.id" class="min-w-0 p-4 sm:p-5">
           <header class="flex flex-wrap items-start justify-between gap-3">
@@ -74,7 +74,7 @@
               </button>
             </div>
           </div>
-          <p v-else class="mt-4 text-sm text-slate-500">No active linked guardian matched the selected recipient policy when this payment was confirmed.</p>
+          <p v-else class="mt-4 text-sm text-slate-500">No eligible guardian matched this payment.</p>
         </article>
       </div>
     </section>

@@ -182,7 +182,7 @@ test('SMS and Settings reuse payment dispositions while page mounts remain read-
     assert.ok(ui.button('Top up'))
     assert.equal(ui.all(node => node.type === 'select').length, 0)
     await ui.router.push({ name: 'PrincipalPaymentCommunications' }); await ui.settle()
-    assert.match(ui.text(ui.root), /policy applies to saved inbox receipts and eligible SMS recipients/)
+    assert.match(ui.text(ui.root), /Recipients receive saved inbox receipts/)
     const smsSwitch = ui.all(node => node.type === 'input' && node.props.type === 'checkbox')[0]
     assert.equal(smsSwitch.props.disabled, true)
     assert.equal(smsSwitch.checked, false)
