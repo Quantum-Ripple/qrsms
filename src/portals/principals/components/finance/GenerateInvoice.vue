@@ -48,6 +48,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import jsPDF from 'jspdf'
 import { getPayment } from '../../api/finance'
+import { getInvoiceById } from '@/portals/finance/api/fee'
 
 const route = useRoute()
 const paymentId = route.params.id
@@ -60,7 +61,9 @@ onMounted(async () => {
     // student_name, admission_number, student_class, student_stream,
     // term, academic_year, amount_due, amount_paid, balance,
     // is_fully_paid, created_at, payments[]).
-    invoice.value = await getPayment(paymentId)
+    invoice.value = route.query.record === 'invoice'
+      ? await getInvoiceById(paymentId)
+      : await getPayment(paymentId)
   } catch (err) {
     console.error('Failed to fetch invoice:', err)
   } finally {

@@ -64,10 +64,12 @@
 
 <script setup>
 import { ref, computed, watch, onMounted } from "vue";
+import { useRoute } from "vue-router";
 import { useChildStore } from "../store/childStore";
 import { getChildNotes } from "../api/lms";
 
 const child = useChildStore();
+const route = useRoute();
 
 const notes = ref([]);
 const loading = ref(false);
@@ -98,7 +100,7 @@ const fetchNotes = async () => {
 };
 
 const groupedNotes = computed(() => {
-  const sorted = [...notes.value].sort(
+  const sorted = notes.value.filter(note => !route.query.note || String(note.id) === String(route.query.note)).sort(
     (a, b) => new Date(b.created_at) - new Date(a.created_at)
   );
   return sorted.reduce((groups, note) => {

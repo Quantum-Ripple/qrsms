@@ -1,5 +1,7 @@
 import api from '../../../api/axios'
 
+export const getNote = async (id) => (await api.get(`/notes/${id}/`)).data
+
 
 export const getNotes = async() => {
     try{

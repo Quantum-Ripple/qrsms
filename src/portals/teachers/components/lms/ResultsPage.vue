@@ -67,11 +67,12 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, onMounted, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { listAssignments, getAssignmentResults } from '../../api/lms'
 
 const router = useRouter()
+const route = useRoute()
 
 const assignments = ref([])
 const selectedAssignment = ref(null)
@@ -80,6 +81,7 @@ const maxPoints = ref(0)
 
 onMounted(async () => {
   assignments.value = await listAssignments()
+  await selectSearchedAssignment()
 })
 
 const onAssignmentChange = async () => {
@@ -93,6 +95,12 @@ const onAssignmentChange = async () => {
     0
   )
 }
+
+async function selectSearchedAssignment() {
+  const match = assignments.value.find(item => String(item.id) === String(route.query.assignment))
+  if (match) { selectedAssignment.value = match; await onAssignmentChange() }
+}
+watch(() => route.query.assignment, selectSearchedAssignment)
 
 const viewStudentResponse = (student) => {
   router.push({

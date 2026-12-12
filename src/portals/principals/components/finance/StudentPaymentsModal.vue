@@ -100,6 +100,7 @@ import { getStudentPayments } from '../../api/finance' // adjust path
 const props = defineProps({
   studentId: { type: [Number, String], required: true },
   studentName: { type: String, default: '' },
+  paymentId: { type: [Number, String], default: null },
 })
 const emit = defineEmits(['close'])
 
@@ -121,6 +122,7 @@ onMounted(async () => {
   window.addEventListener('keydown', onKey)
   try {
     data.value = await getStudentPayments(props.studentId)
+    if (props.paymentId) data.value.payments = data.value.payments.filter(payment => String(payment.id) === String(props.paymentId))
   } catch {
     error.value = 'Failed to load this student\'s payments.'
   } finally {

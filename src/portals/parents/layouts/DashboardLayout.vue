@@ -23,7 +23,7 @@
         class="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-24 pt-5 sm:px-6 md:pb-8 md:pt-6 lg:px-8"
       >
         <div class="mx-auto w-full max-w-[1600px]">
-          <router-view />
+          <router-view :key="$route.path" />
         </div>
       </main>
     </div>

@@ -32,6 +32,7 @@ const otpInput = ref(null)
 
 // PASSWORD
 const resetToken = ref('')
+const username = ref('')
 const password = ref('')
 const confirmPassword = ref('')
 const showPassword = ref(false)
@@ -58,7 +59,7 @@ const pageDescription = computed(() => {
     return `If your details identify an eligible account, a six-digit code will arrive at ${destination}. Each code lasts five minutes. Only the latest requested code can be used.`
   }
 
-  return 'Create a secure password for your school account.'
+  return 'Confirm your username and create a secure password for your school account.'
 })
 
 const canVerify = computed(() =>
@@ -74,6 +75,7 @@ const passwordsMatch = computed(() =>
 )
 
 const canSave = computed(() =>
+  Boolean(username.value.trim()) &&
   passwordValid.value &&
   passwordsMatch.value &&
   !loading.value &&
@@ -100,6 +102,7 @@ function getErrorMessage(err) {
       'error',
       'non_field_errors',
       'identifier',
+      'username',
       'challenge_id',
       'code',
       'password',
@@ -233,6 +236,7 @@ async function verifyOTP() {
     }
 
     resetToken.value = verified.reset_token
+    username.value = verified.username || ''
 
     password.value = ''
     confirmPassword.value = ''
@@ -289,6 +293,11 @@ async function savePassword() {
 
   clearMessages()
 
+  if (!username.value.trim()) {
+    error.value = 'Enter a username.'
+    return
+  }
+
   if (!passwordValid.value) {
     error.value = 'Password must contain at least 8 characters.'
     return
@@ -309,6 +318,7 @@ async function savePassword() {
   try {
     await Auth.confirmPasswordReset({
       resetToken: resetToken.value,
+      username: username.value,
       password: password.value,
       confirmPassword: confirmPassword.value,
     })
@@ -346,6 +356,7 @@ function goBack() {
 
   if (step.value === 3) {
     resetToken.value = ''
+    username.value = ''
     password.value = ''
     confirmPassword.value = ''
     step.value = 1
@@ -362,6 +373,7 @@ onUnmounted(() => {
   challengeId.value = ''
   otp.value = ''
   resetToken.value = ''
+  username.value = ''
   password.value = ''
   confirmPassword.value = ''
 })
@@ -690,6 +702,15 @@ onUnmounted(() => {
             @submit.prevent="savePassword"
             class="space-y-5"
           >
+
+            <!-- USERNAME -->
+            <div>
+              <label for="setupUsername" class="block text-sm font-semibold text-slate-700 mb-2">Username</label>
+              <input id="setupUsername" v-model.trim="username" type="text" autocomplete="username"
+                maxlength="150" required :disabled="loading" aria-describedby="setup-username-help"
+                class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50" />
+              <p id="setup-username-help" class="mt-2 text-xs text-slate-500">You can edit the username you use to sign in.</p>
+            </div>
 
             <!-- NEW PASSWORD -->
             <div>

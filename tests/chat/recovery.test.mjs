@@ -18,7 +18,7 @@ async function setup() {
   let sequence = 0
   ui.fixture.respond = call => {
     if (call.path === base+'request/') return { data: { challenge_id: 'challenge-'+(++sequence), expires_in: 300, resend_after: 60, masked_phone: 'your registered phone' } }
-    if (call.path === base+'verify/') return { data: { reset_token: 'synthetic-reset-token', expires_in: 600 } }
+    if (call.path === base+'verify/') return { data: { reset_token: 'synthetic-reset-token', username: 'existing-login', expires_in: 600 } }
     if (call.path === base+'confirm/') return { data: { detail: 'Password saved.' } }
   }
   ui.mount(); await ui.settle()
@@ -39,10 +39,48 @@ test('one recovery form sends only registered identity and optional unique login
     assert.deepEqual(ui.fixture.calls[0].body, { identifier: 'shared@example.test', login: 'unique-login' })
     input(ui, 'otp').props.onInput({ target: { value: '123456' } }); await ui.settle()
     await submit(ui); await ui.settle()
+    assert.equal(input(ui, 'setupUsername').value, 'existing-login')
+    edit(ui, 'setupUsername', 'updated-login')
     edit(ui, 'newPassword', 'Synthetic!New7392'); edit(ui, 'confirmPassword', 'Synthetic!New7392'); await ui.settle()
     await submit(ui); await ui.settle()
     assert.deepEqual(ui.fixture.calls.map(call => call.path), [base+'request/', base+'verify/', base+'confirm/'])
+    assert.equal(ui.fixture.calls.at(-1).body.username, 'updated-login')
     assert.equal(ui.router.currentRoute.value.fullPath, '/login?password_updated=1')
+  } finally { await ui.unmount() }
+})
+
+test('login displays a clear success notice after password setup', async () => {
+  const ui = await componentHarness({ recovery: true })
+  try {
+    const page = await ui.load(new URL('../../src/views/LoginPage.vue', import.meta.url))
+    await page.evaluate()
+    await ui.router.push('/login?password_updated=1')
+    ui.mount(page.namespace.default); await ui.settle()
+    assert.match(ui.text(ui.root), /password has been set successfully/)
+    assert.equal(ui.all(node => node.props.role === 'status').length, 1)
+    await ui.router.replace('/login'); await ui.settle()
+    assert.doesNotMatch(ui.text(ui.root), /password has been set successfully/)
+  } finally { await ui.unmount() }
+})
+
+test('username validation errors keep the verified form and edits available for correction', async () => {
+  const { ui } = await setup()
+  try {
+    await request(ui)
+    input(ui, 'otp').props.onInput({ target: { value: '123456' } }); await ui.settle()
+    await submit(ui); await ui.settle()
+    edit(ui, 'setupUsername', ''); await ui.settle()
+    edit(ui, 'newPassword', 'Synthetic!New7392'); edit(ui, 'confirmPassword', 'Synthetic!New7392'); await ui.settle()
+    await submit(ui); await ui.settle()
+    assert.equal(ui.fixture.calls.some(call => call.path === base+'confirm/'), false)
+    edit(ui, 'setupUsername', 'taken-login'); await ui.settle()
+    ui.fixture.respond = call => {
+      if (call.path === base+'confirm/') throw { response: { data: { username: ['This username is already taken.'] } } }
+    }
+    await submit(ui); await ui.settle()
+    assert.match(ui.text(ui.root), /This username is already taken/)
+    assert.equal(input(ui, 'setupUsername').value, 'taken-login')
+    assert.ok(input(ui, 'newPassword'))
   } finally { await ui.unmount() }
 })
 

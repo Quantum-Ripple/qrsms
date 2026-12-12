@@ -103,7 +103,8 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { useRoute } from 'vue-router'
+import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
 import { getStudent } from '../../api/Students'
 import { getStudentPaymentHistory } from '../../api/Finance'
 import {
@@ -113,6 +114,7 @@ import {
   printBlob,
 } from '../../api/financeDocuments'
 
+const route = useRoute()
 const students = ref([])
 const selectedStudentId = ref('')
 const payments = ref([])
@@ -185,12 +187,23 @@ async function printReceiptNow(payment) {
   }
 }
 
+async function openSearchedRecord() {
+  if (!route.query.payment) return false
+  const student = students.value.find(item => String(item.id) === String(route.query.student))
+  if (!student) return false
+  selectedStudentId.value = student.id
+  await loadPage()
+  const record = payments.value.find(item => String(item.id) === String(route.query.payment))
+  if (record) await previewReceipt(record)
+  return true
+}
+watch(() => route.fullPath, openSearchedRecord)
 onMounted(async () => {
   try {
     students.value = await getStudent()
     if (students.value.length) {
       selectedStudentId.value = students.value[0].id
-      await loadPage()
+      if (!await openSearchedRecord()) await loadPage()
     }
   } catch (err) {
     console.error(err)

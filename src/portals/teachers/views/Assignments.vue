@@ -22,8 +22,9 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 
+import { useRoute } from 'vue-router'
 import NotesPage from '../components/lms/NotesPage.vue'
 import AssignmentPage from '../components/lms/AssignmentPage.vue'
 import ResultsPage from '../components/lms/ResultsPage.vue'
@@ -34,7 +35,9 @@ const tabs = [
   { key: 'results',label: 'Results',component: ResultsPage},
 ]
 
+const route = useRoute()
 const activeTab = ref('notes')
+watch(() => route.query.tab, tab => { if (tabs.some(item => item.key === tab)) activeTab.value = tab }, { immediate: true })
 
 const currentComponent = computed(() => {
   return tabs.find(t => t.key === activeTab.value).component

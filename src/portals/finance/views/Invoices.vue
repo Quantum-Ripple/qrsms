@@ -369,7 +369,7 @@
 <script setup>
 import { ref, onMounted, watch } from 'vue'
 import { getInvoices } from '../api/fee'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import RecordPayment from '../components/Invoices/RecordPayment.vue'
 import { getClassLevels } from '@/api/classes'
 import { listTerms } from '../api/term'
@@ -382,6 +382,7 @@ import PromptPayment from '../components/Invoices/PromptPayment.vue'
 
 
 const router = useRouter()
+const route = useRoute()
 const academicContext = useAcademicContextStore()
 
 // -------------------------
@@ -484,8 +485,8 @@ const refreshInvoices = async () => {
       term:
         termFilter,
 
-      student:
-        search.value || undefined
+      student: search.value || undefined,
+      student_id: route.query.student || undefined,
     })
 
 
@@ -616,6 +617,8 @@ onMounted(async()=>{
 // WATCHERS
 // -------------------------
 
+
+watch(() => route.query.student, () => { currentPage.value = 1; refreshInvoices() })
 
 // When changing page
 watch(

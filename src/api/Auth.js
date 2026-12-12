@@ -49,9 +49,11 @@ export default {
     return response.data
   },
 
-  async confirmPasswordReset({ resetToken, password, confirmPassword }) {
+  async confirmPasswordReset({ resetToken, username, password, confirmPassword }) {
     const response = await api.post('auth/password-reset/confirm/', {
-      reset_token: resetToken, password, confirm_password: confirmPassword,
+      reset_token: resetToken,
+      ...(username !== undefined ? { username: username.trim() } : {}),
+      password, confirm_password: confirmPassword,
     })
     return response.data
   },

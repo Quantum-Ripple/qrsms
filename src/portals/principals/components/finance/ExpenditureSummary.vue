@@ -159,12 +159,14 @@
 </template>
 
 <script setup>
+import { useRoute } from "vue-router"
 import { ref, computed, onMounted } from "vue"
 import * as XLSX from "xlsx"
 import jsPDF from "jspdf"
 import autoTable from "jspdf-autotable"
 import { getExpenditures } from "../../api/finance"
 
+const route = useRoute()
 const expenditures = ref([])
 const searchQuery = ref("")
 const filter = ref({ category: "" })
@@ -201,7 +203,7 @@ const filteredExpenditures = computed(() =>
       (!dateRange.value.start || exp.date >= dateRange.value.start) &&
       (!dateRange.value.end || exp.date <= dateRange.value.end)
 
-    return matchesSearch && matchesCategory && matchesDate
+    return (!route.query.expenditure || String(exp.id) === String(route.query.expenditure)) && matchesSearch && matchesCategory && matchesDate
   })
 )
 

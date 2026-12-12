@@ -1,5 +1,7 @@
 <template>
   <div class="p-6 max-w-6xl mx-auto">
+    <p v-if="loading" role="status" class="text-gray-500">Loading note...</p>
+    <p v-else-if="error" role="alert" class="text-red-600">{{ error }}</p>
     
     <div class="mb-4">
       <button
@@ -30,17 +32,27 @@
 </template>
 
 <script>
+import { getNote } from '../../api/lms'
+
 export default {
   name: "NoteReader",
 
   data() {
     return {
-      note: {}
+      note: {},
+      loading: true,
+      error: '',
     }
   },
 
-  mounted() {
-    this.note = this.$route.query
+  async mounted() {
+    try {
+      this.note = await getNote(this.$route.params.id)
+    } catch {
+      this.error = 'Could not load this note.'
+    } finally {
+      this.loading = false
+    }
   }
 }
 </script>

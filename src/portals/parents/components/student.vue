@@ -26,7 +26,7 @@
       class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"
     >
       <div
-        v-for="student in students"
+        v-for="student in visibleStudents"
         :key="student.id"
         class="border border-gray-200 rounded-xl p-4 shadow-sm hover:shadow-md hover:border-blue-200 transition-all bg-gradient-to-br from-white to-gray-50"
       >
@@ -64,10 +64,13 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { computed, ref, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
 import { getStudent } from '../api/Students'
 
+const route = useRoute()
 const students = ref([])
+const visibleStudents = computed(() => route.query.student ? students.value.filter(student => String(student.id) === String(route.query.student)) : students.value)
 const loading = ref(true)
 const error = ref(null)
 

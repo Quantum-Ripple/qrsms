@@ -97,7 +97,8 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { useRoute } from 'vue-router'
+import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { getStudent } from '../../api/Students'
 import { getStudentFinanceDetails } from '../../api/Finance'
 import { fetchTerms } from '../../api/terms'
@@ -109,6 +110,7 @@ import {
   printBlob,
 } from '../../api/financeDocuments'
 
+const route = useRoute()
 const students = ref([])
 const terms = ref([])
 const selectedStudentId = ref('')
@@ -213,6 +215,18 @@ async function printInvoiceNow(invoice) {
   }
 }
 
+async function openSearchedRecord() {
+  if (!route.query.invoice) return false
+  const student = students.value.find(item => String(item.id) === String(route.query.student))
+  if (!student) return false
+  selectedStudentId.value = student.id
+  selectedTerm.value = ''
+  await loadPage()
+  const record = invoiceRows.value.find(item => String(item.id) === String(route.query.invoice) && item.type === 'school')
+  if (record) await previewInvoice(record)
+  return true
+}
+watch(() => route.fullPath, openSearchedRecord)
 onMounted(async () => {
   try {
     const [studentRes, termsRes] = await Promise.all([getStudent(), fetchTerms()])
@@ -222,7 +236,7 @@ onMounted(async () => {
     if (students.value.length) selectedStudentId.value = students.value[0].id
     if (terms.value.length) selectedTerm.value = String(terms.value[0].id)
 
-    await loadPage()
+    if (!await openSearchedRecord()) await loadPage()
   } catch (err) {
     console.error(err)
     error.value = 'Failed to initialise page.'

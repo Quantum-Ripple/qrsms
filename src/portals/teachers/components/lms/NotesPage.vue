@@ -1,10 +1,12 @@
 <script setup>
 import { ref, computed, onMounted } from "vue";
+import { useRoute } from "vue-router";
 import { listNotes, deleteNote, createNote } from "../../api/lms";
 import { SUBJECTS } from "../../../../constants/subjects";
 import { useClassStore } from "@/stores/classStore";
 import { useAuthStore } from "@/stores/authStore";
 
+const route = useRoute();
 const classStore = useClassStore();
 const auth = useAuthStore();
 
@@ -23,7 +25,7 @@ const form = ref({
 });
 
 const teacherNotes = computed(() =>
-  notes.value.filter((n) => n.teacher_id === teacherId)
+  notes.value.filter((n) => n.teacher_id === teacherId && (!route.query.note || String(n.id) === String(route.query.note)))
 );
 
 const groupedNotes = computed(() => {

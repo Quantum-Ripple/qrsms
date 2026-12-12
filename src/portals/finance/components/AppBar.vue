@@ -51,8 +51,11 @@
     </div>
 
     <!-- CENTER: Search -->
-    <div class="qr-search-wrap">
-      <div class="qr-search" role="search">
+    <div ref="searchRoot" class="qr-search-wrap" :data-open="search.isOpen.value" @keydown="search.keydown">
+      <button type="button" class="qr-search-mobile" aria-label="Open search" :aria-expanded="search.isOpen.value" @click="search.open">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="10.8" cy="10.8" r="7.2" /><path d="m16 16 5 5" /></svg>
+      </button>
+      <div class="qr-search" role="search" @click="search.open">
         <svg class="qr-search-icon" viewBox="0 0 24 24"
           fill="none" stroke="currentColor" stroke-width="1.9"
           stroke-linecap="round">
@@ -61,14 +64,33 @@
         </svg>
 
         <input
+          ref="searchInput"
           v-model="searchQuery"
           type="search"
+          role="combobox"
+          autocomplete="off"
+          maxlength="100"
+          aria-autocomplete="list"
+          aria-controls="qr-search-results"
+          :aria-expanded="search.isOpen.value"
+          :aria-activedescendant="search.activeId.value"
+          @focus="search.open"
           placeholder="Search fees, payments, invoices..."
           aria-label="Search"
-          @keydown.enter="submitSearch"
+
         />
 
         <kbd class="qr-search-shortcut">Ctrl + K</kbd>
+      </div>
+      <div v-if="search.isOpen.value" id="qr-search-results" class="qr-search-results" role="listbox" aria-label="Search results" :aria-busy="search.loading.value">
+        <div v-if="search.message.value" class="qr-search-status" :class="{ 'qr-search-error': search.error.value }" role="status">{{ search.message.value }}</div>
+        <div v-for="group in search.groups.value" :key="group.type" role="group" :aria-label="group.label">
+          <p class="qr-search-category" aria-hidden="true">{{ group.label }}</p>
+          <button v-for="result in group.items" :id="'qr-search-result-' + result.index" :key="result.id" type="button" class="qr-search-result" role="option" tabindex="-1" :aria-selected="search.selected.value === result.index" @pointerdown.prevent @click="search.navigate(result)">
+            <strong>{{ result.title }}</strong>
+            <span>{{ result.description }}</span>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -187,6 +209,7 @@ import { useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
 import { useAcademicContextStore } from '@/stores/academicContextStore'
 import AcademicContextSelector from '@/components/AcademicContextSelector.vue'
+import { useGlobalSearch } from '@/search/useGlobalSearch.js'
 import NotificationBell from '@/components/NotificationBell.vue'
 
 const props = defineProps({
@@ -218,7 +241,8 @@ const showProfileMenu = ref(false)
 const showMobileContext = ref(false)
 const profileRoot = ref(null)
 const contextRoot = ref(null)
-const searchQuery = ref('')
+const search = useGlobalSearch()
+const { root: searchRoot, input: searchInput, query: searchQuery } = search
 
 const fullName = computed(() => {
   const firstName = auth.user?.first_name || ''
@@ -251,22 +275,6 @@ watch(
   }
 )
 
-function submitSearch() {
-  const query = searchQuery.value.trim()
-
-  if (!query) return
-
-  /*
-    The UI is ready for a global search endpoint.
-
-    Once the search API and results route are implemented,
-    connect them here.
-
-    For now we intentionally avoid navigating to
-    nonexistent routes.
-  */
-}
-
 function handleGlobalKeydown(event) {
   if (
     (event.ctrlKey || event.metaKey) &&
@@ -274,16 +282,18 @@ function handleGlobalKeydown(event) {
   ) {
     event.preventDefault()
 
-    document.querySelector('.qr-search input')?.focus()
+    search.open()
   }
 
   if (event.key === 'Escape') {
+    search.close(true)
     showProfileMenu.value = false
     showMobileContext.value = false
   }
 }
 
 function handleDocumentClick(event) {
+  search.outside(event)
   if (
     profileRoot.value &&
     !profileRoot.value.contains(event.target)
@@ -301,6 +311,7 @@ function handleDocumentClick(event) {
 }
 
 function handleLogout() {
+  search.close()
   showProfileMenu.value = false
   emit('logout')
 }

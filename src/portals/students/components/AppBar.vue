@@ -51,8 +51,11 @@
     </div>
 
     <!-- CENTER: Search -->
-    <div class="qr-search-wrap">
-      <div class="qr-search" role="search">
+    <div ref="searchRoot" class="qr-search-wrap" :data-open="search.isOpen.value" @keydown="search.keydown">
+      <button type="button" class="qr-search-mobile" aria-label="Open search" :aria-expanded="search.isOpen.value" @click="search.open">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="10.8" cy="10.8" r="7.2" /><path d="m16 16 5 5" /></svg>
+      </button>
+      <div class="qr-search" role="search" @click="search.open">
         <svg class="qr-search-icon" viewBox="0 0 24 24"
           fill="none" stroke="currentColor" stroke-width="1.9"
           stroke-linecap="round">
@@ -61,14 +64,33 @@
         </svg>
 
         <input
+          ref="searchInput"
           v-model="searchQuery"
           type="search"
+          role="combobox"
+          autocomplete="off"
+          maxlength="100"
+          aria-autocomplete="list"
+          aria-controls="qr-search-results"
+          :aria-expanded="search.isOpen.value"
+          :aria-activedescendant="search.activeId.value"
+          @focus="search.open"
           placeholder="Search assignments, notes, announcements..."
           aria-label="Search"
-          @keydown.enter="submitSearch"
+
         />
 
         <kbd class="qr-search-shortcut">Ctrl + K</kbd>
+      </div>
+      <div v-if="search.isOpen.value" id="qr-search-results" class="qr-search-results" role="listbox" aria-label="Search results" :aria-busy="search.loading.value">
+        <div v-if="search.message.value" class="qr-search-status" :class="{ 'qr-search-error': search.error.value }" role="status">{{ search.message.value }}</div>
+        <div v-for="group in search.groups.value" :key="group.type" role="group" :aria-label="group.label">
+          <p class="qr-search-category" aria-hidden="true">{{ group.label }}</p>
+          <button v-for="result in group.items" :id="'qr-search-result-' + result.index" :key="result.id" type="button" class="qr-search-result" role="option" tabindex="-1" :aria-selected="search.selected.value === result.index" @pointerdown.prevent @click="search.navigate(result)">
+            <strong>{{ result.title }}</strong>
+            <span>{{ result.description }}</span>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -137,6 +159,7 @@
 <script setup>
 import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute } from 'vue-router'
+import { useGlobalSearch } from '@/search/useGlobalSearch.js'
 import { useAuthStore } from '@/stores/authStore'
 
 const props = defineProps({
@@ -149,7 +172,8 @@ const auth = useAuthStore()
 const route = useRoute()
 const showProfileMenu = ref(false)
 const profileRoot = ref(null)
-const searchQuery = ref('')
+const search = useGlobalSearch()
+const { root: searchRoot, input: searchInput, query: searchQuery } = search
 const fullName = computed(() => {
   const firstName = auth.user?.first_name || ''
   const lastName = auth.user?.last_name || ''
@@ -160,55 +184,22 @@ watch(() => route.fullPath, () => { showProfileMenu.value = false })
 watch(() => props.mobileSidebarOpen, (open) => {
   if (open) showProfileMenu.value = false
 })
-function submitSearch() {
-  const query = searchQuery.value.trim()
-  if (!query) return
-  // Connect the global search endpoint and results route when available.
-}
 function handleGlobalKeydown(event) {
-  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
-    event.preventDefault()
-    document.querySelector('.qr-search input')?.focus()
-  }
-  if (event.key === 'Escape') showProfileMenu.value = false
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); search.open() }
+  if (event.key === 'Escape') { search.close(true); showProfileMenu.value = false }
 }
 function handleDocumentClick(event) {
-  if (profileRoot.value && !profileRoot.value.contains(event.target)) {
-    showProfileMenu.value = false
-  }
+  search.outside(event)
+  if (profileRoot.value && !profileRoot.value.contains(event.target)) showProfileMenu.value = false
 }
-function handleLogout() {
-  showProfileMenu.value = false
-  emit('logout')
-}
-onMounted(() => {
-  document.addEventListener('keydown', handleGlobalKeydown)
-  document.addEventListener('pointerdown', handleDocumentClick)
-})
-onBeforeUnmount(() => {
-  document.removeEventListener('keydown', handleGlobalKeydown)
-  document.removeEventListener('pointerdown', handleDocumentClick)
-})
+function handleLogout() { search.close(); showProfileMenu.value = false; emit('logout') }
+onMounted(() => { document.addEventListener('keydown', handleGlobalKeydown); document.addEventListener('pointerdown', handleDocumentClick) })
+onBeforeUnmount(() => { document.removeEventListener('keydown', handleGlobalKeydown); document.removeEventListener('pointerdown', handleDocumentClick) })
 </script>
 
 <style scoped>
 /* APP BAR */
-
-.qr-appbar {
-  position: relative;
-  z-index: 50;
-  width: 100%;
-  height: 82px;
-  min-height: 82px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  padding: 0 30px;
-  background: #ffffff;
-  border-bottom: 1px solid #e2e8f0;
-  color: #0f172a;
-}
+.qr-appbar { position: relative; z-index: 50; width: 100%; height: 82px; min-height: 82px; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 0 30px; background: #ffffff; border-bottom: 1px solid #e2e8f0; color: #0f172a; }
 
 /* LEFT */
 

@@ -4,6 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "test:search": "node --experimental-vm-modules tests/search/search.test.mjs",
     "test:recovery": "node --experimental-vm-modules tests/chat/authentication.test.mjs && node --experimental-vm-modules tests/chat/recovery.test.mjs",
     "dev": "vite",
     "test:payproof": "node --experimental-vm-modules tests/finance/payment-proof.test.mjs",

@@ -177,12 +177,15 @@
       v-if="viewingStudent"
       :student-id="viewingStudent.id"
       :student-name="viewingStudent.name"
+      :payment-id="route.query.payment"
+      :key="String(viewingStudent.id) + String(route.query.payment || '')"
       @close="viewingStudent = null"
     />
   </div>
 </template>
 
 <script setup>
+import { useRoute } from "vue-router"
 import { ref, computed, onMounted, watch } from "vue"
 import * as XLSX from "xlsx"
 import jsPDF from "jspdf"
@@ -192,6 +195,7 @@ import { listTerms } from "../../api/term"
 import StudentPaymentsModal from "./StudentPaymentsModal.vue"
 import { useAcademicContextStore } from "@/stores/academicContextStore"
 
+const route = useRoute()
 const academicContext = useAcademicContextStore()
 const transactions = ref([])
 const searchQuery = ref("")
@@ -207,6 +211,9 @@ const selectedTerm = ref(
     : ""
 )
 const viewingStudent = ref(null)
+watch(() => route.query, query => {
+  if (query.payment && query.student) viewingStudent.value = { id: query.student, name: "" }
+}, { immediate: true })
 let selectedTermOverride = false
 let syncingSelectedTermFromGlobal = false
 let isMounted = false

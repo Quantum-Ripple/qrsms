@@ -127,6 +127,11 @@ const handleLogin = async () => {
         {{ title }}
       </h2>
 
+      <p v-if="route.query.password_updated === '1'" role="status"
+        class="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
+        Your password has been set successfully. You can now sign in with your username.
+      </p>
+
       <input
         v-model="username"
         type="text"
