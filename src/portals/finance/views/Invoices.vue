@@ -182,7 +182,7 @@
 
 
             <td class="p-3 text-right space-x-3 whitespace-nowrap">
-                <button class="text-blue-600 hover:underline" @click="viewInvoice(invoice.id)">View</button>
+                <router-link class="text-blue-600 hover:underline" :to="{ name: 'InvoiceDetail', params: { id: invoice.id } }">View</router-link>
                 
                 <button class="text-green-600 hover:underline" @click="openRecordPayment(invoice.id)">
                   Record Payment
@@ -275,7 +275,7 @@
 
 
         <div class="flex gap-2">
-          <button class="text-blue-600 hover:underline" @click="viewInvoice(invoice.id)">View</button>
+          <router-link class="text-blue-600 hover:underline" :to="{ name: 'InvoiceDetail', params: { id: invoice.id } }">View</router-link>
           <button class="bg-blue-600 text-white px-3 py-2 rounded flex-1" @click="openRecordPayment(invoice.id)">
             Record Payment
           </button>
@@ -421,7 +421,6 @@ const closePrompt = () => {
   showPromptModal.value = false
   selectedPromptInvoice.value = null
 }
-const viewInvoice = (id) => router.push({ name: 'InvoiceDetail', params: { id } })
 
 const statusLabel = (invoice) => {
   if (invoice.is_overpaid) return `Overpaid +${Number(invoice.overpaid_amount).toFixed(2)}`

@@ -8,7 +8,7 @@ import * as vueRouter from 'vue-router'
 import { compileScript, parse } from '@vue/compiler-sfc'
 import { createFixture } from './fixture.mjs'
 
-export async function componentHarness({ role = 'parent', routed = false, initialPath, timers = null, recovery = false } = {}) {
+export async function componentHarness({ role = 'parent', routed = false, initialPath, timers = null, recovery = false, moduleMocks = {} } = {}) {
   const fixture = createFixture()
   function events(extra = {}) {
     const handlers = new Map()
@@ -63,6 +63,7 @@ export async function componentHarness({ role = 'parent', routed = false, initia
       } })
     modules.set(url.href, module)
     await module.link(specifier => {
+      if (Object.hasOwn(moduleMocks, specifier)) return synthetic('mock:' + specifier, moduleMocks[specifier])
       // CSS transitions require a browser; retain Vue's transition lifecycle.
       if (specifier === 'vue') return synthetic('vue', { ...vue, Transition: vue.BaseTransition })
       if (specifier === 'vue-router') return synthetic('vue-router', vueRouter)

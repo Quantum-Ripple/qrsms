@@ -1,6 +1,6 @@
 import { communicationRoutes } from '@/communication/routes.js'
 import Dashboard from './views/Dashboard.vue'
-import StudentsPage from './views/Students.vue'
+import MyProfile from './views/MyProfile.vue'
 
 import AttendancePage from './views/Attendance.vue'
 import GradesPage from './views/Grades.vue'
@@ -32,8 +32,9 @@ export default [
 
 
 
-  // Students
-  { path: 'students', name: 'ParentStudent', component: StudentsPage },
+  // Keep existing student-page links working after the profile rename.
+  { path: 'profile', name: 'ParentProfile', component: MyProfile },
+  { path: 'students', name: 'ParentStudent', redirect: to => ({ name: 'ParentProfile', query: to.query, hash: to.hash }) },
 
   // Assignments
   { path: 'assignments', name: 'ParentAssignments', component: AssignmentsPage },

@@ -14,7 +14,7 @@ const setAmount = async (ui, value) => {
 }
 
 for (const transport of [false, true]) {
-  test(`Parent ${transport ? 'transport' : 'school fees'} payments block amounts below KES 10 and allow KES 10`, async () => {
+  test(`Parent ${transport ? 'transport' : 'school fees'} payments start blank, enforce KES 10 and accept excess payments`, async () => {
     const ui = await componentHarness({ timers: controlledTimers() })
     try {
       ui.fixture.respond = call => {
@@ -36,6 +36,8 @@ for (const transport of [false, true]) {
       ui.all(node => node.type === 'input' && node.props.type === 'tel')[0].props['onUpdate:modelValue']('254700000000')
       await ui.settle()
       assert.equal(amountInput(ui).props.min, 10)
+      assert.equal(amountInput(ui).props.max, undefined)
+      assert.equal(amountInput(ui).value, '')
       for (const value of ['', -1, 0, 1, 9, 9.99, 'invalid', Infinity]) {
         await setAmount(ui, value)
         const button = ui.button('Pay with M-Pesa')
@@ -44,15 +46,13 @@ for (const transport of [false, true]) {
         assert.equal(payments(ui).length, 0)
         assert.match(ui.text(ui.root), /minimum M-Pesa payment is KES 10/)
       }
-      await setAmount(ui, 101)
-      assert.equal(Boolean(ui.button('Pay with M-Pesa').props.disabled), true)
-      await ui.button('Pay with M-Pesa').props.onClick(); await ui.settle()
-      assert.equal(payments(ui).length, 0)
       await setAmount(ui, 10)
+      assert.equal(Boolean(ui.button('Pay with M-Pesa').props.disabled), false)
+      await setAmount(ui, 101)
       assert.equal(Boolean(ui.button('Pay with M-Pesa').props.disabled), false)
       await ui.button('Pay with M-Pesa').props.onClick(); await ui.settle()
       assert.equal(payments(ui).length, 1)
-      assert.equal(payments(ui)[0].body.amount, 10)
+      assert.equal(payments(ui)[0].body.amount, 101)
       assert.equal(payments(ui)[0].body[transport ? 'transport_invoice' : 'invoice'], transport ? 6 : 5)
     } finally { await ui.unmount() }
   })

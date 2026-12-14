@@ -70,7 +70,7 @@ import { communicationSidebar } from '@/communication/navigation.js'
 
 const navItems = [
   { label: 'Dashboard', route: { name: 'ParentDashboard' } },
-  { label: 'Student Information', route: { name: 'ParentStudent' } },
+  { label: 'My Profile', route: { name: 'ParentProfile' } },
   { label: 'Attendance Records', route: { name: 'ParentAttendance' } },
   { label: 'Finance' ,
      children: [

@@ -1,162 +1,168 @@
-<!--
-/**
- * @file ParentDetail.vue
- * @description This component is responsible for fetching and displaying the detailed profile
- *              information of the logged-in parent or guardian.
- *
- * @overview
- * The component fetches the parent's data from the API upon mounting. It displays the
- * information in a structured card format, including personal details, contact information,
- * and account status. It also provides loading and error states to give feedback to the user.
- *
- * @dataDisplayed
- * - Parent's full name, relationship to the student, and school name.
- * - An avatar-like circle with the parent's initials.
- * - Contact Information: Email and Phone number.
- * - Address.
- * - Date Joined (formatted for readability).
- * - Account Status (e.g., 'Active' or 'Inactive'), styled with corresponding colors.
- *
- * @dataFetching
- * - `getParent()` from `../api/Students.js`: Fetches the profile data for the logged-in parent.
- *   The full name is constructed from first, middle, and last names upon successful fetch.
- *
- * @dependencies
- * - Vue Composition API: `ref` and `onMounted` for reactive state management and component lifecycle hooks.
- * - API Service: `../api/Students.js` for backend communication.
- * - Font Awesome: For icons used in the refresh button and loading/error states.
- *
- * @interactions
- * - **Initial Data Load:** The `onMounted` lifecycle hook triggers the `fetchParent` function to
- *   load the parent's data as soon as the component is rendered.
- * - **Manual Refresh:** A "Refresh" button allows the user to manually re-trigger the `fetchParent`
- *   function to get the latest data.
- *
- * @uiUx
- * - Presents the parent's information in a visually appealing card with a distinct gradient header.
- * - Clearly indicates loading and error states to provide feedback to the user during the data fetching process.
- * - The `date_joined` field is formatted into a more human-readable format (e.g., "Jan 1, 2023").
- * - The account status is dynamically styled with colors (green for Active, red for Inactive) for quick visual assessment.
- */
--->
 <template>
-  <div class="max-w-4xl mx-auto p-8">
-    
-    <div class="flex items-center justify-between mb-8">
-      <h2 class="text-3xl font-bold text-gray-800">Guardian Profile</h2>
+  <div class="mx-auto w-full min-w-0 max-w-5xl space-y-4 sm:space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h1 class="text-xl font-bold text-gray-800 sm:text-2xl">My Profile</h1>
       <button
+        type="button"
+        :disabled="loading"
         @click="fetchParent"
-        class="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg shadow-sm transition-all"
+        class="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
       >
-        <i class="fas fa-sync-alt"></i>
-        Refresh
+        {{ loading ? 'Refreshing...' : 'Refresh' }}
       </button>
     </div>
 
-    
-    <div v-if="loading" class="text-gray-500 text-center py-8">
-      <i class="fas fa-spinner fa-spin mr-2"></i>Loading guardian information...
-    </div>
+    <p v-if="loading" role="status" class="rounded-2xl bg-white p-6 text-gray-500 shadow">
+      Loading your profile...
+    </p>
+    <p v-else-if="error" role="alert" class="rounded-2xl bg-red-50 p-6 text-red-700">
+      Failed to load your profile. Please try again using Refresh.
+    </p>
 
-    <div v-else-if="error" class="text-red-600 text-center py-8">
-      <i class="fas fa-exclamation-triangle mr-2"></i>
-      Failed to load guardian info. Please try again.
-    </div>
-
-    
-    <div
-      v-else
-      class="bg-white rounded-2xl shadow-md overflow-hidden transition-all hover:shadow-lg"
-    >
-      
-      <div class="flex items-center gap-6 bg-gradient-to-r from-blue-600 to-blue-500 text-white p-6">
-        <div
-          class="w-20 h-20 rounded-full bg-white/20 flex items-center justify-center text-3xl font-bold uppercase"
-        >
-          {{ parent.first_name?.charAt(0) }}{{ parent.last_name?.charAt(0) }}
-        </div>
-        <div>
-          <h3 class="text-2xl font-semibold">{{ parent.full_name }}</h3>
-          <p class="opacity-90">{{ parent.relationship }}</p>
-          <p class="opacity-80 text-sm">{{ parent.school_name }}</p>
-        </div>
-      </div>
-
-      
-      <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div class="space-y-1">
-          <p class="text-gray-500 font-medium">Email</p>
-          <p class="text-gray-800">{{ parent.email }}</p>
-        </div>
-
-        <div class="space-y-1">
-          <p class="text-gray-500 font-medium">Phone</p>
-          <p class="text-gray-800">{{ parent.phone || 'N/A' }}</p>
-        </div>
-
-        <div class="space-y-1">
-          <p class="text-gray-500 font-medium">Address</p>
-          <p class="text-gray-800">{{ parent.address || 'N/A' }}</p>
-        </div>
-
-        <div class="space-y-1">
-          <p class="text-gray-500 font-medium">Date Joined</p>
-          <p class="text-gray-800">{{ formatDate(parent.date_joined) }}</p>
-        </div>
-
-        <div class="space-y-1">
-          <p class="text-gray-500 font-medium">Status</p>
-          <p
-            :class="parent.is_active ? 'text-green-600 font-semibold' : 'text-red-600 font-semibold'"
+    <template v-else-if="parent">
+      <section class="w-full min-w-0 overflow-hidden rounded-2xl bg-white p-4 shadow sm:p-6">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div class="flex min-w-0 items-center gap-3 sm:gap-4">
+            <div
+              aria-hidden="true"
+              class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-600 text-xl font-bold uppercase text-white sm:h-16 sm:w-16 sm:text-2xl"
+            >
+              {{ parent.first_name?.charAt(0) }}
+            </div>
+            <div class="min-w-0">
+              <h2 class="break-words text-xl font-bold text-gray-800 sm:text-2xl">{{ fullName }}</h2>
+              <p class="break-words text-sm text-gray-500 sm:text-base">{{ parent.relationship || 'Parent / Guardian' }}</p>
+              <p v-if="parent.school_name" class="break-words text-sm text-gray-500">{{ parent.school_name }}</p>
+            </div>
+          </div>
+          <span
+            class="inline-flex self-start rounded-full px-3 py-1.5 text-xs font-medium sm:text-sm"
+            :class="parent.is_active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'"
           >
-            {{ parent.is_active ? 'Active' : 'Inactive' }}
-          </p>
+            {{ parent.is_active ? 'Active Parent' : 'Inactive Parent' }}
+          </span>
         </div>
-      </div>
-    </div>
+      </section>
+
+      <section class="w-full min-w-0 overflow-hidden rounded-2xl bg-white p-4 shadow sm:p-6">
+        <h2 class="mb-5 text-lg font-semibold text-gray-800">Parent Information</h2>
+        <dl class="grid min-w-0 grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2">
+          <div v-for="item in information" :key="item.label" class="min-w-0">
+            <dt class="text-sm font-medium text-gray-500">{{ item.label }}</dt>
+            <dd class="profile-value mt-1 text-gray-800">{{ item.value || 'N/A' }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="w-full min-w-0 overflow-hidden rounded-2xl bg-white p-4 shadow sm:p-6">
+        <div class="mb-5 flex items-center justify-between gap-3">
+          <h2 class="text-lg font-semibold text-gray-800">My Children</h2>
+          <span class="shrink-0 rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-600 sm:text-sm">
+            {{ children.length }} {{ children.length === 1 ? 'Student' : 'Students' }}
+          </span>
+        </div>
+        <p v-if="!children.length" class="py-4 text-gray-500">No students are linked to your account.</p>
+        <p v-else-if="!visibleChildren.length" class="py-4 text-gray-500">This student is not linked to your account.</p>
+        <template v-else>
+          <div class="hidden w-full min-w-0 overflow-x-auto md:block">
+            <table class="w-full border-collapse text-left text-sm">
+              <thead class="bg-gray-100 text-gray-700">
+                <tr>
+                  <th scope="col" class="border-b px-4 py-3 font-medium">Student</th>
+                  <th scope="col" class="border-b px-4 py-3 font-medium">Admission No.</th>
+                  <th scope="col" class="border-b px-4 py-3 font-medium">Class</th>
+                  <th scope="col" class="border-b px-4 py-3 font-medium">Stream</th>
+                  <th scope="col" class="border-b px-4 py-3 font-medium">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="student in visibleChildren" :key="student.id" class="hover:bg-gray-50">
+                  <td class="profile-value border-b px-4 py-3">{{ student.full_name }}</td>
+                  <td class="profile-value border-b px-4 py-3">{{ student.admission_number || 'N/A' }}</td>
+                  <td class="border-b px-4 py-3">{{ student.class_level || 'N/A' }}</td>
+                  <td class="border-b px-4 py-3">{{ student.stream || 'N/A' }}</td>
+                  <td class="border-b px-4 py-3">
+                    <span class="inline-flex rounded-full px-3 py-1 text-xs font-medium" :class="student.is_active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'">
+                      {{ student.is_active ? 'Active' : 'Inactive' }}
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="space-y-3 md:hidden">
+            <article v-for="student in visibleChildren" :key="student.id" class="min-w-0 rounded-xl border border-gray-200 bg-gray-50 p-4">
+              <div class="mb-4 flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <h3 class="profile-value font-semibold text-gray-800">{{ student.full_name }}</h3>
+                  <p class="profile-value mt-1 text-xs text-gray-500">Admission No. {{ student.admission_number || 'N/A' }}</p>
+                </div>
+                <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium" :class="student.is_active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'">
+                  {{ student.is_active ? 'Active' : 'Inactive' }}
+                </span>
+              </div>
+              <dl class="grid grid-cols-2 gap-3 text-sm">
+                <div class="min-w-0"><dt class="text-gray-500">Class</dt><dd class="profile-value mt-1 font-medium text-gray-800">{{ student.class_level || 'N/A' }}</dd></div>
+                <div class="min-w-0"><dt class="text-gray-500">Stream</dt><dd class="profile-value mt-1 font-medium text-gray-800">{{ student.stream || 'N/A' }}</dd></div>
+              </dl>
+            </article>
+          </div>
+        </template>
+      </section>
+    </template>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import { getParent } from '../api/Students'
 
-const parent = ref({})
+const route = useRoute()
+const parent = ref(null)
 const loading = ref(true)
 const error = ref(false)
+const fullName = computed(() => parent.value?.full_name || [parent.value?.first_name, parent.value?.middle_name, parent.value?.last_name].filter(Boolean).join(' '))
+const children = computed(() => parent.value?.students || [])
+const visibleChildren = computed(() => route.query.student
+  ? children.value.filter(student => String(student.id) === String(route.query.student))
+  : children.value)
+const information = computed(() => [
+  { label: 'First Name', value: parent.value?.first_name },
+  { label: 'Middle Name', value: parent.value?.middle_name },
+  { label: 'Last Name', value: parent.value?.last_name },
+  { label: 'Relationship', value: parent.value?.relationship },
+  { label: 'Email', value: parent.value?.email },
+  { label: 'Phone', value: parent.value?.phone },
+  { label: 'Address', value: parent.value?.address },
+  { label: 'Date Joined', value: formatDate(parent.value?.date_joined) },
+])
 
-const fetchParent = async () => {
+async function fetchParent() {
   loading.value = true
   error.value = false
   try {
-    const data = await getParent()
-    parent.value = {
-      ...data,
-      full_name: `${data.first_name} ${data.middle_name ? data.middle_name + ' ' : ''}${data.last_name}`
-    }
-  } catch (err) {
-    console.error(err)
+    parent.value = await getParent()
+  } catch {
     error.value = true
   } finally {
     loading.value = false
   }
 }
 
-onMounted(fetchParent)
-
-const formatDate = (dateStr) => {
-  return new Date(dateStr).toLocaleDateString('en-GB', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric'
+function formatDate(value) {
+  if (!value) return 'N/A'
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? 'N/A' : date.toLocaleDateString('en-GB', {
+    year: 'numeric', month: 'short', day: 'numeric',
   })
 }
+
+onMounted(fetchParent)
 </script>
 
 <style scoped>
-@import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css');
-
-p {
-  word-wrap: break-word;
+.profile-value {
+  overflow-wrap: anywhere;
 }
 </style>

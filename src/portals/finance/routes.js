@@ -50,7 +50,7 @@ export default [
   // Invoices
   { path: 'invoices', name: 'FinanceInvoices', component: Invoices },
   { path: 'invoice-create', name: 'InvoiceCreate', component: InvoiceCreate },
-  { path: 'invoice-detail/:id', name: 'InvoiceDetail', component: InvoiceDetail, props: true },
+  { path: 'invoice-detail/:id', name: 'InvoiceDetail', component: InvoiceDetail, props: true, meta: { activeNav: 'FinanceInvoices' } },
 
   // Payments
   { path: 'payment-verification', name: 'FinancePaymentVerification', component: PaymentVerification },

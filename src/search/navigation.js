@@ -25,7 +25,7 @@ const routes = {
     attendance: result => ({ name: 'EditAttendance', params: { sessionId: result.id } }),
   },
   parent: {
-    student: result => ({ name: 'ParentStudent', query: { student: result.id } }),
+    student: result => ({ name: 'ParentProfile', query: { student: result.id } }),
     invoice: preview('ParentInvoices', 'invoice'), payment: preview('ParentReceipts', 'payment'),
     assignment: detail('ParentAssignmentAttempt'),
     note: result => ({ name: 'ParentNotes', query: { note: result.id } }),

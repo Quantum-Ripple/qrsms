@@ -368,7 +368,7 @@ onMounted(async () => {
 })
 
 // ---------- actions ----------
-const viewInvoice = (id) => router.push({ name: 'InvoiceDetails', params: { id } })
+const viewInvoice = (id) => router.push({ name: 'InvoiceDetail', params: { id } })
 
 const openApply = (key) => {
   applyTarget.value = key

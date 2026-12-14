@@ -93,12 +93,21 @@
       </div>
     </div>
 
-    <div v-if="!invoice.is_fully_paid">
-      <RecordPayment
-        :invoice-id="invoice.id"
-        @paymentRecorded="fetchInvoice"
-      />
-    </div>
+    <button
+      v-if="invoice.id && !invoice.is_fully_paid"
+      type="button"
+      class="rounded bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700"
+      @click="paymentOpen = true"
+    >
+      Record Payment
+    </button>
+
+    <RecordPayment
+      v-if="paymentOpen && invoice.id"
+      :invoice-id="invoice.id"
+      @close="paymentOpen = false"
+      @paymentRecorded="fetchInvoice"
+    />
 
     <InvoiceAdjustModal
       v-if="adjustOpen"
@@ -139,6 +148,7 @@ const invoice = ref({
 
 const adjustOpen = ref(false)
 const discountOpen = ref(false)
+const paymentOpen = ref(false)
 const notice = ref(null)
 
 const formatCurrency = (v) =>

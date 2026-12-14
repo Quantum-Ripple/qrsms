@@ -288,7 +288,6 @@
             type="number"
             :min="MIN_MPESA_AMOUNT"
             step="0.01"
-            :max="currentInvoiceBalance"
             placeholder="Enter amount"
             :disabled="paymentInProgress"
             class="w-full border rounded-lg px-4 py-3 disabled:bg-gray-100"
@@ -302,8 +301,11 @@
             v-if="currentInvoiceBalance > 0"
             class="text-sm text-gray-500 mt-1"
           >
-            Maximum payment:
+            Outstanding balance:
             KES {{ formatAmount(currentInvoiceBalance) }}
+          </p>
+          <p class="text-sm text-gray-500 mt-1">
+            You can pay part of the balance or more than the balance. Any excess payment is kept as credit for your child.
           </p>
         </div>
 
@@ -715,8 +717,7 @@ const canSubmit = computed(() => {
     invoiceSelected &&
     phoneNumber.value &&
     Number.isFinite(paymentAmount) &&
-    paymentAmount >= MIN_MPESA_AMOUNT &&
-    paymentAmount <= currentInvoiceBalance.value
+    paymentAmount >= MIN_MPESA_AMOUNT
   );
 });
 
@@ -1139,21 +1140,6 @@ const submitPayment = async () => {
   ) {
     error.value =
       `The minimum M-Pesa payment is KES ${MIN_MPESA_AMOUNT}.`;
-
-    return;
-  }
-
-
-  /*
-   * Prevent overpayment.
-   */
-
-  if (
-    paymentAmount >
-    currentInvoiceBalance.value
-  ) {
-    error.value =
-      "Payment amount cannot exceed the outstanding invoice balance.";
 
     return;
   }
