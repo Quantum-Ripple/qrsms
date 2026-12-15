@@ -31,7 +31,7 @@ export async function componentHarness({ role = 'parent', routed = false, initia
     unobserve(element) { observed.delete(element) }
     disconnect() { for (const [node, observer] of observed) if (observer === this) observed.delete(node) }
   }
-  const auth = vue.reactive({ user: { id: 1, school_id: 10, role } })
+  const auth = vue.reactive({ user: { id: 1, school_id: 10, role }, cancelLogin() {} })
   const saved = new Map()
   const context = vm.createContext({ document, window, navigator, AbortController, crypto: webcrypto, URL, Date: timers?.Date || Date,
     queueMicrotask, setTimeout: timers?.setTimeout || setTimeout, clearTimeout: timers?.clearTimeout || clearTimeout,

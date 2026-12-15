@@ -26,11 +26,43 @@ export const useAuthStore = defineStore('auth', {
     async login(username, password) {
       this.sessionGeneration += 1
       refreshFlight = null
+      const generation = this.sessionGeneration
+      this.accessToken = null
+      this.user = null
       const { data } = await api.post('token/', { username, password })
+      if (generation !== this.sessionGeneration) throw new Error('The sign-in was cancelled.')
+      if (data.requires_2fa) return data
+      return this.completeLogin(data, generation)
+    },
+    async verifyLoginOTP(challengeId, code) {
+      const generation = this.sessionGeneration
+      const { data } = await api.post('auth/login/verify-otp/', { challenge_id: challengeId, code })
+      return this.completeLogin(data, generation)
+    },
+    async resendLoginOTP(challengeId) {
+      const { data } = await api.post('auth/login/resend-otp/', { challenge_id: challengeId })
+      return data
+    },
+    cancelLogin() {
+      this.sessionGeneration += 1
+      refreshFlight = null
+    },
+    async completeLogin(data, generation) {
+      if (generation !== this.sessionGeneration) throw new Error('The sign-in was cancelled.')
+      if (!data.access) throw new Error('The sign-in response is incomplete.')
       this.accessToken = data.access
-      const { data: user } = await api.get('users/me/')
-      this.user = user
-      return user
+      try {
+        const { data: user } = await api.get('users/me/')
+        if (generation !== this.sessionGeneration) throw new Error('The sign-in was cancelled.')
+        this.user = user
+        return user
+      } catch (error) {
+        if (generation === this.sessionGeneration) {
+          this.accessToken = null
+          this.user = null
+        }
+        throw error
+      }
     },
     async refreshAccessToken() {
       if (refreshFlight) return refreshFlight

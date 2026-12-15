@@ -1,7 +1,8 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
+import { getErrorMessage } from '@/utils/apiError'
 
 const router = useRouter()
 const route = useRoute()
@@ -19,6 +20,121 @@ const portalRole = ref('student')
 const ALLOWED_ROLES = ref(['student'])
 const title = ref('Login')
 
+const challengeId = ref('')
+const otp = ref('')
+const otpInput = ref(null)
+const resending = ref(false)
+const secondsLeft = ref(0)
+const expiresIn = ref(0)
+const notice = ref('')
+const maskedPhone = ref('')
+const deliveryStatus = ref('submitted')
+const retryAllowed = ref(true)
+let timer = null
+let resendDeadline = 0
+let codeDeadline = 0
+let disposed = false
+const canVerify = computed(() => deliveryStatus.value !== 'failed' && /^\d{6}$/.test(otp.value)
+  && expiresIn.value > 0 && !loading.value && !resending.value)
+
+function updateDeadlines() {
+  secondsLeft.value = Math.max(0, Math.ceil((resendDeadline - Date.now()) / 1000))
+  expiresIn.value = Math.max(0, Math.ceil((codeDeadline - Date.now()) / 1000))
+}
+
+async function applyChallenge(data) {
+  challengeId.value = data.challenge_id
+  otp.value = ''
+  password.value = ''
+  notice.value = data.detail || 'Enter the verification code sent to your registered phone.'
+  maskedPhone.value = data.masked_phone || ''
+  deliveryStatus.value = data.delivery_status || (data.delivery_failed && data.expires_in === 0 ? 'failed' : 'submitted')
+  retryAllowed.value = data.retry_allowed !== false
+  resendDeadline = Date.now() + (data.resend_after ?? 60) * 1000
+  codeDeadline = Date.now() + (data.expires_in ?? 300) * 1000
+  if (timer) clearInterval(timer)
+  updateDeadlines()
+  timer = setInterval(updateDeadlines, 1000)
+  await nextTick()
+  if (deliveryStatus.value !== 'failed') otpInput.value?.focus()
+}
+
+function showError(err) {
+  error.value = getErrorMessage(err, 'Unable to sign in. Please try again.')
+  const retryAfter = Number(err?.response?.headers?.['retry-after'])
+  if (retryAfter > 0) {
+    resendDeadline = Date.now() + retryAfter * 1000
+    updateDeadlines()
+  }
+}
+
+function startAgain() {
+  auth.cancelLogin()
+  challengeId.value = ''
+  otp.value = ''
+  password.value = ''
+  error.value = ''
+  notice.value = ''
+  maskedPhone.value = ''
+  if (timer) clearInterval(timer)
+  timer = null
+}
+
+async function completeLogin(user) {
+  if (!user?.role) throw new Error('The sign-in response is incomplete.')
+  const paths = { student: '/student', teacher: '/teachers', principal: '/principal',
+    admin: '/principal', finance: '/finance', parent: '/parent' }
+  const path = paths[user.role.toLowerCase()]
+  if (!path) {
+    await auth.logout()
+    error.value = 'No portal configured for your role.'
+    return
+  }
+  otp.value = ''
+  return router.push(path)
+}
+
+async function verifyOTP() {
+  updateDeadlines()
+  if (!canVerify.value) return
+  loading.value = true
+  error.value = ''
+  try {
+    const user = await auth.verifyLoginOTP(challengeId.value, otp.value)
+    if (!disposed) await completeLogin(user)
+  } catch (err) {
+    if (!disposed) showError(err)
+  } finally {
+    otp.value = ''
+    loading.value = false
+  }
+}
+
+async function resendOTP() {
+  updateDeadlines()
+  if (!retryAllowed.value || resending.value || loading.value || secondsLeft.value > 0) return
+  resending.value = true
+  error.value = ''
+  otp.value = ''
+  try {
+    const data = await auth.resendLoginOTP(challengeId.value)
+    if (!disposed) await applyChallenge(data)
+  } catch (err) {
+    if (!disposed) showError(err)
+  } finally {
+    resending.value = false
+  }
+}
+
+onUnmounted(() => {
+  disposed = true
+  if (timer) clearInterval(timer)
+  password.value = ''
+  otp.value = ''
+  challengeId.value = ''
+  if (!auth.isAuthenticated) auth.cancelLogin()
+})
+
 onMounted(() => {
   const role = route.query.role?.toString().toLowerCase()
   if (role) {
@@ -29,6 +145,7 @@ onMounted(() => {
 })
 
 const handleLogin = async () => {
+  if (loading.value || challengeId.value) return
   if (!agreedToPolicies.value) {
     error.value = 'Please accept the Privacy Policy and Terms of Use to continue.'
     return
@@ -38,45 +155,14 @@ const handleLogin = async () => {
   loading.value = true
 
   try {
-    const user = await auth.login(username.value, password.value)
-
-    if (!user || !user.role) {
-      await auth.logout()
-      error.value = 'Login failed (no user info). Try again.'
-      return
-    }
-
-    const normalizedRole = user.role.toLowerCase()
-
-    const ROLE_TO_PORTAL_PATH = {
-      student: '/student',
-      teacher: '/teachers',
-      principal: '/principal',
-      admin: '/principal',
-      finance: '/finance',
-      parent: '/parent',
-    }
-
-    const portalPath = ROLE_TO_PORTAL_PATH[normalizedRole]
-
-    if (!portalPath) {
-      await auth.logout()
-      error.value = 'No portal configured for your role.'
-      return
-    }
-
-    return router.push(portalPath)
-
+    const result = await auth.login(username.value, password.value)
+    if (disposed) return
+    if (result.requires_2fa) await applyChallenge(result)
+    else await completeLogin(result)
   } catch (err) {
-    if (err?.response?.status === 400) {
-      error.value = 'Invalid credentials. Please try again.'
-    } else if (err?.response?.status === 401) {
-      error.value = 'You are not authorized.'
-    } else {
-      error.value = 'This Application is under maintainance!!Please try again Later!.'
-      console.error('Login error:', err)
-    }
+    if (!disposed) showError(err)
   } finally {
+    password.value = ''
     loading.value = false
   }
 }
@@ -124,7 +210,7 @@ const handleLogin = async () => {
     <div class="bg-white border border-slate-200 shadow-sm rounded-xl p-6 w-full max-w-sm">
 
       <h2 class="text-xl font-semibold text-center text-slate-800 mb-5">
-        {{ title }}
+        {{ challengeId ? 'Verify your identity' : title }}
       </h2>
 
       <p v-if="route.query.password_updated === '1'" role="status"
@@ -132,19 +218,30 @@ const handleLogin = async () => {
         Your password has been set successfully. You can now sign in with your username.
       </p>
 
+      <form v-if="!challengeId" @submit.prevent="handleLogin">
       <input
+        id="loginUsername"
         v-model="username"
         type="text"
         placeholder="Username"
+        autocomplete="username"
+        aria-label="Username or email"
+        :disabled="loading"
+        required
         class="border border-slate-300 rounded-lg w-full p-3 mb-3 outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-600"
       />
 
       <!-- Password -->
       <div class="relative mb-3">
         <input
+          id="loginPassword"
           v-model="password"
           :type="showPassword ? 'text' : 'password'"
           placeholder="Password"
+          autocomplete="current-password"
+          aria-label="Password"
+          :disabled="loading"
+          required
           class="border border-slate-300 rounded-lg w-full p-3 pr-10 outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-600"
         />
 
@@ -181,7 +278,7 @@ const handleLogin = async () => {
 
       <!-- Login -->
       <button
-        @click="handleLogin"
+        type="submit"
         :disabled="loading || !agreedToPolicies"
         class="bg-blue-600 text-white w-full py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors disabled:opacity-60"
       >
@@ -197,8 +294,44 @@ const handleLogin = async () => {
           Forgot password?
         </router-link>
       </div>
+      </form>
 
-      <p v-if="error" class="text-red-500 text-sm mt-3">
+      <form v-else @submit.prevent="verifyOTP" class="space-y-5">
+        <p :role="deliveryStatus === 'failed' ? 'alert' : 'status'"
+          class="text-sm leading-6" :class="deliveryStatus === 'failed' ? 'rounded-lg border border-red-200 bg-red-50 p-3 text-red-700' : 'text-slate-600'">{{ notice }}</p>
+        <p v-if="maskedPhone" class="text-sm text-slate-600">
+          SMS destination: <span class="font-semibold text-slate-900">{{ maskedPhone }}</span>
+        </p>
+        <p v-if="deliveryStatus === 'submitted'" class="text-xs text-slate-500 leading-5">
+         
+        </p>
+        <div v-if="deliveryStatus !== 'failed'">
+          <label for="loginOtp" class="block text-sm font-semibold text-slate-700 text-center mb-3">Verification code</label>
+          <input id="loginOtp" ref="otpInput" :value="otp"
+            @input="otp = $event.target.value.replace(/\D/g, '').slice(0, 6)"
+            type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6"
+            pattern="[0-9]{6}" required aria-label="Six digit verification code"
+            :disabled="loading || resending"
+            class="w-full h-14 rounded-xl border-2 border-slate-300 text-center text-xl font-bold tracking-[0.5em] text-slate-900 outline-none focus:border-blue-500 focus:bg-blue-50" />
+          <p class="mt-3 text-xs text-slate-500 text-center">
+            {{ expiresIn > 0 ? 'Enter the six-digit code from your SMS. Use only the latest code.' : 'This code has expired. Resend a code or sign in again.' }}
+          </p>
+        </div>
+        <button v-if="deliveryStatus !== 'failed'" type="submit" :disabled="!canVerify"
+          class="bg-blue-600 text-white w-full py-3 rounded-lg font-medium hover:bg-blue-700 disabled:opacity-60">
+          {{ loading ? 'Verifying...' : 'Verify code' }}
+        </button>
+        <div v-if="retryAllowed" class="text-center">
+          <button type="button" @click="resendOTP" :disabled="secondsLeft > 0 || loading || resending"
+            class="text-sm font-semibold text-blue-600 disabled:text-slate-400 disabled:cursor-not-allowed">
+            {{ resending ? 'Sending...' : secondsLeft > 0 ? `Resend in ${secondsLeft}s` : 'Resend code' }}
+          </button>
+        </div>
+        <button type="button" @click="startAgain" :disabled="loading || resending"
+          class="w-full text-sm text-slate-500 hover:text-slate-900">Back to sign in</button>
+      </form>
+
+      <p v-if="error" role="alert" class="text-red-500 text-sm mt-3">
         {{ error }}
       </p>
     </div>

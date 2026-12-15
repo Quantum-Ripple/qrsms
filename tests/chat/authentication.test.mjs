@@ -61,10 +61,10 @@ test('public recovery bypasses expired sessions and never refreshes on its own 4
   const ui = await fixture(() => ({ status: 401 }))
   ui.auth.accessToken = token(-5)
   for (const path of ['auth/password-reset/request/', 'auth/password-reset/verify/', 'auth/password-reset/confirm/',
-    'auth/staff/request-otp/', 'auth/parent/verify-otp/']) {
+    'auth/staff/request-otp/', 'auth/parent/verify-otp/', 'auth/login/verify-otp/', 'auth/login/resend-otp/']) {
     await assert.rejects(ui.api.post(path, {}, { headers: { Authorization: 'Bearer stale' } }))
   }
-  assert.equal(ui.calls.length, 5)
+  assert.equal(ui.calls.length, 7)
   assert.ok(ui.calls.every(call => !call.authorization && call.url !== 'token/refresh/'))
   assert.equal(ui.navigations.length, 0)
 })
@@ -87,6 +87,58 @@ test('failed sign-in does not refresh an old session or enter a retry loop', asy
   await assert.rejects(ui.auth.login('unknown', 'wrong'))
   assert.deepEqual(ui.calls.map(call => call.url), ['token/'])
   assert.equal(ui.navigations.length, 0)
+})
+
+test('a pending 2FA login clears old state and does not fetch a profile or store JWTs', async () => {
+  const ui = await fixture(() => ({ data: { requires_2fa: true, challenge_id: 'opaque-login', expires_in: 300 } }))
+  const result = await ui.auth.login('principal', 'synthetic-password')
+  assert.equal(result.challenge_id, 'opaque-login')
+  assert.equal(ui.auth.accessToken, null)
+  assert.equal(ui.auth.user, null)
+  assert.equal(ui.auth.isAuthenticated, false)
+  assert.deepEqual(ui.calls.map(call => call.url), ['token/'])
+})
+
+test('OTP verification uses the current auth store and completes the existing profile flow', async () => {
+  const access = token(900)
+  const ui = await fixture(config => ({ data: config.url === 'auth/login/verify-otp/'
+    ? { access } : { id: 7, role: 'finance' } }))
+  ui.auth.accessToken = null; ui.auth.user = null
+  const user = await ui.auth.verifyLoginOTP('opaque-login', '123456')
+  assert.equal(user.role, 'finance')
+  assert.equal(ui.auth.accessToken, access)
+  assert.equal(ui.auth.isAuthenticated, true)
+  assert.deepEqual(ui.calls.map(call => call.url), ['auth/login/verify-otp/', 'users/me/'])
+  assert.equal(ui.calls[0].authorization, undefined)
+  assert.equal(ui.calls[1].authorization, `Bearer ${access}`)
+})
+
+test('failed OTP verification cannot authenticate and resends send only the opaque challenge', async () => {
+  const ui = await fixture(config => {
+    if (config.url === 'auth/login/resend-otp/') {
+      assert.deepEqual(JSON.parse(config.data), { challenge_id: 'opaque-login' })
+      return { data: { requires_2fa: true, challenge_id: 'replacement' } }
+    }
+    return { status: 400 }
+  })
+  ui.auth.accessToken = null; ui.auth.user = null
+  await assert.rejects(ui.auth.verifyLoginOTP('opaque-login', '999999'))
+  assert.equal(ui.auth.isAuthenticated, false)
+  assert.equal((await ui.auth.resendLoginOTP('opaque-login')).challenge_id, 'replacement')
+  assert.equal(ui.auth.accessToken, null)
+})
+
+test('leaving a pending login prevents a late verification from restoring authentication', async () => {
+  let release
+  const ui = await fixture(() => new Promise(resolve => { release = resolve }))
+  ui.auth.accessToken = null; ui.auth.user = null
+  const verifying = ui.auth.verifyLoginOTP('opaque-login', '123456')
+  while (!release) await new Promise(resolve => setImmediate(resolve))
+  ui.auth.cancelLogin()
+  release({ data: { access: token(900) } })
+  await assert.rejects(verifying, /cancelled/)
+  assert.equal(ui.auth.isAuthenticated, false)
+  assert.equal(ui.calls.length, 1)
 })
 
 test('rejected refresh clears the session and never sends the protected request', async () => {

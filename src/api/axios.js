@@ -3,7 +3,7 @@ import { useAuthStore } from "@/stores/authStore"
 
 
 
-const BASE_URL ="https://sms-i0hb.onrender.com/api/v1/"
+const BASE_URL ="http://localhost:8000/api/v1/"
 //"https://sms-i0hb.onrender.com/api/v1/"
 //"http://localhost:8000/api/v1/"
 
@@ -19,7 +19,7 @@ function isTokenRequest(config) {
 }
 
 function isPublicRecovery(config) {
-  return /(?:^|\/)auth\/(?:password-reset\/(?:request|verify|confirm)|(?:staff|parent)\/(?:request-otp|verify-otp|set-password))\/(?:\?|$)/.test(config.url || '')
+  return /(?:^|\/)auth\/(?:login\/(?:verify-otp|resend-otp)|password-reset\/(?:request|verify|confirm)|(?:staff|parent)\/(?:request-otp|verify-otp|set-password))\/(?:\?|$)/.test(config.url || '')
 }
 
 function expiresSoon(token) {
