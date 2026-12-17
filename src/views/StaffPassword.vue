@@ -56,7 +56,7 @@ const pageDescription = computed(() => {
 
   if (step.value === 2) {
     const destination = maskedPhone.value || 'your registered phone'
-    return `If your details identify an eligible account, a six-digit code will arrive at ${destination}. Each code lasts five minutes. Only the latest requested code can be used.`
+    return `If your details identify an eligible account, a six-digit code will arrive at ${destination}. Each code lasts five minutes.`
   }
 
   return 'Confirm your username and create a secure password for your school account.'
@@ -276,7 +276,7 @@ async function resendOTP() {
     applyChallenge(response)
 
     otp.value = ''
-    success.value = 'If your account is eligible, a new code will arrive shortly. Use only the latest code.'
+    success.value = 'If your account is eligible, a new code will arrive shortly.'
 
     await nextTick()
     focusOTP()

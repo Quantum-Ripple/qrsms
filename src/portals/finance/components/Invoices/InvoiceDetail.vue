@@ -1,6 +1,6 @@
 <template>
-  <div class="p-3 sm:p-6 max-w-3xl mx-auto">
-    <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+  <div class="portal-page max-w-3xl mx-auto">
+    <div class="portal-toolbar mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <h1 class="text-2xl font-semibold">Invoice Details</h1>
       <div class="grid grid-cols-2 gap-2 sm:flex">
         <button
@@ -66,7 +66,7 @@
 
     <div class="bg-white shadow rounded p-4 mb-6">
       <h2 class="text-lg font-semibold mb-2">Payments</h2>
-      <div class="overflow-x-auto">
+      <div tabindex="0" role="region" aria-label="Invoice Detail table" class="portal-table-scroll overflow-x-auto">
         <table class="w-full border-collapse">
           <thead class="bg-gray-100 text-left">
             <tr>

@@ -85,7 +85,7 @@ defineExpose({ canExport, exportResults })
       </div>
 
       <!-- subject performance -->
-      <div class="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
+      <div tabindex="0" role="region" aria-label="Student Results table" class="portal-table-scroll overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
         <table class="min-w-full text-sm">
           <thead class="bg-gray-50 text-left text-xs uppercase text-gray-500">
             <tr>

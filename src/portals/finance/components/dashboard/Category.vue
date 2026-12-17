@@ -1,13 +1,13 @@
 <template>
-  <div class="w-full max-w-full min-w-0 overflow-hidden p-3 sm:p-4 md:p-6 space-y-4 sm:space-y-6">
+  <div class="w-full max-w-full min-w-0 space-y-4 sm:space-y-6">
 
     <!-- Fees Collected by Month -->
-    <div class="w-full max-w-full min-w-0 bg-white p-3 sm:p-5 md:p-6 rounded-xl shadow-lg overflow-hidden">
+    <div class="w-full max-w-full min-w-0 bg-white p-3 sm:p-5 md:p-6 rounded-xl shadow-lg">
       <p class="text-gray-500 font-medium text-sm sm:text-base mb-3">
         Fees Collected by Month
       </p>
 
-      <div class="w-full max-w-full min-w-0 overflow-hidden">
+      <div class="w-full max-w-full min-w-0">
         <apexchart
           v-if="monthChartData.series.length"
           type="bar"
@@ -28,12 +28,12 @@
 
 
     <!-- Fees Collected by Class -->
-    <div class="w-full max-w-full min-w-0 bg-white p-3 sm:p-5 md:p-6 rounded-xl shadow-lg overflow-hidden">
+    <div class="w-full max-w-full min-w-0 bg-white p-3 sm:p-5 md:p-6 rounded-xl shadow-lg">
       <p class="text-gray-500 font-medium text-sm sm:text-base mb-3">
         Fees Collected by Class
       </p>
 
-      <div class="w-full max-w-full min-w-0 overflow-hidden">
+      <div class="w-full max-w-full min-w-0">
         <apexchart
           v-if="classChartData.series.length"
           type="pie"
@@ -200,7 +200,4 @@ export default {
   max-width: 100% !important;
 }
 
-:deep(.apexcharts-canvas) {
-  overflow: hidden !important;
-}
 </style>

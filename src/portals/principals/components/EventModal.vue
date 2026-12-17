@@ -4,7 +4,7 @@
     <div class="absolute inset-0 bg-black/30" @click="$emit('close')"></div>
 
     <div
-      class="relative ml-auto w-full sm:w-[420px] h-full bg-white shadow-2xl flex flex-col"
+      class="relative ml-auto min-w-0 w-full sm:w-[420px] h-full bg-white shadow-2xl flex flex-col"
       @click.stop
     >
 
@@ -19,7 +19,7 @@
         <button @click="$emit('close')" class="text-gray-500 text-lg">✕</button>
       </div>
 
-      <div class="flex-1 overflow-y-auto px-6 py-4 space-y-8">
+      <div class="min-h-0 flex-1 overflow-y-auto px-6 py-4 space-y-8">
 
         <div>
           <h3 class="text-sm font-bold text-gray-700 mb-4">
@@ -130,7 +130,7 @@
     >
       <div class="absolute inset-0 bg-black/40" @click="showCategoryModal = false"></div>
 
-      <div class="relative bg-white w-80 p-5 rounded-xl space-y-4" @click.stop>
+      <div class="portal-dialog relative bg-white w-80 max-w-[calc(100vw-1.5rem)] p-5 rounded-xl space-y-4" @click.stop>
 
         <input
           v-model="newCategory.name"

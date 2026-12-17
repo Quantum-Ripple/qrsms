@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-gray-50 px-3 py-4 sm:px-6 sm:py-6">
+  <div class="portal-page bg-gray-50">
     <div class="max-w-5xl mx-auto bg-white rounded-xl shadow p-6">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
@@ -28,7 +28,7 @@
           </div>
         </div>
 
-        <div class="overflow-x-auto bg-white rounded-xl border border-slate-200 shadow-sm">
+        <div tabindex="0" role="region" aria-label="Attendance Session Detail table" class="portal-table-scroll overflow-x-auto bg-white rounded-xl border border-slate-200 shadow-sm">
           <table class="min-w-full divide-y divide-slate-200 text-sm">
             <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-600">
               <tr>

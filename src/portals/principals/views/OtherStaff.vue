@@ -1,9 +1,9 @@
 <template>
-  <div class="p-4 sm:p-6 bg-gray-50 min-h-screen">
+  <div class="portal-page bg-gray-50">
 
     <!-- Header -->
     <div
-      class="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-6 space-y-3 sm:space-y-0"
+      class="portal-toolbar flex flex-col sm:flex-row sm:justify-between sm:items-center mb-6 space-y-3 sm:space-y-0"
     >
       <h2 class="text-2xl font-semibold text-gray-800">
         Other Staff
@@ -28,7 +28,7 @@
     </div>
 
     <!-- Desktop Table -->
-    <div class="hidden sm:block overflow-x-auto bg-white rounded-lg shadow-md">
+    <div tabindex="0" role="region" aria-label="Other Staff table" class="portal-table-scroll hidden sm:block overflow-x-auto bg-white rounded-lg shadow-md">
 
       <table
         class="w-full text-left border-collapse min-w-[700px] text-sm md:text-base"
@@ -174,7 +174,7 @@
     <!-- Pagination -->
 
     <div
-      class="flex items-center justify-between px-4 py-3 border-t bg-gray-50 mt-6"
+      class="portal-pagination flex items-center justify-between px-4 py-3 border-t bg-gray-50 mt-6"
     >
 
       <button

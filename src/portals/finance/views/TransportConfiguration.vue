@@ -1,6 +1,6 @@
 
 <template>
-  <div class="min-h-screen bg-gray-50 px-3 py-4 sm:p-6">
+  <div class="portal-page bg-gray-50">
 
     <div class="max-w-6xl mx-auto space-y-5 sm:space-y-6">
 
@@ -18,7 +18,7 @@
 
       <div class="bg-white rounded-xl sm:rounded-2xl shadow p-4 sm:p-6">
 
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-5">
+        <div class="portal-toolbar flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-5">
 
           <div>
             <h3 class="text-lg font-semibold text-gray-800">
@@ -57,9 +57,9 @@
 
 
         <!-- DESKTOP TABLE -->
-        <div
+        <div tabindex="0" role="region" aria-label="Transport Configuration table"
           v-else
-          class="hidden md:block overflow-x-auto"
+          class="portal-table-scroll hidden md:block overflow-x-auto"
         >
           <table class="w-full text-sm">
 
@@ -201,9 +201,9 @@
 
 
         <!-- DESKTOP TABLE -->
-        <div
+        <div tabindex="0" role="region" aria-label="Transport Configuration table"
           v-else
-          class="hidden md:block overflow-x-auto"
+          class="portal-table-scroll hidden md:block overflow-x-auto"
         >
 
           <table class="w-full text-sm">
@@ -330,11 +330,11 @@
 
       <div
         v-if="showRouteModal"
-        class="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-3 sm:p-4"
+        class="portal-dialog-overlay fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-3 sm:p-4"
       >
 
         <div
-          class="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-4 sm:p-6"
+          class="portal-dialog bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90dvh] overflow-y-auto p-4 sm:p-6"
         >
 
           <div class="flex justify-between items-center mb-5">
@@ -443,11 +443,11 @@
 
       <div
         v-if="showPriceModal"
-        class="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-3 sm:p-4"
+        class="portal-dialog-overlay fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-3 sm:p-4"
       >
 
         <div
-          class="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-4 sm:p-6"
+          class="portal-dialog bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90dvh] overflow-y-auto p-4 sm:p-6"
         >
 
           <div class="flex justify-between items-center mb-5">

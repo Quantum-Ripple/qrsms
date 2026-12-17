@@ -1,7 +1,7 @@
 <template>
-  <div class="max-w-5xl mx-auto p-6 space-y-6">
+  <div class="portal-page max-w-5xl mx-auto space-y-6">
 
-    <div class="flex items-center justify-between">
+    <div class="portal-toolbar flex items-center justify-between">
       <div>
         <h1 class="text-2xl font-semibold">Fee Structure</h1>
        
@@ -32,7 +32,7 @@
     </div>
 
   
-    <div v-if="fee" class="bg-white border rounded-lg p-6 grid grid-cols-2 gap-6">
+    <div v-if="fee" class="portal-form-grid bg-white border rounded-lg p-6 grid gap-6">
       
       <div>
         <p class="text-xs text-gray-500">Class Level</p>

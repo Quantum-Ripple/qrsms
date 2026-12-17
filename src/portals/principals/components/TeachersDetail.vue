@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-gray-100 p-4 sm:p-6">
+  <div class="portal-page bg-gray-100">
 
     <div
       v-if="teacher"
@@ -12,9 +12,9 @@
         <!-- HEADER -->
         <div class="rounded-2xl bg-white p-6 shadow">
 
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div class="portal-toolbar flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
 
-            <div class="flex items-center gap-4">
+            <div class="flex min-w-0 items-center gap-4">
 
               <!-- Avatar -->
               <div
@@ -23,7 +23,7 @@
                 {{ teacher.first_name?.charAt(0) }}
               </div>
 
-              <div>
+              <div class="min-w-0 [overflow-wrap:anywhere]">
                 <h2 class="text-2xl font-bold text-gray-800">
                   {{ teacher.first_name }} {{ teacher.last_name }}
                 </h2>
@@ -64,7 +64,7 @@
             Teacher Information
           </h3>
 
-          <div class="grid gap-5 md:grid-cols-2">
+          <div class="portal-form-grid grid gap-5">
 
             <InfoItem
               label="First Name"
@@ -114,7 +114,7 @@
         <!-- TEACHING INFORMATION -->
         <section class="rounded-2xl bg-white p-6 shadow">
             <h3 class="mb-5 text-lg font-semibold text-gray-800">Teaching Information</h3>
-            <div class="grid gap-5 md:grid-cols-2">
+            <div class="portal-form-grid grid gap-5">
               <InfoItem
                 label="Class Teacher Of"
                 :value="classTeacherOfSummary"
@@ -284,7 +284,7 @@
               Teacher Information
             </h3>
 
-            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div class="portal-form-grid grid gap-4">
 
               <input
                 v-model="form.first_name"
@@ -332,7 +332,7 @@
 
               <textarea
                 v-model="form.address"
-                class="field md:col-span-2"
+                class="field portal-span-full"
                 placeholder="Address"
               ></textarea>
 
@@ -421,9 +421,9 @@
     <!-- Password Reset Modal -->
 <div
   v-if="resetModalVisible"
-  class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+  class="portal-dialog-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
 >
-  <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+  <div class="portal-dialog w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
 
     <h3 class="text-xl font-semibold text-gray-800">
       Reset Teacher Password

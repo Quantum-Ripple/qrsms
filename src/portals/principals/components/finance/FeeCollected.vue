@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full p-4 sm:p-6 lg:p-8 bg-gray-50">
+  <div class="w-full min-w-0 mt-5 bg-gray-50">
   
    
 
@@ -10,13 +10,13 @@
     
     <div v-else class="space-y-8">
      
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="portal-charts grid gap-6">
       
         <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-gray-100 flex flex-col">
           <h3 class="text-base sm:text-lg font-medium mb-3 text-gray-700">
             Fee Collected by Class Level
           </h3>
-          <div class="flex-1 min-h-[250px] sm:min-h-[300px] md:min-h-[350px]">
+          <div class="portal-chart">
             <Bar v-if="classChartData" :data="classChartData" :options="chartOptions" />
           </div>
         </div>
@@ -26,7 +26,7 @@
           <h3 class="text-base sm:text-lg font-medium mb-3 text-gray-700">
             Fee Collected by Month
           </h3>
-          <div class="flex-1 min-h-[250px] sm:min-h-[300px] md:min-h-[350px]">
+          <div class="portal-chart">
             <Bar v-if="monthChartData" :data="monthChartData" :options="chartOptions" />
           </div>
         </div>
@@ -39,7 +39,7 @@
         <h3 class="text-base sm:text-lg font-medium mb-4 text-gray-700 text-center">
           Paid vs Pending Fees
         </h3>
-        <div class="min-h-[250px] sm:min-h-[300px] md:min-h-[350px]">
+        <div class="portal-chart">
           <Pie v-if="pieChartData" :data="pieChartData" :options="pieOptions" />
         </div>
       </div>

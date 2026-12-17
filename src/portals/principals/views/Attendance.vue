@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-gray-50 px-3 py-4 sm:px-6 sm:py-6">
+  <div class="portal-page bg-gray-50">
     <AttendanceFilters
       :filters="filters"
       :classLevels="classLevels"

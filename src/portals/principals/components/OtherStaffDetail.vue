@@ -1,7 +1,7 @@
 <template>
-  <div class="p-6 bg-gray-50 min-h-screen">
+  <div class="portal-page bg-gray-50">
     <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow p-8 border border-gray-100">
-      <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-4 mb-8">
+      <div class="portal-toolbar flex flex-col md:flex-row md:justify-between md:items-center gap-4 mb-8">
         <div>
           <h2 class="text-2xl font-semibold text-gray-800">Other Staff Details</h2>
      
@@ -18,7 +18,7 @@
 
       <div v-else>
         <div v-if="!editMode" class="space-y-6">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="portal-form-grid grid gap-4">
             <div class="bg-gray-50 rounded-xl p-4">
               <p class="text-sm text-gray-500">First Name</p>
               <p class="mt-2 text-gray-800">{{ staff.first_name || '—' }}</p>
@@ -51,7 +51,7 @@
               <p class="text-sm text-gray-500">Hire Date</p>
               <p class="mt-2 text-gray-800">{{ staff.hire_date || '—' }}</p>
             </div>
-            <div class="md:col-span-2 bg-gray-50 rounded-xl p-4">
+            <div class="portal-span-full bg-gray-50 rounded-xl p-4">
               <p class="text-sm text-gray-500">Address</p>
               <p class="mt-2 text-gray-800">{{ staff.address || '—' }}</p>
             </div>
@@ -60,7 +60,7 @@
 
         <div v-else class="space-y-6">
           <form @submit.prevent="updateStaff" class="space-y-6">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="portal-form-grid grid gap-6">
               <div>
                 <label class="label">First Name</label>
                 <input v-model="form.first_name" required class="field" />
@@ -97,7 +97,7 @@
                 <label class="label">Hire Date</label>
                 <input type="date" v-model="form.hire_date" class="field" />
               </div>
-              <div class="md:col-span-2">
+              <div class="portal-span-full">
                 <label class="label">Address</label>
                 <textarea v-model="form.address" rows="3" class="field"></textarea>
               </div>

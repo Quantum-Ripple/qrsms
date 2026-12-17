@@ -37,7 +37,7 @@ const steps = computed(() => (props.mode ? paymentSteps(props.mode) : []))
 </script>
 
 <template>
-  <div class="w-[300px] shrink-0 rounded-[36px] border-8 border-slate-900 bg-slate-50 p-4 space-y-3">
+  <div class="w-[300px] max-w-full shrink-0 rounded-[36px] border-8 border-slate-900 bg-slate-50 p-4 space-y-3">
     <p class="text-base font-bold text-slate-900">How to pay</p>
 
     <!-- Detail of one mode -->

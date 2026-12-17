@@ -161,7 +161,7 @@ function printResults() {
 </script>
 
 <template>
-  <div class="mx-auto min-w-0 max-w-7xl space-y-5 p-3 pb-24 sm:p-6 md:pb-6">
+  <div class="portal-page mx-auto min-w-0 max-w-7xl space-y-5">
 
     <!-- Heading and actions -->
     <div class="flex flex-wrap items-center justify-between gap-3">
@@ -187,7 +187,7 @@ function printResults() {
 
     <!-- Navigation -->
     <nav
-      class="no-print flex gap-5 overflow-x-auto border-b border-gray-200"
+      class="portal-tabs no-print flex gap-5 overflow-x-auto border-b border-gray-200"
       aria-label="Results sections"
     >
       <button
@@ -372,8 +372,8 @@ function printResults() {
         </div>
 
         <!-- Desktop results table -->
-        <div
-          class="desktop-results hidden overflow-x-auto rounded border border-gray-200 bg-white sm:block"
+        <div tabindex="0" role="region" aria-label="Class Results View table"
+          class="portal-table-scroll desktop-results hidden overflow-x-auto rounded border border-gray-200 bg-white sm:block"
           :class="{ 'opacity-60': loading }"
         >
           <table class="min-w-full text-sm">

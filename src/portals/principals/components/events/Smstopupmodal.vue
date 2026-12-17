@@ -1,6 +1,6 @@
 <template>
-  <div v-if="modelValue" class="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center sm:p-4">
-    <div role="dialog" aria-modal="true" aria-labelledby="sms-topup-heading" class="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-lg border border-slate-200 bg-white p-4 shadow-lg sm:rounded-lg sm:p-6">
+  <div v-if="modelValue" class="portal-dialog-overlay fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center sm:p-4">
+    <div role="dialog" aria-modal="true" aria-labelledby="sms-topup-heading" class="portal-dialog max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-lg border border-slate-200 bg-white p-4 shadow-lg sm:rounded-lg sm:p-6">
       <h3 id="sms-topup-heading" class="mb-1 text-lg font-semibold text-slate-900">Top up SMS credits</h3>
       <p v-if="price" class="text-sm text-gray-500 mb-4">KES {{ price }} per SMS credit</p>
 

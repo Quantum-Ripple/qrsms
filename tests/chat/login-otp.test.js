@@ -11,18 +11,20 @@ function clock() {
   return { intervals, Date: { now: () => now }, setInterval: fn => { intervals.set(++id, fn); return id },
     clearInterval: key => intervals.delete(key), advance(ms) { now += ms; for (const fn of [...intervals.values()]) fn() } }
 }
-async function setup() {
+async function setup({ demo = false } = {}) {
   const timers = clock(), ui = await componentHarness({ recovery: true, timers })
   const calls = []
   ui.auth.user = null; ui.auth.isAuthenticated = false
   ui.auth.login = async (...args) => { calls.push(['login', ...args]); return {
     requires_2fa: true, challenge_id: 'original', expires_in: 300, resend_after: 60,
     masked_phone: '071*****70',
+    ...(demo ? { delivery_mode: 'demo', demo_code: '012345', masked_phone: '' } : {}),
   } }
   ui.auth.verifyLoginOTP = async (...args) => { calls.push(['verify', ...args]); return { id: 7, role: 'finance' } }
   ui.auth.resendLoginOTP = async (...args) => { calls.push(['resend', ...args]); return {
     requires_2fa: true, challenge_id: 'replacement', expires_in: 300, resend_after: 60,
     masked_phone: '071*****70',
+    ...(demo ? { delivery_mode: 'demo', demo_code: '654321', masked_phone: '' } : {}),
   } }
   const page = await ui.load(new URL('../../src/views/LoginPage.vue', import.meta.url))
   await page.evaluate()
@@ -45,7 +47,7 @@ test('password stage transitions to OTP, enforces cooldown, and verifies the lat
     assert.equal(input(ui, 'loginPassword'), undefined)
     assert.match(ui.text(ui.root), /Enter the verification code/)
     assert.match(ui.text(ui.root), /SMS destination:.*071\*{5}70/)
-    assert.match(ui.text(ui.root), /SMS may take a little longer to arrive/)
+    assert.doesNotMatch(ui.text(ui.root), /Demo school access/)
     assert.equal(ui.button('Resend in 60s').props.disabled, true)
     assert.equal(ui.router.currentRoute.value.path, '/login')
     timers.advance(61000); await ui.settle()
@@ -145,4 +147,46 @@ test('late password responses after unmount cannot recreate OTP state or timers'
   release({ requires_2fa: true, challenge_id: 'late', expires_in: 300, resend_after: 60 })
   await pending; await ui.settle()
   assert.equal(timers.intervals.size, 0)
+})
+
+test('demo codes appear above the empty input and resend replaces the displayed code', async () => {
+  const { ui, timers, calls } = await setup({ demo: true })
+  try {
+    await login(ui)
+    const text = ui.text(ui.root)
+    assert.match(text, /Demo school access/)
+    assert.match(text, /You are accessing a demonstration school\. Use the verification code below instead of receiving an SMS\./)
+    assert.doesNotMatch(text, /SMS destination:|from your SMS/)
+    assert.equal(input(ui, 'loginOtp').value, '')
+    const code = ui.all(node => node.props['data-demo-code'] !== undefined)[0]
+    assert.equal(ui.text(code), '012345')
+    assert.match(code.props.class, /text-blue-600/)
+    assert.match(code.parent.props.class, /bg-blue-50/)
+    assert.ok(text.indexOf('012345') < text.indexOf('Verification code'))
+    assert.equal(ui.button('Verify code').props.disabled, true)
+    timers.advance(61000); await ui.settle()
+    await ui.button('Resend code').props.onClick(); await ui.settle()
+    assert.match(ui.text(ui.root), /654321/)
+    assert.doesNotMatch(ui.text(ui.root), /012345/)
+    input(ui, 'loginOtp').props.onInput({ target: { value: '654321' } }); await ui.settle()
+    await submit(ui); await ui.settle()
+    assert.deepEqual(calls.at(-1), ['verify', 'replacement', '654321'])
+    assert.equal(ui.router.currentRoute.value.path, '/finance')
+    assert.doesNotMatch(ui.text(ui.root), /654321/)
+  } finally { await ui.unmount() }
+})
+
+test('demo expiry and cancellation discard the displayed code', async () => {
+  const { ui, timers } = await setup({ demo: true })
+  try {
+    await login(ui)
+    timers.advance(301000); await ui.settle()
+    assert.doesNotMatch(ui.text(ui.root), /012345/)
+    assert.equal(ui.button('Verify code').props.disabled, true)
+    await ui.button('Resend code').props.onClick(); await ui.settle()
+    assert.match(ui.text(ui.root), /654321/)
+    await ui.button('Back to sign in').props.onClick(); await ui.settle()
+    assert.doesNotMatch(ui.text(ui.root), /Demo school access|654321/)
+    assert.equal(timers.intervals.size, 0)
+  } finally { await ui.unmount() }
 })

@@ -2,7 +2,7 @@
 <template>
   <div class="border rounded-lg p-4 space-y-4 bg-gray-50">
 
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="portal-form-grid gap-4">
 
       <!-- CLASS -->
       <div>

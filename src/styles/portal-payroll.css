@@ -670,3 +670,16 @@
     flex-direction: column;
   }
 }
+
+/* Adapt to the workspace left by either sidebar state. */
+@container workspace (width < 60rem) {
+  .pr-overview, .pr-two-col { grid-template-columns: minmax(0, 1fr); }
+  .pr-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pr-top { flex-wrap: wrap; }
+}
+@container workspace (width < 36rem) {
+  .pr-stat-grid, .pr-fields, .pr-mini-stats { grid-template-columns: minmax(0, 1fr); }
+  .pr-filterbar, .pr-section-head { flex-wrap: wrap; }
+}
+.pr-modal { max-height: calc(100dvh - 2rem); }
+.pr-stat-value { overflow-wrap: anywhere; }

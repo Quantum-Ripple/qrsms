@@ -1,7 +1,7 @@
 <template>
-  <div class="space-y-4 p-3 sm:space-y-6 sm:p-6">
+  <div class="portal-page space-y-4 sm:space-y-6">
     <!-- Toolbar -->
-    <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+    <div class="portal-toolbar flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
       <div class="grid w-full grid-cols-1 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-4">
         <label class="sr-only" for="ca-term">Term</label>
         <select id="ca-term" v-model="selectedTerm" class="w-full rounded border px-3 py-2 sm:w-auto">
@@ -91,7 +91,7 @@
     </div>
 
     <!-- Desktop table -->
-    <div class="hidden overflow-x-auto rounded border md:block">
+    <div tabindex="0" role="region" aria-label="Charge Assignment table" class="portal-table-scroll hidden overflow-x-auto rounded border md:block">
       <table class="w-full border-collapse">
         <thead class="bg-gray-100">
           <tr>
@@ -232,8 +232,8 @@
     </details>
 
     <!-- Apply / remove charge modal -->
-    <div v-if="applyModal" class="fixed inset-0 z-40 flex items-end justify-center bg-black/40 sm:items-center sm:p-4" @click.self="applyModal = false">
-      <form class="max-h-[90vh] w-full overflow-y-auto rounded-t-lg border bg-white p-4 shadow-lg sm:max-w-md sm:rounded-lg sm:p-6" @submit.prevent="submitApply">
+    <div v-if="applyModal" class="portal-dialog-overlay fixed inset-0 z-40 flex items-end justify-center bg-black/40 sm:items-center sm:p-4" @click.self="applyModal = false">
+      <form class="portal-dialog max-h-[90dvh] w-full overflow-y-auto rounded-t-lg border bg-white p-4 shadow-lg sm:max-w-md sm:rounded-lg sm:p-6" @submit.prevent="submitApply">
         <h2 class="text-lg font-semibold">{{ applyForm.action === 'add' ? 'Add charge' : 'Remove charge' }}</h2>
         <p class="text-sm text-gray-500">{{ selectedIds.length }} {{ selectedIds.length === 1 ? 'student' : 'students' }} · {{ currentTermName }}</p>
 
@@ -267,8 +267,8 @@
     </div>
 
     <!-- Grant discount modal -->
-    <div v-if="discountModal" class="fixed inset-0 z-40 flex items-end justify-center bg-black/40 sm:items-center sm:p-4" @click.self="discountModal = false">
-      <form class="max-h-[90vh] w-full overflow-y-auto rounded-t-lg border bg-white p-4 shadow-lg sm:max-w-lg sm:rounded-lg sm:p-6" @submit.prevent="submitDiscount">
+    <div v-if="discountModal" class="portal-dialog-overlay fixed inset-0 z-40 flex items-end justify-center bg-black/40 sm:items-center sm:p-4" @click.self="discountModal = false">
+      <form class="portal-dialog max-h-[90dvh] w-full overflow-y-auto rounded-t-lg border bg-white p-4 shadow-lg sm:max-w-lg sm:rounded-lg sm:p-6" @submit.prevent="submitDiscount">
         <h2 class="text-lg font-semibold">Grant discount</h2>
         <p class="text-sm text-gray-500">{{ selectedIds.length }} {{ selectedIds.length === 1 ? 'student' : 'students' }} · {{ currentTermName }}</p>
 
@@ -340,8 +340,8 @@
     </div>
 
     <!-- Discounts & exceptions modal -->
-    <div v-if="listModal" class="fixed inset-0 z-40 flex items-end justify-center bg-black/40 sm:items-center sm:p-4" @click.self="listModal = false">
-      <div class="max-h-[90vh] w-full overflow-y-auto rounded-t-lg border bg-white p-4 shadow-lg sm:max-w-2xl sm:rounded-lg sm:p-6">
+    <div v-if="listModal" class="portal-dialog-overlay fixed inset-0 z-40 flex items-end justify-center bg-black/40 sm:items-center sm:p-4" @click.self="listModal = false">
+      <div class="portal-dialog max-h-[90dvh] w-full overflow-y-auto rounded-t-lg border bg-white p-4 shadow-lg sm:max-w-2xl sm:rounded-lg sm:p-6">
         <div class="flex items-start justify-between gap-3">
           <div>
             <h2 class="text-lg font-semibold">Discounts &amp; exceptions</h2>

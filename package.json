@@ -4,6 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "test:responsive": "node tests/responsive/check.js && node tests/responsive/routes.js && node tests/responsive/interactions.js",
     "test:login-otp": "node --experimental-vm-modules tests/chat/authentication.test.mjs && node --experimental-vm-modules tests/chat/login-otp.test.js",
     "test:search": "node --experimental-vm-modules tests/search/search.test.mjs",
     "test:invoices": "node --experimental-vm-modules tests/finance/invoice-view.test.mjs",

@@ -1,16 +1,16 @@
 <template>
-  <div class="p-6 bg-gray-50 rounded-xl space-y-8">
+  <div class="mt-5 bg-gray-50 rounded-xl space-y-5">
     <!-- Header -->
     <div class="mb-6">
       <h2 class="text-2xl font-semibold text-gray-800">Analytics Overview</h2>
     </div>
 
     <!-- Graph Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div class="portal-charts grid gap-6">
       <!-- Bar Graph: Students per Class Level -->
       <div class="bg-white rounded-lg shadow p-4">
         <h3 class="text-lg font-semibold mb-3 text-gray-700">Students per Class</h3>
-        <div class="h-56">
+        <div class="portal-chart">
           <canvas ref="studentsByClassCanvas"></canvas>
         </div>
       </div>
@@ -18,7 +18,7 @@
       <!-- Line Graph: Amount Collected vs Month -->
       <div class="bg-white rounded-lg shadow p-4">
         <h3 class="text-lg font-semibold mb-3 text-gray-700">Amount Collected (KES)</h3>
-        <div class="h-56">
+        <div class="portal-chart">
           <canvas ref="amountCollectedCanvas"></canvas>
         </div>
       </div>
@@ -26,7 +26,7 @@
       <!-- Pie Chart: Paid vs Pending -->
       <div class="bg-white rounded-lg shadow p-4 flex flex-col items-center">
         <h3 class="text-lg font-semibold mb-3 text-gray-700">Fee Status</h3>
-        <div class="max-w-[220px] max-h-[220px]">
+        <div class="portal-chart w-full max-w-[260px]">
           <canvas ref="feeStatusCanvas"></canvas>
         </div>
       </div>

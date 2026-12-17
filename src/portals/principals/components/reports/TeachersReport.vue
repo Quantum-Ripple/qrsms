@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen w-full max-w-full overflow-x-hidden bg-gray-50 px-3 py-4 sm:px-6 sm:py-6">
+  <div class="portal-page w-full max-w-full bg-gray-50">
     <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
       <button
         @click="exportPDF"
@@ -112,7 +112,7 @@
       v-if="filteredTeachers.length"
       class="hidden min-w-0 overflow-hidden rounded-xl bg-white shadow md:block"
     >
-      <div class="overflow-x-auto">
+      <div tabindex="0" role="region" aria-label="Teachers Report table" class="portal-table-scroll overflow-x-auto">
         <table id="teachersTable" class="min-w-[780px] w-full table-auto text-sm">
           <thead class="bg-gray-100">
             <tr>

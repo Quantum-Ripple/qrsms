@@ -1,6 +1,6 @@
 <template>
-  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/70">
-    <div class="bg-white w-full max-w-lg rounded-lg p-6 relative shadow-xl">
+  <div class="portal-dialog-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/70">
+    <div class="portal-dialog bg-white w-full max-w-lg rounded-lg p-6 relative shadow-xl">
       
      
       <button

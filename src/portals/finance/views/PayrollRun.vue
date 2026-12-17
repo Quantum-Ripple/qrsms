@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-gray-50 p-4 md:p-6">
+  <div class="portal-page bg-gray-50">
     <main class="qr-payroll pr-detail-page mx-auto max-w-7xl">
       <div class="pr-run-heading">
         <button class="pr-back" type="button" @click="back">← Payroll overview</button>

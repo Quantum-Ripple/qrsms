@@ -1,11 +1,11 @@
 <template>
-  <div class="min-h-screen bg-gray-100 flex flex-col">
+  <div class="portal-page bg-gray-100 flex flex-col">
 
     <!-- TOP HORIZONTAL SETTINGS BAR -->
     <div class="bg-white shadow-md p-4">
       <!--<h2 class="text-xl font-bold mb-4 text-gray-800">Settings</h2>-->
 
-      <div class="flex space-x-3 overflow-x-auto pb-2">
+      <div class="portal-tabs flex space-x-3 overflow-x-auto pb-2">
 
         <button
           @click="active='password'"

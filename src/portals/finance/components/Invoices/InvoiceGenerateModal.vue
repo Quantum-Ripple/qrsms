@@ -1,6 +1,6 @@
 <template>
-  <div class="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-    <div class="bg-white rounded-lg w-full max-w-lg p-6">
+  <div class="portal-dialog-overlay fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+    <div class="portal-dialog bg-white rounded-lg w-full max-w-lg p-6">
       <h2 class="text-xl font-semibold mb-4">Generate Invoice</h2>
 
       <form @submit.prevent="submit">

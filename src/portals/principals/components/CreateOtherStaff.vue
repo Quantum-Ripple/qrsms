@@ -1,7 +1,7 @@
 <template>
-  <div class="p-6 bg-gray-50 min-h-screen">
+  <div class="portal-page bg-gray-50">
     <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow p-8 border border-gray-100">
-      <div class="flex items-center justify-between mb-8">
+      <div class="portal-toolbar flex items-center justify-between mb-8">
         <div>
           <h2 class="text-2xl font-semibold text-gray-800">Add Non-Teaching Staff</h2>
           <p class="text-sm text-gray-500">Create a new non-teaching staff profile.</p>
@@ -13,7 +13,7 @@
       </div>
 
       <form @submit.prevent="createOtherStaff" class="space-y-6">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="portal-form-grid grid gap-6">
 
           <!-- First Name -->
           <div>
@@ -128,7 +128,7 @@
           </div>
 
           <!-- Address -->
-          <div class="md:col-span-2">
+          <div class="portal-span-full">
             <label class="label">Address</label>
 
             <textarea
@@ -160,7 +160,7 @@
             </p>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="portal-form-grid grid gap-6">
 
             <!-- Username -->
             <div>

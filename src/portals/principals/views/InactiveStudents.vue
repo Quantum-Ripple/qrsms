@@ -1,6 +1,6 @@
 <template>
-  <div class="p-6 bg-gray-50 min-h-screen space-y-6">
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+  <div class="portal-page bg-gray-50 space-y-6">
+    <div class="portal-toolbar flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
         <h2 class="text-2xl font-semibold text-gray-800">Inactive Students</h2>
         
@@ -26,7 +26,7 @@
     </p>
 
     <div class="bg-white rounded-xl shadow overflow-hidden">
-      <div class="hidden sm:block overflow-x-auto">
+      <div tabindex="0" role="region" aria-label="Inactive Students table" class="portal-table-scroll hidden sm:block overflow-x-auto">
         <table class="w-full text-sm text-left">
           <thead class="bg-gray-100 text-gray-700">
             <tr>
@@ -75,16 +75,16 @@
         </div>
       </div>
 
-      <div class="flex items-center justify-between px-4 py-3 border-t bg-gray-50">
+      <div class="portal-pagination flex items-center justify-between px-4 py-3 border-t bg-gray-50">
         <button :disabled="!data?.previous" @click="page--" class="px-3 py-1 bg-white border rounded disabled:opacity-40">Previous</button>
         <span class="text-sm text-gray-600">Page {{ page }}</span>
         <button :disabled="!data?.next" @click="page++" class="px-3 py-1 bg-white border rounded disabled:opacity-40">Next</button>
       </div>
     </div>
 
-    <div v-if="reinstating" class="fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-black/40"
+    <div v-if="reinstating" class="portal-dialog-overlay fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-black/40"
          @click.self="reinstating = null">
-      <div class="w-full sm:max-w-md bg-white rounded-t-lg sm:rounded-lg p-5 space-y-4">
+      <div class="portal-dialog w-full sm:max-w-md bg-white rounded-t-lg sm:rounded-lg p-5 space-y-4">
         <h3 class="text-lg font-semibold">Reinstate {{ reinstating.full_name }}</h3>
         <p class="text-sm text-gray-600">
           The student becomes active again and joins the class you choose in the current academic year.

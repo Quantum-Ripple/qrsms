@@ -2,6 +2,7 @@
   <div class="bg-white p-4 rounded-xl shadow">
     <h2 class="text-lg font-semibold mb-4">Top Students</h2>
 
+    <div class="portal-table-scroll overflow-x-auto" tabindex="0" role="region" aria-label="Top students">
     <table class="w-full text-sm">
       <thead>
         <tr class="text-left text-gray-500 border-b">
@@ -21,5 +22,6 @@
         </tr>
       </tbody>
     </table>
+    </div>
   </div>
 </template>

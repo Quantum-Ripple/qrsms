@@ -19,7 +19,7 @@
 
     <div
       v-if="open"
-      class="absolute right-0 top-12 w-72 max-w-[calc(100vw-1rem)] max-h-96 overflow-y-auto bg-white border border-gray-200 rounded-lg shadow-lg p-2 z-50"
+      class="academic-context-menu absolute right-0 top-12 w-72 max-w-[calc(100vw-1rem)] max-h-96 overflow-y-auto bg-white border border-gray-200 rounded-lg shadow-lg p-2 z-50"
     >
       <!-- Year section: principal / finance only -->
       <div v-if="ctx.canSwitchYear" class="mb-2">

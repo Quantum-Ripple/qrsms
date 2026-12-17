@@ -3,7 +3,7 @@
     class="w-full max-w-full overflow-x-hidden bg-white rounded-lg shadow p-4 sm:p-6"
   >
     <div
-      class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4"
+      class="portal-toolbar flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4"
     >
       <h2 class="text-lg sm:text-xl md:text-2xl font-semibold text-gray-800">
         Detailed Transactions
@@ -32,7 +32,7 @@
     </div>
 
     <!-- FILTERS -->
-    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 mb-4">
+    <div class="portal-filters grid gap-3 mb-4">
       <select v-model="selectedTerm" class="border rounded px-3 py-2 text-sm w-full">
         <option value="">All Terms</option>
         <option v-for="t in terms" :key="t.id" :value="String(t.id)">
@@ -115,9 +115,9 @@
     </div>
 
     <!-- DESKTOP TABLE -->
-    <div
+    <div tabindex="0" role="region" aria-label="Detailed Transactions table"
       v-if="!loading && !error && filteredTransactions.length"
-      class="hidden sm:block overflow-x-auto border rounded-md"
+      class="portal-table-scroll hidden sm:block overflow-x-auto border rounded-md"
     >
       <table class="w-full table-auto text-sm">
         <thead class="bg-gray-100">

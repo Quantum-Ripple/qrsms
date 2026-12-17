@@ -22,6 +22,8 @@ const title = ref('Login')
 
 const challengeId = ref('')
 const otp = ref('')
+const demoCode = ref('')
+const isDemoChallenge = ref(false)
 const otpInput = ref(null)
 const resending = ref(false)
 const secondsLeft = ref(0)
@@ -40,11 +42,14 @@ const canVerify = computed(() => deliveryStatus.value !== 'failed' && /^\d{6}$/.
 function updateDeadlines() {
   secondsLeft.value = Math.max(0, Math.ceil((resendDeadline - Date.now()) / 1000))
   expiresIn.value = Math.max(0, Math.ceil((codeDeadline - Date.now()) / 1000))
+  if (expiresIn.value === 0) demoCode.value = ''
 }
 
 async function applyChallenge(data) {
   challengeId.value = data.challenge_id
   otp.value = ''
+  isDemoChallenge.value = data.delivery_mode === 'demo'
+  demoCode.value = isDemoChallenge.value && /^\d{6}$/.test(data.demo_code || '') ? data.demo_code : ''
   password.value = ''
   notice.value = data.detail || 'Enter the verification code sent to your registered phone.'
   maskedPhone.value = data.masked_phone || ''
@@ -72,6 +77,8 @@ function startAgain() {
   auth.cancelLogin()
   challengeId.value = ''
   otp.value = ''
+  demoCode.value = ''
+  isDemoChallenge.value = false
   password.value = ''
   error.value = ''
   notice.value = ''
@@ -91,6 +98,8 @@ async function completeLogin(user) {
     return
   }
   otp.value = ''
+  demoCode.value = ''
+  isDemoChallenge.value = false
   return router.push(path)
 }
 
@@ -131,6 +140,8 @@ onUnmounted(() => {
   if (timer) clearInterval(timer)
   password.value = ''
   otp.value = ''
+  demoCode.value = ''
+  isDemoChallenge.value = false
   challengeId.value = ''
   if (!auth.isAuthenticated) auth.cancelLogin()
 })
@@ -306,6 +317,14 @@ const handleLogin = async () => {
          
         </p>
         <div v-if="deliveryStatus !== 'failed'">
+          <section v-if="isDemoChallenge" role="status" class="mb-4 rounded-lg border border-blue-200 bg-blue-50 p-4 text-blue-900">
+            <div class="flex items-center gap-2 font-semibold">
+              <i class="fa fa-circle-info text-blue-600" aria-hidden="true"></i>
+              <h3>Demo school access</h3>
+            </div>
+            <p class="mt-2 text-sm leading-6">You are accessing a demonstration school. Use the verification code below instead of receiving an SMS.</p>
+            <p v-if="demoCode" class="mt-3 text-center text-3xl font-bold tracking-[0.3em] text-blue-600" data-demo-code>{{ demoCode }}</p>
+          </section>
           <label for="loginOtp" class="block text-sm font-semibold text-slate-700 text-center mb-3">Verification code</label>
           <input id="loginOtp" ref="otpInput" :value="otp"
             @input="otp = $event.target.value.replace(/\D/g, '').slice(0, 6)"
@@ -314,7 +333,7 @@ const handleLogin = async () => {
             :disabled="loading || resending"
             class="w-full h-14 rounded-xl border-2 border-slate-300 text-center text-xl font-bold tracking-[0.5em] text-slate-900 outline-none focus:border-blue-500 focus:bg-blue-50" />
           <p class="mt-3 text-xs text-slate-500 text-center">
-            {{ expiresIn > 0 ? 'Enter the six-digit code from your SMS. Use only the latest code.' : 'This code has expired. Resend a code or sign in again.' }}
+            {{ expiresIn > 0 ? (isDemoChallenge ? 'Enter the six-digit code shown above. Use only the latest code.' : 'Enter the six-digit code from your SMS. Use only the latest code.') : 'This code has expired. Resend a code or sign in again.' }}
           </p>
         </div>
         <button v-if="deliveryStatus !== 'failed'" type="submit" :disabled="!canVerify"

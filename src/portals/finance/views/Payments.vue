@@ -1,6 +1,6 @@
 
 <template>
-  <div class="p-4 sm:p-6 bg-gray-50 min-h-screen pb-24 md:pb-6">
+  <div class="portal-page bg-gray-50">
 
     <!-- Filters -->
     <div class="mb-6 flex flex-col sm:flex-row sm:flex-wrap gap-3">
@@ -63,7 +63,7 @@
     <!-- DESKTOP TABLE              -->
     <!-- ========================= -->
 
-    <div class="hidden sm:block overflow-x-auto bg-white rounded-lg shadow-md">
+    <div tabindex="0" role="region" aria-label="Payments table" class="portal-table-scroll hidden sm:block overflow-x-auto bg-white rounded-lg shadow-md">
 
       <table class="w-full text-left border-collapse min-w-[800px]">
 

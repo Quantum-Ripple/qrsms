@@ -1,7 +1,7 @@
 <template>
-  <div class="fixed inset-0 z-40 flex items-end justify-center bg-black/40 sm:items-center sm:p-4" @click.self="$emit('close')">
+  <div class="portal-dialog-overlay fixed inset-0 z-40 flex items-end justify-center bg-black/40 sm:items-center sm:p-4" @click.self="$emit('close')">
     <form
-      class="max-h-[90vh] w-full overflow-y-auto rounded-t-lg border bg-white p-4 shadow-lg sm:max-w-lg sm:rounded-lg sm:p-6"
+      class="portal-dialog max-h-[90dvh] w-full overflow-y-auto rounded-t-lg border bg-white p-4 shadow-lg sm:max-w-lg sm:rounded-lg sm:p-6"
       @submit.prevent="submit"
     >
       <h2 class="text-lg font-semibold">{{ title }}</h2>

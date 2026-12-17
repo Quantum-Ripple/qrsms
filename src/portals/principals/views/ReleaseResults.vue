@@ -333,9 +333,9 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="mx-auto min-w-0 max-w-6xl space-y-4 p-3 pb-24 sm:space-y-6 sm:p-6 md:pb-6">
+  <div class="portal-page mx-auto min-w-0 max-w-6xl space-y-4 sm:space-y-6">
     <!-- Header and exam selector -->
-    <div class="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div class="portal-toolbar flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div class="min-w-0">
         <h1 class="text-xl font-semibold text-gray-900 sm:text-2xl">Release Results</h1>
        
@@ -630,7 +630,7 @@ onMounted(async () => {
           </div>
 
           <!-- Tablet/desktop layout: full table -->
-          <div class="hidden overflow-x-auto sm:block">
+          <div tabindex="0" role="region" aria-label="Release Results table" class="portal-table-scroll hidden overflow-x-auto sm:block">
             <table class="min-w-full divide-y divide-gray-200 text-sm">
               <thead class="bg-gray-50 text-left text-xs font-medium uppercase tracking-wide text-gray-500">
                 <tr>

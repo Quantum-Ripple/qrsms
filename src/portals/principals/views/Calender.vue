@@ -1,8 +1,8 @@
 <template>
-  <div class="p-4 sm:p-6 bg-gray-50 min-h-screen">
+  <div class="portal-page bg-gray-50">
 
     <!-- HEADER -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4">
+    <div class="portal-toolbar flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4">
       <div>
         <h1 class="text-xl sm:text-2xl font-semibold text-gray-800">
           School Calendar

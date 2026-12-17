@@ -1,7 +1,7 @@
 <template>
-  <div class="p-4 md:p-6">
+  <div class="portal-page">
 
-    <div class="flex flex-wrap gap-4 mb-4 items-center justify-between">
+    <div class="portal-toolbar flex flex-wrap gap-4 mb-4 items-center justify-between">
 
       <div class="flex flex-wrap gap-2 md:gap-4">
 
@@ -75,7 +75,7 @@
 
 
     <!-- DESKTOP TABLE -->
-    <div class="hidden md:block overflow-x-auto bg-white shadow rounded">
+    <div tabindex="0" role="region" aria-label="Invoices table" class="portal-table-scroll hidden md:block overflow-x-auto bg-white shadow rounded">
 
 
       <table class="w-full min-w-[900px] border-collapse text-sm md:text-base">

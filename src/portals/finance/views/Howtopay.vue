@@ -95,7 +95,7 @@ onMounted(load)
 </script>
 
 <template>
-  <div class="p-4 sm:p-8 space-y-6">
+  <div class="portal-page space-y-6">
     <!-- List page -->
     <template v-if="view === 'list'">
       <div class="flex flex-wrap items-start gap-4">
@@ -112,7 +112,7 @@ onMounted(load)
         </button>
       </div>
 
-      <div class="flex flex-col lg:flex-row gap-8 items-start">
+      <div class="portal-split flex flex-col lg:flex-row gap-5 items-start">
         <div class="flex-1 min-w-0 w-full">
           <div v-if="loadError" role="alert" class="rounded-2xl border border-red-200 bg-white p-6 space-y-3">
             <p class="text-sm text-red-700">{{ loadError }}</p>

@@ -1,8 +1,8 @@
 <template>
-  <div class="p-6 space-y-6">
+  <div class="space-y-5">
 
     <!-- KPI Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+    <div class="portal-stats grid gap-4">
 
       <!-- Students -->
       <router-link
@@ -52,7 +52,7 @@
 
 
     <!-- Charts Section -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="portal-charts grid gap-6">
 
       <!-- Gender Chart -->
       <div class="bg-white shadow rounded-lg p-4">
@@ -60,7 +60,7 @@
           Boys vs Girls
         </h3>
 
-        <div style="height:280px">
+        <div class="portal-chart">
           <canvas ref="genderCanvas"></canvas>
         </div>
       </div>
@@ -72,7 +72,7 @@
           Role Distribution
         </h3>
 
-        <div style="height:280px">
+        <div class="portal-chart">
           <canvas ref="roleCanvas"></canvas>
         </div>
       </div>
@@ -85,7 +85,7 @@
 
 <script setup>
 
-import { ref, computed, watch, nextTick, onMounted } from 'vue'
+import { ref, computed, watch, nextTick, onBeforeUnmount } from 'vue'
 
 import { useQuery } from '@tanstack/vue-query'
 
@@ -269,8 +269,9 @@ watch(
 
 
 // Cleanup charts when leaving page
-onMounted(() => {
-
+onBeforeUnmount(() => {
+  genderChart?.destroy()
+  roleChart?.destroy()
 })
 
 </script>

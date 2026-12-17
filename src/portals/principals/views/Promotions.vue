@@ -1,6 +1,6 @@
 <template>
-  <div class="p-6 space-y-6">
-    <div class="flex justify-between items-center">
+  <div class="portal-page space-y-6">
+    <div class="portal-toolbar flex justify-between items-center">
       <div>
         <h1 class="text-2xl font-semibold">Student Promotion</h1>
         <p class="text-sm text-gray-500">{{ actionHint }}</p>
@@ -10,7 +10,7 @@
       </button>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="portal-filters grid gap-4">
       <div>
         <label class="block text-sm mb-1">Source Year</label>
         <select v-model="sourceYear" class="w-full border px-3 py-2 rounded">
@@ -117,8 +117,8 @@
       </div>
     </div>
 
-    <div v-if="showGenerateModal" class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center">
-      <div class="bg-white p-6 rounded w-full max-w-md space-y-4">
+    <div v-if="showGenerateModal" class="portal-dialog-overlay fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center">
+      <div class="portal-dialog bg-white p-6 rounded w-full max-w-md space-y-4">
         <h2 class="text-lg font-semibold">Generate Next Year</h2>
         <select v-model="generateForm.source_year" class="w-full border px-3 py-2 rounded">
           <option disabled value="">Source Year</option>

@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full max-w-full min-w-0 overflow-x-hidden p-3 sm:p-4 md:p-6 space-y-4 sm:space-y-6">
+  <div class="portal-page w-full max-w-full min-w-0 space-y-4 sm:space-y-6">
     <div class="w-full max-w-full min-w-0">
       <Overview :term-id="selectedTerm" />
     </div>

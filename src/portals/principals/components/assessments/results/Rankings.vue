@@ -95,7 +95,7 @@ defineExpose({ canExport, exportResults })
 />
 
 
-      <div class="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm" :class="{ 'opacity-60': loading }">
+      <div tabindex="0" role="region" aria-label="Rankings table" class="portal-table-scroll overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm" :class="{ 'opacity-60': loading }">
         <table class="min-w-full text-sm">
           <thead class="bg-gray-50 text-left text-xs uppercase text-gray-500">
             <tr>

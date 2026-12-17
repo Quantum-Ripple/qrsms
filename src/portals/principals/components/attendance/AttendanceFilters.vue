@@ -1,6 +1,6 @@
 <template>
   <div class="mb-6 rounded-xl bg-white p-4 shadow sm:p-5">
-    <div class="grid gap-4 md:grid-cols-4">
+    <div class="portal-filters grid gap-4">
       <div>
         <label class="mb-2 block text-sm font-medium text-gray-700">Class Level</label>
         <select v-model="filters.class_level" @change="handleClassLevelChange" class="w-full rounded border px-3 py-2.5 text-sm">
@@ -37,7 +37,7 @@
       </div>
     </div>
 
-    <div class="mt-4 grid gap-4 md:grid-cols-3">
+    <div class="portal-filters mt-4 grid gap-4">
       <div v-if="filters.range === 'term'">
         <label class="mb-2 block text-sm font-medium text-gray-700">Term</label>
         <select v-model="filters.term" class="w-full rounded border px-3 py-2.5 text-sm">

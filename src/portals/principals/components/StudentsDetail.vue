@@ -1,8 +1,8 @@
 <template>
-  <div class="p-6 bg-gray-50 min-h-screen">
+  <div class="portal-page bg-gray-50">
     <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow p-6">
 
-      <div class="flex justify-between items-center mb-6">
+      <div class="portal-toolbar flex justify-between items-center mb-6">
         <h2 class="text-2xl font-semibold text-gray-800">Student Details</h2>
         <router-link
           :to="{ name: 'ParentDetail', params: { id: student?.id } }"
@@ -23,7 +23,7 @@
             </div>
 
             <!-- INFO GRID -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="portal-form-grid grid gap-4">
 
               <div class="info-card">
                 <span class="label">Grade</span>
@@ -55,7 +55,7 @@
                 <span>{{ student.email }}</span>
               </div>
 
-              <div class="md:col-span-2 info-card">
+              <div class="portal-span-full info-card">
                 <span class="label">Address</span>
                 <span>{{ student.address }}</span>
               </div>
@@ -68,7 +68,7 @@
               Transport
             </h3>
 
-            <div v-if="student.current_transport" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div v-if="student.current_transport" class="portal-form-grid grid gap-4">
 
               <div class="info-card">
                 <span class="label">Route</span>
@@ -131,7 +131,7 @@
       <div v-if="editMode" class="mt-8 border-t pt-6">
         <h3 class="text-xl font-semibold mb-4 text-gray-800">Edit Student</h3>
 
-        <form @submit.prevent="updateStudent" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <form @submit.prevent="updateStudent" class="portal-form-grid grid gap-4">
 
           <div>
             <label class="block text-sm font-medium text-gray-600 mb-1">First Name</label>
@@ -196,23 +196,23 @@
             <input type="date" v-model="form.date_of_birth" class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"/>
           </div>
 
-          <div class="md:col-span-2">
+          <div class="portal-span-full">
             <label class="block text-sm font-medium text-gray-600 mb-1">Email</label>
             <input type="email" v-model="form.email" class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"/>
           </div>
 
-          <div class="md:col-span-2">
+          <div class="portal-span-full">
             <label class="block text-sm font-medium text-gray-600 mb-1">Phone</label>
             <input type="tel" v-model="form.phone" class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"/>
           </div>
 
-          <div class="md:col-span-2">
+          <div class="portal-span-full">
             <label class="block text-sm font-medium text-gray-600 mb-1">Address</label>
             <textarea v-model="form.address" rows="3" class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"></textarea>
           </div>
 
                   <!-- TRANSPORT -->
-        <div class="md:col-span-2 border rounded-xl p-5 bg-gray-50 mt-4">
+        <div class="portal-span-full border rounded-xl p-5 bg-gray-50 mt-4">
 
           <h4 class="text-lg font-semibold text-gray-800 mb-4">
             Transport
@@ -238,7 +238,7 @@
           <!-- Transport Details -->
           <div
             v-if="form.uses_transport"
-            class="grid grid-cols-1 md:grid-cols-2 gap-4"
+            class="portal-form-grid grid gap-4"
           >
 
             <!-- Route -->
@@ -300,8 +300,8 @@
 
 </div>
 
-          <h4 class="text-lg font-medium mt-6 mb-4 md:col-span-2">Parent 1 Details</h4>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:col-span-2">
+          <h4 class="text-lg font-medium mt-6 mb-4 portal-span-full">Parent 1 Details</h4>
+          <div class="portal-form-grid grid gap-4 portal-span-full">
             <div>
               <label class="block text-sm font-medium text-gray-600 mb-1">First Name</label>
               <input v-model="form.parent1.first_name" class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"/>
@@ -327,16 +327,16 @@
                 <option value="Guardian">Guardian</option>
               </select>
             </div>
-            <div class="md:col-span-2">
+            <div class="portal-span-full">
               <label class="block text-sm font-medium text-gray-600 mb-1">Address</label>
               <textarea v-model="form.parent1.address" rows="2" class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"></textarea>
             </div>
           </div>
 
          
-          <div v-if="showParent2">
-            <h4 class="text-lg font-medium mt-6 mb-4 md:col-span-2">Parent 2 Details</h4>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:col-span-2">
+          <div v-if="showParent2" class="portal-span-full">
+            <h4 class="text-lg font-medium mt-6 mb-4 portal-span-full">Parent 2 Details</h4>
+            <div class="portal-form-grid grid gap-4 portal-span-full">
               <div>
                 <label class="block text-sm font-medium text-gray-600 mb-1">First Name</label>
                 <input v-model="form.parent2.first_name" class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"/>
@@ -362,21 +362,21 @@
                   <option value="Guardian">Guardian</option>
                 </select>
               </div>
-              <div class="md:col-span-2">
+              <div class="portal-span-full">
                 <label class="block text-sm font-medium text-gray-600 mb-1">Address</label>
                 <textarea v-model="form.parent2.address" rows="2" class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"></textarea>
               </div>
             </div>
           </div>
 
-          <div v-if="!showParent2" class="md:col-span-2 mt-4">
+          <div v-if="!showParent2" class="portal-span-full mt-4">
             <button type="button" @click="showParent2 = true" class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700">
               Add Another Parent
             </button>
           </div>
 
           
-          <div class="md:col-span-2 flex justify-end gap-3 mt-4">
+          <div class="portal-span-full flex justify-end gap-3 mt-4">
             <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
               Save
             </button>
@@ -638,6 +638,9 @@ async function deleteStudent() {
   border-radius: 10px;
   display: flex;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  overflow-wrap: anywhere;
 }
 
 .label {

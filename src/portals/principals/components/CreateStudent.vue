@@ -1,8 +1,8 @@
 <template>
-  <div class="p-6 max-w-5xl mx-auto space-y-6">
+  <div class="portal-page max-w-5xl mx-auto space-y-6">
 
     <!-- HEADER -->
-    <div class="flex justify-between items-center">
+    <div class="portal-toolbar flex justify-between items-center">
       <h2 class="text-2xl font-bold text-gray-800">Add New Student</h2>
 
       <router-link
@@ -24,7 +24,7 @@
             Student Details
           </h4>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="portal-form-grid grid gap-6">
 
            
 <!--
@@ -139,7 +139,7 @@
                 class="field" />
             </div>-->
 
-            <div class="md:col-span-2">
+            <div class="portal-span-full">
               <label class="label">Address</label>
               <textarea v-model="form.address" rows="3"
                 class="field"></textarea>
@@ -229,8 +229,7 @@
   <!-- Selection summary -->
   <div
     v-if="selectedAdmissionCharges.length"
-    class="mt-4 pt-4 border-t border-gray-200 flex justify-between
-           items-center gap-3"
+    class="portal-pagination mt-4 pt-4 border-t border-gray-200 flex justify-between items-center gap-3"
   >
     <span class="text-sm text-gray-600">
       {{ selectedAdmissionCharges.length }} charge(s) selected
@@ -285,7 +284,7 @@
   <!-- TRANSPORT OPTIONS -->
   <div
     v-if="form.uses_transport"
-    class="grid grid-cols-1 md:grid-cols-2 gap-6"
+    class="portal-form-grid grid gap-6"
   >
 
     <!-- ROUTE -->
@@ -343,7 +342,7 @@
             Parent 1 Details
           </h4>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="portal-form-grid grid gap-6">
 
             <input v-model="form.parent1.first_name" placeholder="First Name" class="field" />
             <input v-model="form.parent1.last_name" placeholder="Last Name" class="field" />
@@ -360,7 +359,7 @@
             <input v-model="form.parent1.password" placeholder="Password" type="password" class="field" />
 
             <textarea v-model="form.parent1.address" rows="2" placeholder="Address"
-              class="field md:col-span-2"></textarea>
+              class="field portal-span-full"></textarea>
 
           </div>
         </div>
@@ -371,7 +370,7 @@
             Parent 2 Details
           </h4>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="portal-form-grid grid gap-6">
 
             <input v-model="form.parent2.first_name" placeholder="First Name" class="field" />
             <input v-model="form.parent2.last_name" placeholder="Last Name" class="field" />
@@ -386,7 +385,7 @@
             </select>
 
             <textarea v-model="form.parent2.address" rows="2" placeholder="Address"
-              class="field md:col-span-2"></textarea>
+              class="field portal-span-full"></textarea>
 
           </div>
         </div>

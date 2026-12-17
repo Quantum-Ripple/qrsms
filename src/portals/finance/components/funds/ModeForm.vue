@@ -106,13 +106,13 @@ async function save() {
       </h1>
     </div>
  
-    <div class="flex flex-col lg:flex-row gap-8 items-start">
+    <div class="portal-split flex flex-col lg:flex-row gap-5 items-start">
       <form
         class="flex-1 min-w-0 w-full rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 space-y-5"
         @submit.prevent="save"
       >
         <!-- Name + type -->
-        <div class="grid sm:grid-cols-[1fr_200px] gap-4">
+        <div class="portal-form-grid gap-4">
           <label class="block space-y-1.5">
             <span class="text-[13px] font-semibold text-slate-900">Mode name</span>
             <input v-model="form.name" type="text" maxlength="80" :class="input" placeholder="e.g. M-Pesa Paybill" />
@@ -139,7 +139,7 @@ async function save() {
         </label>
  
         <!-- Paybill -->
-        <div v-if="form.kind === 'paybill'" class="grid sm:grid-cols-2 gap-4">
+        <div v-if="form.kind === 'paybill'" class="portal-form-grid gap-4">
           <label class="block space-y-1.5">
             <span class="text-[13px] font-semibold text-slate-900">Business number</span>
             <input v-model="form.business_number" type="text" inputmode="numeric" maxlength="20" :class="input" />
@@ -151,14 +151,14 @@ async function save() {
             <span class="block text-xs text-slate-600">Parents will type: <b class="text-slate-900">{{ accountExample }}</b></span>
             <span v-if="errors.account_format" class="text-sm text-red-700">{{ errors.account_format }}</span>
           </label>
-          <p class="sm:col-span-2 text-xs text-slate-600">
+          <p class="portal-span-full text-xs text-slate-600">
             {admission} becomes the child's admission number. A school paybill usually needs only
             {admission}. A bank paybill often needs the school's number first, like 3456798#{admission}.
           </p>
         </div>
  
         <!-- Bank -->
-        <div v-if="form.kind === 'bank'" class="grid sm:grid-cols-3 gap-4">
+        <div v-if="form.kind === 'bank'" class="portal-form-grid gap-4">
           <label class="block space-y-1.5">
             <span class="text-[13px] font-semibold text-slate-900">Bank</span>
             <input v-model="form.bank_name" type="text" maxlength="60" :class="input" placeholder="KCB, Equity..." />
@@ -232,7 +232,7 @@ async function save() {
         </div>
  
         <!-- Actions -->
-        <div class="flex justify-end gap-3 border-t border-slate-200 pt-5">
+        <div class="portal-actions justify-end border-t border-slate-200 pt-5">
           <button
             type="button"
             class="h-11 px-5 rounded-xl border border-slate-400 bg-white text-sm font-semibold text-slate-900 hover:bg-slate-50"
@@ -258,4 +258,3 @@ async function save() {
     </div>
   </div>
 </template>
- 

@@ -1,9 +1,9 @@
 <template>
-  <div class="p-4 sm:p-6 bg-gray-50 min-h-screen">
+  <div class="portal-page bg-gray-50">
 
     <!-- HEADER -->
     <div
-      class="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-6 space-y-3 sm:space-y-0"
+      class="portal-toolbar flex flex-col sm:flex-row sm:justify-between sm:items-center mb-6 space-y-3 sm:space-y-0"
     >
       <div>
         <h2 class="text-2xl font-semibold text-gray-800">
@@ -28,7 +28,7 @@
     <div class="bg-white rounded-lg shadow-md overflow-hidden">
 
       <!-- DESKTOP TABLE -->
-      <div class="hidden sm:block overflow-x-auto">
+      <div tabindex="0" role="region" aria-label="Parents List table" class="portal-table-scroll hidden sm:block overflow-x-auto">
 
         <table
           class="w-full text-left border-collapse min-w-[850px] text-sm md:text-base"
@@ -256,7 +256,7 @@
 
       <!-- PAGINATION -->
       <div
-        class="flex items-center justify-between px-4 py-3 border-t bg-gray-50"
+        class="portal-pagination flex items-center justify-between px-4 py-3 border-t bg-gray-50"
       >
 
         <button

@@ -1,9 +1,9 @@
 <template>
   <div
-    class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+    class="portal-dialog-overlay fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4"
     @click.self="$emit('close')"
   >
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+    <div class="portal-dialog bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90dvh] flex flex-col overflow-hidden">
 
       <div class="bg-[#173458] text-white px-5 py-4 flex items-start justify-between">
         <div>
@@ -49,7 +49,7 @@
           </div>
 
           <!-- desktop table -->
-          <div v-else class="hidden sm:block overflow-x-auto border rounded-md">
+          <div tabindex="0" role="region" aria-label="Student Payments Modal table" v-else class="portal-table-scroll hidden sm:block overflow-x-auto border rounded-md">
             <table class="w-full text-sm">
               <thead class="bg-gray-100 text-left">
                 <tr>

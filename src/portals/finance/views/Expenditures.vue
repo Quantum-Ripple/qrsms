@@ -1,10 +1,10 @@
 <template>
-  <div class="p-4 md:p-6">
+  <div class="portal-page">
    
     
 
   
-    <div class="flex flex-wrap gap-4 mb-4 items-center justify-between">
+    <div class="portal-toolbar flex flex-wrap gap-4 mb-4 items-center justify-between">
       <div class="flex flex-wrap gap-2 md:gap-4">
       <select v-model="filters.category" class="border p-2 rounded">
         <option value="">All Categories</option>
@@ -24,7 +24,7 @@
     </div>
 
     
-    <div class="hidden md:block overflow-x-auto bg-white rounded shadow">
+    <div tabindex="0" role="region" aria-label="Expenditures table" class="portal-table-scroll hidden md:block overflow-x-auto bg-white rounded shadow">
       <table class="min-w-full">
         <thead class="bg-gray-100 text-left">
           <tr>

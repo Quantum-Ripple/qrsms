@@ -1,7 +1,7 @@
 <template>
-  <div class="space-y-4 p-3 sm:space-y-6 sm:p-6">
+  <div class="portal-page space-y-4 sm:space-y-6">
     <!-- Toolbar -->
-    <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+    <div class="portal-toolbar flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
       <div class="grid w-full grid-cols-1 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-4">
         <label class="sr-only" for="cg-term">Term</label>
         <select id="cg-term" v-model="selectedTerm" class="w-full rounded border px-3 py-2 sm:w-auto">
@@ -86,7 +86,7 @@
     </p>
 
     <!-- Preview: desktop -->
-    <div class="hidden overflow-x-auto rounded border md:block">
+    <div tabindex="0" role="region" aria-label="Charge Generate table" class="portal-table-scroll hidden overflow-x-auto rounded border md:block">
       <table class="w-full border-collapse">
         <thead class="bg-gray-100">
           <tr>
@@ -191,7 +191,7 @@
 
       <p v-if="batchError" class="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700">{{ batchError }}</p>
 
-      <div class="hidden overflow-x-auto rounded border md:block">
+      <div tabindex="0" role="region" aria-label="Charge Generate table" class="portal-table-scroll hidden overflow-x-auto rounded border md:block">
         <table class="w-full border-collapse">
           <thead class="bg-gray-100">
             <tr>
@@ -281,8 +281,8 @@
     </section>
 
     <!-- Confirm generate -->
-    <div v-if="generateModal" class="fixed inset-0 z-40 flex items-end justify-center bg-black/40 sm:items-center sm:p-4" @click.self="closeGenerate">
-      <div class="max-h-[90vh] w-full overflow-y-auto rounded-t-lg border bg-white p-4 shadow-lg sm:max-w-md sm:rounded-lg sm:p-6">
+    <div v-if="generateModal" class="portal-dialog-overlay fixed inset-0 z-40 flex items-end justify-center bg-black/40 sm:items-center sm:p-4" @click.self="closeGenerate">
+      <div class="portal-dialog max-h-[90dvh] w-full overflow-y-auto rounded-t-lg border bg-white p-4 shadow-lg sm:max-w-md sm:rounded-lg sm:p-6">
         <h2 class="text-lg font-semibold">Generate invoices</h2>
         <p class="text-sm text-gray-500">{{ currentClassName }} · {{ currentTermName }}</p>
 
@@ -317,8 +317,8 @@
     </div>
 
     <!-- Confirm undo -->
-    <div v-if="undoTarget" class="fixed inset-0 z-40 flex items-end justify-center bg-black/40 sm:items-center sm:p-4" @click.self="closeUndo">
-      <div class="max-h-[90vh] w-full overflow-y-auto rounded-t-lg border bg-white p-4 shadow-lg sm:max-w-md sm:rounded-lg sm:p-6">
+    <div v-if="undoTarget" class="portal-dialog-overlay fixed inset-0 z-40 flex items-end justify-center bg-black/40 sm:items-center sm:p-4" @click.self="closeUndo">
+      <div class="portal-dialog max-h-[90dvh] w-full overflow-y-auto rounded-t-lg border bg-white p-4 shadow-lg sm:max-w-md sm:rounded-lg sm:p-6">
         <h2 class="text-lg font-semibold">Undo batch #{{ undoTarget.id }}?</h2>
         <p class="mt-2 text-sm text-gray-700">
           This removes {{ undoTarget.invoice_count }} {{ undoTarget.invoice_count === 1 ? 'invoice' : 'invoices' }}

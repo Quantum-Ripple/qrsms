@@ -1,5 +1,5 @@
 <template>
-  <div class="p-6 max-w-lg mx-auto">
+  <div class="portal-page max-w-lg mx-auto">
     <h1 class="text-2xl font-semibold mb-6">Generate Invoices</h1>
 
     <form @submit.prevent="submitForm" class="space-y-4">

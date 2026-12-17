@@ -1,7 +1,7 @@
 <template>
   <div>
     <!-- Desktop -->
-    <div class="hidden overflow-x-auto rounded border md:block">
+    <div tabindex="0" role="region" aria-label="Student Invoice List table" class="portal-table-scroll hidden overflow-x-auto rounded border md:block">
       <table class="w-full border-collapse">
         <thead class="bg-gray-100">
           <tr>

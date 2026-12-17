@@ -7,7 +7,7 @@
     <!-- ========================================================= -->
 
     <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
-      <div class="flex justify-between items-center">
+      <div class="portal-toolbar flex justify-between items-center">
 
         <div>
           <p class="text-sm text-gray-500">
@@ -255,11 +255,11 @@
 
     <div
       v-if="showYearModal"
-      class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 p-4"
+      class="portal-dialog-overlay fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 p-4"
     >
 
       <div
-        class="bg-white rounded-xl p-6 w-full max-w-md shadow-lg"
+        class="portal-dialog bg-white rounded-xl p-6 w-full max-w-md shadow-lg"
       >
 
         <h2 class="text-lg font-bold mb-4">
@@ -351,9 +351,9 @@
 
   <div
   v-if="showTermModal"
-  class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50"
+  class="portal-dialog-overlay fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50"
 >
-  <div class="bg-white w-full max-w-md rounded-xl p-6 shadow-lg">
+  <div class="portal-dialog bg-white w-full max-w-md rounded-xl p-6 shadow-lg">
 
     <h2 class="text-lg font-bold mb-4">
       Create Term
@@ -462,11 +462,11 @@
 
     <div
       v-if="showGradeModal"
-      class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 p-4"
+      class="portal-dialog-overlay fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 p-4"
     >
 
       <div
-        class="bg-white rounded-xl p-6 w-full max-w-md shadow-lg"
+        class="portal-dialog bg-white rounded-xl p-6 w-full max-w-md shadow-lg"
       >
 
         <h2 class="text-lg font-bold mb-4">

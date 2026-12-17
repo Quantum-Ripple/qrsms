@@ -1,20 +1,20 @@
 <template>
-  <div class="p-6 max-w-5xl mx-auto space-y-6">
+  <div class="portal-page max-w-5xl mx-auto space-y-6">
 
-    <div class="flex justify-between items-center">
+    <div class="portal-toolbar flex justify-between items-center">
       <h2 class="text-2xl font-bold text-gray-800">Add New Teacher</h2>
       <router-link :to="{ name: 'PrincipalTeachers' }" class="text-blue-600 hover:underline text-sm">
         ← Back to Teachers
       </router-link>
     </div>
 
-    <div class="bg-white shadow-lg rounded-2xl p-8 border border-gray-100">
+    <div class="bg-white shadow-lg rounded-2xl p-4 sm:p-6 border border-gray-100">
       <form @submit.prevent="createTeacher" class="space-y-10">
 
         <!-- PERSONAL INFORMATION -->
-        <div class="border rounded-xl p-6 bg-gray-50">
+        <div class="border rounded-xl p-4 sm:p-6 bg-gray-50">
           <h4 class="text-md font-semibold mb-5 text-gray-700">Personal Information</h4>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="portal-form-grid grid gap-6">
             <div>
               <label class="label">First Name</label>
               <input v-model="form.first_name" required class="field" />
@@ -23,7 +23,7 @@
               <label class="label">Last Name</label>
               <input v-model="form.last_name" required class="field" />
             </div>
-            <div class="md:col-span-2">
+            <div class="portal-span-full">
               <label class="label">Email</label>
               <input type="email" v-model="form.email" required class="field" />
             </div>
@@ -55,7 +55,7 @@
               <label class="label">Password</label>
               <input type="password" v-model="form.password" required class="field" />
             </div>
-            <div class="md:col-span-2">
+            <div class="portal-span-full">
               <label class="label">Address</label>
               <textarea v-model="form.address" rows="3" class="field"></textarea>
             </div>

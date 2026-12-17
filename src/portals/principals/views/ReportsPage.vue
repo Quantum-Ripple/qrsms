@@ -1,8 +1,8 @@
 <template>
-  <div class="min-h-screen bg-gray-50 px-3 py-4 sm:px-6 sm:py-6 pb-24 md:pb-6">
+  <div class="portal-page bg-gray-50">
 
     <!-- Horizontal Tabs -->
-    <div class="mb-6 overflow-x-auto border-b border-gray-200">
+    <div class="portal-tabs mb-6 overflow-x-auto border-b border-gray-200">
       <nav
         class="flex min-w-max gap-1 sm:gap-2"
         aria-label="Reports Tabs"

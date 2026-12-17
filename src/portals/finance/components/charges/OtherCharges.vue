@@ -1,7 +1,7 @@
 <template>
-  <div class="space-y-4 p-3 sm:space-y-6 sm:p-6">
+  <div class="portal-page space-y-4 sm:space-y-6">
     <!-- Toolbar -->
-    <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+    <div class="portal-toolbar flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
       <div class="grid w-full grid-cols-1 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-4">
         <label class="sr-only" for="charge-term">Term</label>
         <select
@@ -44,7 +44,7 @@
     </p>
 
     <!-- Desktop table -->
-    <div class="hidden overflow-x-auto rounded border md:block">
+    <div tabindex="0" role="region" aria-label="Other Charges table" class="portal-table-scroll hidden overflow-x-auto rounded border md:block">
       <table class="w-full border-collapse">
         <thead class="bg-gray-100">
           <tr>
@@ -189,11 +189,11 @@
     <!-- Charge create/edit modal -->
     <div
       v-if="chargeModal"
-      class="fixed inset-0 z-40 flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4"
+      class="portal-dialog-overlay fixed inset-0 z-40 flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4"
       @click.self="closeChargeModal"
     >
       <form
-        class="max-h-[90vh] w-full overflow-y-auto rounded-t-lg border bg-white p-4 shadow-lg sm:max-w-lg sm:rounded-lg sm:p-6"
+        class="portal-dialog max-h-[90dvh] w-full overflow-y-auto rounded-t-lg border bg-white p-4 shadow-lg sm:max-w-lg sm:rounded-lg sm:p-6"
         @submit.prevent="saveCharge"
       >
         <h2 class="text-lg font-semibold">{{ editingChargeId ? 'Edit charge' : 'Add charge' }}</h2>
@@ -276,10 +276,10 @@
     <!-- Rates modal -->
     <div
       v-if="ratesChargeId"
-      class="fixed inset-0 z-40 flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4"
+      class="portal-dialog-overlay fixed inset-0 z-40 flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4"
       @click.self="closeRates"
     >
-      <div class="max-h-[90vh] w-full overflow-y-auto rounded-t-lg border bg-white p-4 shadow-lg sm:max-w-xl sm:rounded-lg sm:p-6">
+      <div class="portal-dialog max-h-[90dvh] w-full overflow-y-auto rounded-t-lg border bg-white p-4 shadow-lg sm:max-w-xl sm:rounded-lg sm:p-6">
         <div class="flex items-start justify-between gap-3">
           <div class="min-w-0">
             <h2 class="break-words text-lg font-semibold">{{ ratesCharge?.name }} rates</h2>

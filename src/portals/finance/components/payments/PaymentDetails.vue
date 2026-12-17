@@ -1,5 +1,5 @@
 <template>
-  <div class="p-4 md:p-6">
+  <div class="portal-page">
     <h1 class="text-2xl font-semibold mb-6">Payment Details</h1>
 
     <button

@@ -1,6 +1,6 @@
 
 <template>
-  <main class="min-w-0 space-y-5 p-3 text-slate-800 sm:p-5 lg:p-6">
+  <main class="portal-page min-w-0 space-y-5 text-slate-800">
 
     <!-- PAGE HEADER -->
     <header class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -39,7 +39,7 @@
     </p>
 
     <!-- STATISTICS -->
-    <section class="grid grid-cols-2 gap-3 xl:grid-cols-4">
+    <section class="portal-stats grid gap-3">
       <article
         v-for="stat in stats"
         :key="stat.label"
@@ -81,7 +81,7 @@
           </button>
         </div>
 
-        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="portal-filters grid gap-2">
 
           <input
             v-model="search"
@@ -122,7 +122,7 @@
       <template v-else>
 
         <!-- DESKTOP TABLE -->
-        <div class="hidden overflow-x-auto md:block">
+        <div tabindex="0" role="region" aria-label="Arrears table" class="portal-table-scroll hidden overflow-x-auto md:block">
           <table class="w-full min-w-[750px] text-left text-sm">
 
             <thead class="bg-slate-50 text-slate-500">
@@ -232,7 +232,7 @@
       </template>
 
       <!-- PAGINATION -->
-      <footer class="flex items-center justify-between gap-2 border-t p-4 text-sm">
+      <footer class="portal-pagination flex items-center justify-between gap-2 border-t p-4 text-sm">
         <span class="text-slate-500">
           Page {{ page }} of {{ pages }}
         </span>
@@ -444,14 +444,14 @@
     <!-- MODAL -->
     <div
       v-if="modal"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-2 sm:p-5"
+      class="portal-dialog-overlay fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-2 sm:p-5"
       @click.self="closeModal"
     >
       <section
         role="dialog"
         aria-modal="true"
         aria-labelledby="arrears-modal-title"
-        class="flex max-h-[94dvh] w-full max-w-2xl flex-col overflow-hidden rounded-xl bg-white shadow-xl"
+        class="portal-dialog flex max-h-[94dvh] w-full max-w-2xl flex-col overflow-hidden rounded-xl bg-white shadow-xl"
       >
 
         <header class="flex items-center justify-between border-b p-4">

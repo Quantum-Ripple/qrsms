@@ -99,6 +99,19 @@ test('a pending 2FA login clears old state and does not fetch a profile or store
   assert.deepEqual(ui.calls.map(call => call.url), ['token/'])
 })
 
+test('demo login and resend return codes to the page without retaining them in auth state', async () => {
+  // The VM has no storage APIs: an attempt to persist a code would also fail.
+  const ui = await fixture(config => ({ data: { requires_2fa: true, delivery_mode: 'demo',
+    challenge_id: 'demo', demo_code: config.url === 'token/' ? '112233' : '445566' } }))
+  const original = await ui.auth.login('principal', 'synthetic-password')
+  assert.equal(original.demo_code, '112233')
+  const replacement = await ui.auth.resendLoginOTP(original.challenge_id)
+  assert.equal(replacement.demo_code, '445566')
+  assert.doesNotMatch(JSON.stringify(ui.auth.$state), /112233|445566|demo_code/)
+  assert.equal(ui.auth.isAuthenticated, false)
+  assert.deepEqual(ui.calls.map(call => call.url), ['token/', 'auth/login/resend-otp/'])
+})
+
 test('OTP verification uses the current auth store and completes the existing profile flow', async () => {
   const access = token(900)
   const ui = await fixture(config => ({ data: config.url === 'auth/login/verify-otp/'

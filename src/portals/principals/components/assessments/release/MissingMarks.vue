@@ -136,7 +136,7 @@ onMounted(async () => {
           </div>
 
           <!-- Desktop table -->
-          <div class="hidden overflow-x-auto sm:block">
+          <div tabindex="0" role="region" aria-label="Missing Marks table" class="portal-table-scroll hidden overflow-x-auto sm:block">
             <table class="min-w-full divide-y divide-gray-200 text-sm">
               <thead class="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
                 <tr>

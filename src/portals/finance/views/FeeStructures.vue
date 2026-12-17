@@ -1,7 +1,7 @@
 <template>
-  <div class="space-y-4 p-3 sm:space-y-6 sm:p-6">
-    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div class="grid w-full grid-cols-1 gap-2 sm:flex sm:w-auto sm:gap-4">
+  <div class="portal-page space-y-4 sm:space-y-6">
+    <div class="portal-toolbar flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="grid w-full grid-cols-1 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:gap-4">
         <label class="sr-only" for="fee-search">Search by class level</label>
         <input
           id="fee-search"
@@ -43,7 +43,7 @@
       </button>
     </div>
 
-    <div class="hidden overflow-x-auto rounded border md:block">
+    <div tabindex="0" role="region" aria-label="Fee Structures table" class="portal-table-scroll hidden overflow-x-auto rounded border md:block">
       <table class="w-full border-collapse">
         <thead class="bg-gray-100">
           <tr>

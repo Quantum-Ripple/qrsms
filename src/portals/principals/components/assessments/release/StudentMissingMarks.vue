@@ -108,7 +108,7 @@ onMounted(async () => {
           Every student in this class has a mark.
         </div>
         <div v-else-if="!filtered.length" class="py-12 text-center text-sm text-gray-500">No matches.</div>
-        <div v-else class="overflow-x-auto">
+        <div tabindex="0" role="region" aria-label="Student Missing Marks table" v-else class="portal-table-scroll overflow-x-auto">
           <table class="min-w-full divide-y divide-gray-200 text-sm">
             <thead class="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
               <tr>

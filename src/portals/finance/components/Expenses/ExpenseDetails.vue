@@ -1,7 +1,7 @@
 <template>
-  <div class="p-6 max-w-3xl mx-auto">
+  <div class="portal-page max-w-3xl mx-auto">
   
-    <div class="flex items-center justify-between mb-6">
+    <div class="portal-toolbar flex items-center justify-between mb-6">
       <h1 class="text-2xl font-semibold">Expense Details</h1>
       <button
         @click="$router.back()"

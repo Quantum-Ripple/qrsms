@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full p-4 sm:p-6 lg:p-8">
+  <div class="w-full min-w-0">
 
     <div v-if="loading" class="text-center text-gray-500">Loading...</div>
     <div v-else-if="error" class="text-center text-red-500">{{ error }}</div>
@@ -7,7 +7,7 @@
  
     <div
       v-else
-      class="grid gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
+      class="portal-stats grid gap-4 sm:gap-6"
     >
       <div
         v-for="(card, index) in cards"

@@ -1,0 +1,59 @@
+/* Opt-in layout primitives for the principal and finance workspaces only.
+   Container queries respond to the space left by either sidebar state. */
+.portal-shell { height: 100dvh; min-width: 0; }
+.portal-frame { container: portal-frame / inline-size; min-width: 0; }
+.portal-content {
+  min-width: 0;
+  min-height: 0;
+  padding: 1rem clamp(.75rem, 2vw, 1.5rem) calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  scroll-padding-block: 1rem;
+}
+.portal-workspace { container: workspace / inline-size; min-width: 0; width: 100%; max-width: 1600px; margin-inline: auto; }
+.portal-page { min-width: 0; min-height: 0; padding: 0; }
+.portal-toolbar { display: flex; flex-wrap: wrap; gap: .75rem; min-width: 0; }
+.portal-toolbar > * { min-width: 0; max-width: 100%; }
+.portal-actions { display: flex; flex-wrap: wrap; gap: .5rem; min-width: 0; }
+.portal-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); min-width: 0; }
+.portal-filters > *, .portal-form-grid > *, .portal-stats > *, .portal-charts > * { min-width: 0; }
+.portal-filters :is(input, select), .portal-form-grid :is(input, select, textarea) { min-width: 0; max-width: 100%; }
+.portal-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); overflow-wrap: anywhere; }
+.portal-span-full { grid-column: 1 / -1; }
+.portal-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+.portal-stats :is(p, dd, .pr-stat-value) { overflow-wrap: anywhere; }
+.portal-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); }
+.portal-chart { position: relative; min-width: 0; height: clamp(15rem, 36vh, 20rem); }
+.portal-chart canvas { max-width: 100%; }
+.portal-table-scroll { min-width: 0; max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
+.portal-table-scroll:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.portal-tabs { min-width: 0; max-width: 100%; overflow-x: auto; }
+.portal-tabs > :is(a, button) { flex-shrink: 0; white-space: nowrap; }
+.portal-pagination { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+.portal-dialog-overlay { padding: .75rem; z-index: 70; }
+.portal-dialog {
+  min-width: 0;
+  max-height: calc(100dvh - 1.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+.portal-dialog :is(input, select, textarea) { min-width: 0; max-width: 100%; }
+.portal-dialog > .overflow-y-auto { min-height: 0; }
+.portal-dialog > :is(header, footer), .portal-dialog-actions { flex-shrink: 0; flex-wrap: wrap; gap: .75rem; }
+
+@media (min-width: 48rem) {
+  .portal-content { padding-bottom: 1.5rem; }
+}
+@media (max-height: 45rem) {
+  .portal-content { padding-top: .75rem; }
+}
+@container workspace (width < 42rem) {
+  .portal-toolbar { flex-direction: column; align-items: stretch; }
+  .portal-toolbar > .portal-actions { justify-content: flex-start; }
+  .portal-split { flex-direction: column; }
+  .portal-split > * { width: 100%; }
+}
+@media print {
+  .portal-shell, .portal-content { height: auto; overflow: visible; padding: 0; }
+  .portal-frame, .portal-workspace { container-type: normal; }
+  .portal-table-scroll { overflow: visible; }
+}

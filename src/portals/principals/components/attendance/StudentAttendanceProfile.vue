@@ -251,7 +251,7 @@
 
       <div
         v-if="selectedDate"
-        class="fixed inset-0 z-50 flex items-end sm:items-center justify-center"
+        class="portal-dialog-overlay fixed inset-0 z-50 flex items-end sm:items-center justify-center"
         @click.self="closeDateDetails"
       >
 
@@ -263,7 +263,7 @@
 
         <!-- Modal -->
         <div
-          class="relative w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-2xl shadow-xl p-5 sm:p-6"
+          class="portal-dialog relative w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-2xl shadow-xl p-5 sm:p-6"
         >
 
           <!-- Close -->

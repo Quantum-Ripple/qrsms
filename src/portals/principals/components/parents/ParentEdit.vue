@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-gray-100 p-6">
+  <div class="portal-page bg-gray-100">
 
     <div
       v-if="parent"
@@ -43,7 +43,7 @@
         </h3>
 
 
-        <div class="grid gap-5 md:grid-cols-2">
+        <div class="portal-form-grid grid gap-5">
 
           <!-- First Name -->
           <div>
@@ -137,7 +137,7 @@
 
 
           <!-- Address -->
-          <div class="md:col-span-2">
+          <div class="portal-span-full">
 
             <label class="mb-2 block text-sm font-medium text-gray-700">
               Address
@@ -153,7 +153,7 @@
 
 
           <!-- Active Status -->
-          <div class="md:col-span-2">
+          <div class="portal-span-full">
 
             <label class="flex items-center gap-3 cursor-pointer">
 

@@ -73,7 +73,7 @@ defineExpose({ canExport, exportResults })
 
     <template v-else>
       <!-- subject bar -->
-      <div class="no-print flex gap-2 overflow-x-auto pb-1">
+      <div class="portal-tabs no-print flex gap-2 overflow-x-auto pb-1">
         <button
           v-for="s in data.subjects" :key="s.subject" @click="pick(s.subject)"
           class="whitespace-nowrap rounded-lg border px-4 py-1.5 text-sm font-medium transition"
@@ -120,7 +120,7 @@ defineExpose({ canExport, exportResults })
         </div>
 
         <!-- by stream -->
-        <div class="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
+        <div tabindex="0" role="region" aria-label="Subject Results table" class="portal-table-scroll overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
           <table class="min-w-full text-sm">
             <thead class="bg-gray-50 text-left text-xs uppercase text-gray-500">
               <tr>

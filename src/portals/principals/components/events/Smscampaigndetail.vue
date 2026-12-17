@@ -74,7 +74,7 @@
           </select>
         </div>
         <p v-if="!recipients.length && !loading" class="p-4 text-sm text-slate-500">No recipients match this status.</p>
-        <div v-else class="max-w-full overflow-x-auto" role="region" aria-label="Recipient delivery and attempt details" tabindex="0">
+        <div v-else class="portal-table-scroll max-w-full overflow-x-auto" role="region" aria-label="Recipient delivery and attempt details" tabindex="0">
           <table class="w-full min-w-[44rem] text-sm">
             <thead class="border-b border-slate-200 bg-slate-50 text-left text-slate-600">
               <tr><th class="p-3">Phone</th><th class="p-3">Outcome</th><th class="p-3 text-right">Attempts</th><th class="p-3">Attempt details</th><th class="p-3">Note</th><th v-if="stats.campaign.is_personalized" class="p-3">Personalized message</th></tr>

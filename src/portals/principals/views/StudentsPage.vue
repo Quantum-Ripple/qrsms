@@ -1,11 +1,11 @@
 <template>
-  <div class="p-6 bg-gray-50 min-h-screen space-y-6">
+  <div class="portal-page bg-gray-50 space-y-6">
 
     <!-- HEADER -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div class="portal-toolbar flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <h2 class="text-2xl font-semibold text-gray-800">Students</h2>
 
-      <div class="flex items-center gap-2">
+      <div class="portal-actions items-center">
   <button @click="router.push({ name: 'InactiveStudents' })" class="border border-gray-300 bg-white px-4 py-2 rounded-lg hover:bg-gray-50 w-full sm:w-auto"> 
     Inactive students 
   </button> 
@@ -30,7 +30,7 @@
     <div class="bg-white rounded-xl shadow overflow-hidden">
 
       <!-- DESKTOP TABLE -->
-      <div class="hidden sm:block overflow-x-auto">
+      <div tabindex="0" role="region" aria-label="Students Page table" class="portal-table-scroll hidden sm:block overflow-x-auto">
         <table class="w-full text-sm text-left">
           <thead class="bg-gray-100 text-gray-700">
             <tr>
@@ -106,7 +106,7 @@
       </div>
 
       <!-- PAGINATION FOOTER -->
-      <div class="flex items-center justify-between px-4 py-3 border-t bg-gray-50">
+      <div class="portal-pagination flex items-center justify-between px-4 py-3 border-t bg-gray-50">
         <button
           :disabled="!data?.previous"
           @click="page--"

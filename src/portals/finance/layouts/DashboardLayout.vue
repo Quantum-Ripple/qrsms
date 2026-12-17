@@ -1,5 +1,5 @@
 <template>
-  <div class="flex h-screen h-[100dvh] min-w-0 overflow-hidden bg-[#f8fafc] text-slate-900">
+  <div class="portal-shell flex h-screen h-[100dvh] min-w-0 overflow-hidden bg-[#f8fafc] text-slate-900">
     <SimpleSideBar
       :items="navItems"
       :title="sidebarTitle"
@@ -8,7 +8,7 @@
       @logout="onLogout"
     />
 
-    <div class="flex min-w-0 flex-1 flex-col">
+    <div class="portal-frame flex min-w-0 flex-1 flex-col" :inert="mobileSidebarOpen || undefined">
       <SimpleAppBar
         :title="pageTitle"
         :sidebar-collapsed="desktopSidebarCollapsed"
@@ -20,9 +20,9 @@
 
       <main
         id="finance-content"
-        class="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-24 pt-5 sm:px-6 md:pb-8 md:pt-6 lg:px-8"
+        class="portal-content flex-1 overflow-y-auto overscroll-contain"
       >
-        <div class="mx-auto w-full max-w-[1600px]">
+        <div class="portal-workspace">
           <router-view :key="$route.path" />
         </div>
       </main>
@@ -32,11 +32,12 @@
       <transition name="drawer-fade">
         <div
           v-if="mobileSidebarOpen"
-          class="fixed inset-0 z-[60] flex md:hidden"
+          class="portal-drawer fixed inset-0 z-[60] flex md:hidden" role="dialog" aria-modal="true" aria-label="Navigation"
         >
           <button
             type="button"
             aria-label="Close navigation"
+            tabindex="-1"
             class="absolute inset-0 bg-slate-950/45"
             @click="closeMobileSidebar"
           />
@@ -54,12 +55,14 @@
       </transition>
     </Teleport>
 
-    <BottomBar />
+    <BottomBar :inert="mobileSidebarOpen || undefined" />
   </div>
 </template>
 
 <script setup>
-import { computed, onMounted, onBeforeUnmount, watch, ref } from 'vue'
+import { computed, watch, ref } from 'vue'
+import { usePortalNavigation } from '@/composables/usePortalNavigation'
+import '@/styles/admin-portals.css'
 import { useRoute } from 'vue-router'
 import SimpleAppBar from '../components/AppBar.vue'
 import SimpleSideBar from '../components/SideBar.vue'
@@ -87,8 +90,7 @@ const navItems = [
 const auth = useAuthStore()
 const route = useRoute()
 
-const mobileSidebarOpen = ref(false)
-const desktopSidebarCollapsed = ref(false)
+const { mobileSidebarOpen, desktopSidebarCollapsed, closeMobileSidebar, toggleMobileSidebar } = usePortalNavigation()
 const sidebarTitle = computed(() => auth.user?.school_name || '')
 
 const currentHour = ref(new Date().getHours())
@@ -105,30 +107,6 @@ const pageTitle = computed(() =>
   `${greeting.value}${auth.user?.first_name ? `, ${auth.user.first_name}` : ''}`
 )
 
-function toggleMobileSidebar() {
-  mobileSidebarOpen.value = !mobileSidebarOpen.value
-}
-
-function closeMobileSidebar() {
-  mobileSidebarOpen.value = false
-}
-
-function handleKeydown(event) {
-  if (event.key === 'Escape') closeMobileSidebar()
-}
-
-let desktopMediaQuery
-
-function handleViewportChange(event) {
-  if (event.matches) closeMobileSidebar()
-}
-
-onMounted(() => {
-  desktopMediaQuery = window.matchMedia('(min-width: 48rem)')
-  desktopMediaQuery.addEventListener('change', handleViewportChange)
-  document.addEventListener('keydown', handleKeydown)
-})
-
 watch(
   () => route.fullPath,
   () => {
@@ -136,34 +114,6 @@ watch(
     currentHour.value = new Date().getHours()
   }
 )
-
-let previousBodyOverflow
-
-function restoreBodyOverflow() {
-  if (typeof document !== 'undefined' && previousBodyOverflow !== undefined) {
-    document.body.style.overflow = previousBodyOverflow
-    previousBodyOverflow = undefined
-  }
-}
-
-watch(mobileSidebarOpen, (open) => {
-  if (typeof document !== 'undefined') {
-    if (open) {
-      previousBodyOverflow = document.body.style.overflow
-      document.body.style.overflow = 'hidden'
-    } else {
-      restoreBodyOverflow()
-    }
-  }
-})
-
-onBeforeUnmount(() => {
-  desktopMediaQuery?.removeEventListener('change', handleViewportChange)
-  if (typeof document !== 'undefined') {
-    document.removeEventListener('keydown', handleKeydown)
-  }
-  restoreBodyOverflow()
-})
 
 async function onLogout() {
   closeMobileSidebar()

@@ -1,6 +1,6 @@
 
 <template>
-  <div class="w-full max-w-full min-w-0 overflow-x-hidden bg-gray-100 min-h-screen p-3 sm:p-4 md:p-6">
+  <div class="portal-page w-full max-w-full min-w-0 bg-gray-100">
 
     <div
       v-if="parent"
@@ -81,7 +81,7 @@
         </div>
 
 
-        <div class="grid min-w-0 grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2">
+        <div class="portal-form-grid grid min-w-0 gap-4 sm:gap-5">
 
           <InfoItem
             label="First Name"
@@ -213,9 +213,9 @@
         <!-- ========================= -->
         <!-- DESKTOP STUDENT TABLE -->
         <!-- ========================= -->
-        <div
+        <div tabindex="0" role="region" aria-label="Parents Page table"
           v-if="parent.students?.length"
-          class="hidden md:block w-full min-w-0 overflow-x-auto"
+          class="portal-table-scroll hidden md:block w-full min-w-0 overflow-x-auto"
         >
 
           <table class="w-full text-left border-collapse">
@@ -346,7 +346,7 @@
 
 
             <!-- Student details -->
-            <div class="grid grid-cols-2 gap-3">
+            <div class="portal-form-grid grid gap-3">
 
               <div class="min-w-0">
                 <p class="text-xs text-gray-500">
@@ -390,11 +390,11 @@
       <!-- Password Reset Modal -->
       <div
         v-if="resetModalVisible"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-4 overflow-y-auto"
+        class="portal-dialog-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-4 overflow-y-auto"
       >
 
         <div
-          class="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-4 sm:p-6 shadow-xl"
+          class="portal-dialog w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-white p-4 sm:p-6 shadow-xl"
         >
 
           <h3 class="text-lg sm:text-xl font-semibold text-gray-800">
@@ -464,11 +464,11 @@
         <!-- Create Parent Account Modal -->
   <div
     v-if="createAccountModalVisible"
-    class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-4 overflow-y-auto"
+    class="portal-dialog-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-4 overflow-y-auto"
   >
 
     <div
-      class="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-4 sm:p-6 shadow-xl"
+      class="portal-dialog w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-white p-4 sm:p-6 shadow-xl"
     >
 
       <h3 class="text-lg sm:text-xl font-semibold text-gray-800">

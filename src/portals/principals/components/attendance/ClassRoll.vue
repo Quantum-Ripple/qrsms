@@ -57,7 +57,7 @@
 
     <p v-if="errorMessage" class="text-sm text-red-600">{{ errorMessage }}</p>
 
-    <div class="overflow-x-auto mt-3">
+    <div tabindex="0" role="region" aria-label="Class Roll table" class="portal-table-scroll overflow-x-auto mt-3">
       <table class="w-full border text-xs sm:text-sm md:text-base">
         <thead class="bg-gray-100">
           <tr>

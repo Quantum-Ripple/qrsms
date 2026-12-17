@@ -1,6 +1,6 @@
 <template>
-  <div class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
-    <div class="bg-white rounded-lg shadow-lg w-full max-w-md p-6">
+  <div class="portal-dialog-overlay fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
+    <div class="portal-dialog bg-white rounded-lg shadow-lg w-full max-w-md p-6">
       <h2 class="text-xl font-semibold mb-4">Record Payment</h2>
 
       <div class="mb-4 p-3 bg-gray-50 rounded" v-if="invoice">

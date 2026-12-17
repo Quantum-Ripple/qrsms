@@ -1,9 +1,9 @@
 <template>
   <div
-    class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4"
+    class="portal-dialog-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4"
     @click.self="closeModal"
   >
-    <div class="w-full max-w-2xl bg-white rounded-xl shadow-xl">
+    <div class="portal-dialog w-full max-w-2xl bg-white rounded-xl shadow-xl">
 
       <!-- Header -->
       <div class="flex items-center justify-between px-6 py-4 border-b">

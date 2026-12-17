@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full max-w-full min-w-0 overflow-hidden p-3 sm:p-4 md:p-6 bg-gray-50 rounded-lg shadow-sm">
+  <div class="w-full max-w-full min-w-0 bg-gray-50 rounded-lg shadow-sm">
 
     <!-- School Fees -->
     <section class="w-full max-w-full min-w-0 mb-6 sm:mb-8">
@@ -7,7 +7,7 @@
         School Fees
       </h2>
 
-      <div class="w-full max-w-full min-w-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-6">
+      <div class="portal-stats w-full max-w-full min-w-0 grid gap-3 sm:gap-4 lg:gap-6">
 
         <!-- Collected -->
         <div
@@ -17,7 +17,7 @@
             Collected
           </p>
 
-          <p class="text-lg xs:text-xl sm:text-2xl font-bold text-green-900 break-all leading-tight">
+          <p class="text-lg sm:text-2xl font-bold text-green-900 [overflow-wrap:anywhere] leading-tight">
             Ksh. {{ formatAmount(overviewData.school_fees_collected) }}
           </p>
         </div>
@@ -30,7 +30,7 @@
             Expected
           </p>
 
-          <p class="text-lg xs:text-xl sm:text-2xl font-bold text-blue-900 break-all leading-tight">
+          <p class="text-lg sm:text-2xl font-bold text-blue-900 [overflow-wrap:anywhere] leading-tight">
             Ksh. {{ formatAmount(overviewData.school_fees_expected) }}
           </p>
         </div>
@@ -43,7 +43,7 @@
             Outstanding
           </p>
 
-          <p class="text-lg xs:text-xl sm:text-2xl font-bold text-red-900 break-all leading-tight">
+          <p class="text-lg sm:text-2xl font-bold text-red-900 [overflow-wrap:anywhere] leading-tight">
             Ksh. {{ formatAmount(overviewData.school_fees_outstanding) }}
           </p>
         </div>
@@ -58,7 +58,7 @@
         Transport
       </h2>
 
-      <div class="w-full max-w-full min-w-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-6">
+      <div class="portal-stats w-full max-w-full min-w-0 grid gap-3 sm:gap-4 lg:gap-6">
 
         <!-- Collected -->
         <div
@@ -68,7 +68,7 @@
             Collected
           </p>
 
-          <p class="text-lg xs:text-xl sm:text-2xl font-bold text-green-900 break-all leading-tight">
+          <p class="text-lg sm:text-2xl font-bold text-green-900 [overflow-wrap:anywhere] leading-tight">
             Ksh. {{ formatAmount(overviewData.transport_collected) }}
           </p>
         </div>
@@ -81,7 +81,7 @@
             Expected
           </p>
 
-          <p class="text-lg xs:text-xl sm:text-2xl font-bold text-blue-900 break-all leading-tight">
+          <p class="text-lg sm:text-2xl font-bold text-blue-900 [overflow-wrap:anywhere] leading-tight">
             Ksh. {{ formatAmount(overviewData.transport_expected) }}
           </p>
         </div>
@@ -94,7 +94,7 @@
             Outstanding
           </p>
 
-          <p class="text-lg xs:text-xl sm:text-2xl font-bold text-red-900 break-all leading-tight">
+          <p class="text-lg sm:text-2xl font-bold text-red-900 [overflow-wrap:anywhere] leading-tight">
             Ksh. {{ formatAmount(overviewData.transport_outstanding) }}
           </p>
         </div>

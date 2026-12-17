@@ -14,7 +14,7 @@
     <div v-else-if="error" role="alert" class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{{ error }}</div>
     <div v-else-if="!campaigns.length" class="rounded-lg border border-slate-200 bg-white p-6 text-sm text-slate-500">No SMS campaigns yet.</div>
 
-    <div v-else class="max-w-full overflow-x-auto rounded-lg border border-slate-200 bg-white" role="region" aria-label="SMS campaign history" tabindex="0">
+    <div v-else class="portal-table-scroll max-w-full overflow-x-auto rounded-lg border border-slate-200 bg-white" role="region" aria-label="SMS campaign history" tabindex="0">
       <table class="w-full min-w-[48rem] text-sm">
         <thead class="border-b border-slate-200 bg-slate-50 text-left text-slate-600">
           <tr>

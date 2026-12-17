@@ -1,10 +1,10 @@
 <template>
-  <div class="p-6 bg-gray-50 rounded-xl space-y-6">
+  <div class="portal-page bg-gray-50 rounded-xl space-y-6">
     <!-- Header + Macro Filter -->
-    <div class="flex flex-wrap justify-between items-center gap-4">
+    <div class="portal-toolbar flex flex-wrap justify-between items-center gap-4">
       <h2 class="text-2xl font-semibold text-gray-800">Attendance Management</h2>
 
-      <div class="flex items-center gap-2">
+      <div class="portal-actions items-center">
         <select
           v-model="periodType"
           class="border rounded px-3 py-1.5 text-sm text-gray-700"
@@ -27,7 +27,7 @@
     <p v-if="errorMessage" class="text-sm text-red-600">{{ errorMessage }}</p>
 
     <!-- KPI Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="portal-charts grid gap-6">
       <div class="bg-white rounded-lg shadow p-4">
         <h3 class="text-sm font-medium text-gray-500 mb-1">
           {{ periodLabel }} Attendance Rate
@@ -76,7 +76,8 @@
       <div v-else-if="filteredClasses.length === 0" class="text-gray-400 text-sm py-6 text-center">
         No classes match this filter.
       </div>
-      <table v-else class="w-full text-sm">
+      <div v-else class="portal-table-scroll" tabindex="0" role="region" aria-label="Class attendance">
+      <table class="w-full min-w-[36rem] text-sm">
         <thead>
           <tr class="text-left text-gray-500 border-b">
             <th class="py-2 pr-4">Class Name</th>
@@ -115,6 +116,7 @@
           </tr>
         </tbody>
       </table>
+      </div>
     </div>
   </div>
 </template>

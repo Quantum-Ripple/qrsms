@@ -1,6 +1,6 @@
 
 <template>
-  <div class="w-full max-w-full min-w-0 overflow-x-hidden bg-gray-50 min-h-screen p-3 sm:p-4 md:p-6">
+  <div class="portal-page w-full max-w-full min-w-0 bg-gray-50">
     
     <div class="w-full max-w-3xl mx-auto min-w-0 bg-white rounded-2xl shadow p-4 sm:p-6 overflow-hidden">
 

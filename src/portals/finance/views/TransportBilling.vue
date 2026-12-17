@@ -1,10 +1,10 @@
 <template>
-  <div class="p-4 md:p-6 bg-gray-50 min-h-screen">
+  <div class="portal-page bg-gray-50">
 
     <div class="max-w-7xl mx-auto space-y-6">
 
       <!-- HEADER -->
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="portal-toolbar flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h2 class="text-2xl font-semibold text-gray-800">
             Transport Billing
@@ -23,7 +23,7 @@
       <!-- FILTERS -->
       <div class="bg-white rounded-xl shadow-sm border p-4">
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="portal-filters grid gap-4">
 
           <div>
             <label class="label">Search Student</label>
@@ -94,7 +94,7 @@
         v-else
         class="hidden md:block bg-white rounded-xl shadow-sm border overflow-hidden"
       >
-        <div class="overflow-x-auto">
+        <div tabindex="0" role="region" aria-label="Transport Billing table" class="portal-table-scroll overflow-x-auto">
           <table class="w-full text-sm">
             <thead class="bg-gray-50 border-b">
               <tr class="text-left text-gray-500">
@@ -311,9 +311,9 @@
       <!-- GENERATE MODAL -->
       <div
         v-if="showGenerateModal"
-        class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4"
+        class="portal-dialog-overlay fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4"
       >
-        <div class="bg-white w-full max-w-md rounded-2xl shadow-xl p-6">
+        <div class="portal-dialog bg-white w-full max-w-md rounded-2xl shadow-xl p-6">
           <div class="flex items-center justify-between mb-5">
             <div>
               <h3 class="text-lg font-semibold text-gray-800">
@@ -393,9 +393,9 @@
       <!-- PAYMENT MODAL -->
       <div
         v-if="showPaymentModal"
-        class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4"
+        class="portal-dialog-overlay fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4"
       >
-        <div class="bg-white w-full max-w-md rounded-2xl shadow-xl p-6">
+        <div class="portal-dialog bg-white w-full max-w-md rounded-2xl shadow-xl p-6">
           <div class="flex items-center justify-between mb-5">
             <div>
               <h3 class="text-lg font-semibold text-gray-800">

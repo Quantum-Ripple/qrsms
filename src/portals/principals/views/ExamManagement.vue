@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-gray-50 p-3 pb-24 sm:p-5 md:pb-6">
+  <div class="portal-page bg-gray-50">
 
     <!-- Header -->
     <header class="mb-5 flex items-center justify-between gap-3">
@@ -180,7 +180,7 @@
       <template v-else>
 
         <!-- Desktop table -->
-        <div class="hidden overflow-x-auto md:block">
+        <div tabindex="0" role="region" aria-label="Exam Management table" class="portal-table-scroll hidden overflow-x-auto md:block">
           <table class="w-full text-left">
             <thead class="border-b border-gray-200 bg-gray-50">
               <tr>
@@ -302,7 +302,7 @@
             </div>
 
             <!-- Missing marks and action -->
-            <div class="mt-3 flex items-center justify-between border-t border-gray-100 pt-3">
+            <div class="portal-pagination mt-3 flex items-center justify-between border-t border-gray-100 pt-3">
               <p class="text-sm text-gray-600">
                 Missing marks:
                 <span
@@ -349,14 +349,12 @@
     <!-- Assessment details -->
     <div
       v-if="selectedExam"
-      class="fixed inset-0 z-50 flex items-center justify-center
-             bg-black/40 p-3 sm:p-5"
+      class="portal-dialog-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-3 sm:p-5"
       @click.self="selectedExam = null"
       @keydown.esc="selectedExam = null"
     >
       <section
-        class="max-h-[90vh] w-full max-w-lg overflow-y-auto
-               rounded-xl bg-white shadow-xl"
+        class="portal-dialog max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-xl bg-white shadow-xl"
         role="dialog"
         aria-modal="true"
         :aria-label="`Details for ${selectedExam.name}`"

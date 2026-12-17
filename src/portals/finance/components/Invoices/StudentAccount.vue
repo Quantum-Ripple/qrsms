@@ -1,7 +1,7 @@
 <template>
-  <div class="mx-auto max-w-5xl space-y-4 p-3 sm:space-y-6 sm:p-6">
+  <div class="portal-page mx-auto max-w-5xl space-y-4 sm:space-y-6">
     <!-- Header -->
-    <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+    <div class="portal-toolbar flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
       <div class="min-w-0">
         <button @click="router.back()" class="mb-1 text-sm text-blue-600 hover:underline">Back</button>
         <h1 class="break-words text-2xl font-semibold">{{ studentLabel || 'Student account' }}</h1>
@@ -10,7 +10,7 @@
         </p>
       </div>
 
-      <div class="grid w-full grid-cols-1 gap-2 sm:flex sm:w-auto sm:items-center sm:gap-3">
+      <div class="grid w-full grid-cols-1 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-3">
         <label class="sr-only" for="sa-term">Term</label>
         <select id="sa-term" v-model="selectedTerm" class="w-full rounded border px-3 py-2 sm:w-auto" @change="loadAll">
           <option value="">Current term</option>
@@ -125,7 +125,7 @@
         <h2 class="text-lg font-semibold">Payment history</h2>
         <p v-if="paymentsError" class="rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{{ paymentsError }}</p>
 
-        <div class="hidden overflow-x-auto rounded border bg-white md:block">
+        <div tabindex="0" role="region" aria-label="Student Account table" class="portal-table-scroll hidden overflow-x-auto rounded border bg-white md:block">
           <table class="w-full border-collapse">
             <thead class="bg-gray-100">
               <tr>

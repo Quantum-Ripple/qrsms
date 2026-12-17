@@ -1,6 +1,6 @@
 <template>
   <div class="rounded-xl bg-white p-4 shadow mb-6">
-    <div class="flex items-center justify-between mb-4">
+    <div class="portal-toolbar flex items-center justify-between mb-4">
       <div>
         <p class="text-sm text-gray-500">Today's Attendance Submission</p>
         <p class="mt-1 text-sm text-slate-700">Shows all active class instances and whether they have submitted attendance for today.</p>
@@ -8,7 +8,7 @@
       <div class="text-xs uppercase tracking-[0.12em] text-slate-500">Updated on {{ todayDate }}</div>
     </div>
 
-    <div v-if="items.length" class="overflow-x-auto">
+    <div tabindex="0" role="region" aria-label="Attendance Submission Status table" v-if="items.length" class="portal-table-scroll overflow-x-auto">
       <table class="min-w-full divide-y divide-slate-200 text-sm">
         <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-600">
           <tr>

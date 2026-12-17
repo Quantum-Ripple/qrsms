@@ -50,7 +50,7 @@
       <p v-if="loading" class="text-sm text-ink/50">Loading...</p>
       <p v-else-if="error" class="text-sm text-signal-bad">{{ error }}</p>
 
-      <div v-else-if="data" class="overflow-x-auto border border-line rounded-sm bg-white">
+      <div tabindex="0" role="region" aria-label="Class Results table" v-else-if="data" class="portal-table-scroll overflow-x-auto border border-line rounded-sm bg-white">
         <table class="w-full text-sm">
           <thead>
             <tr class="border-b border-line text-left text-ink/50 text-xs uppercase tracking-wide">
