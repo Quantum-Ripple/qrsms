@@ -3,7 +3,7 @@ import { useAuthStore } from "@/stores/authStore"
 
 
 
-const BASE_URL ="http://localhost:8000/api/v1/"
+const BASE_URL ="https://api.quantumripple.co.ke/api/v1/"
 //"https://sms-i0hb.onrender.com/api/v1/"
 //"http://localhost:8000/api/v1/"
 //"https://api.quantumripple.co.ke/api/v1/"
