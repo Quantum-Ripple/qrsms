@@ -8,6 +8,8 @@ const input = (ui, id) => ui.all(node => node.props.id === id)[0]
 const submit = ui => ui.all(node => node.type === 'button' && node.props.type === 'submit')[0]
 const writes = ui => ui.fixture.calls.filter(call => call.method !== 'get')
 async function update(ui, id, value) { input(ui, id).props['onUpdate:modelValue'](value); await ui.settle() }
+async function change(ui, id, value) { input(ui, id).props.onChange({ target: { value } }); await ui.settle() }
+async function check(ui, id) { input(ui, id).props.onChange({ target: { checked: true } }); await ui.settle() }
 async function setup(path = 'compose') {
   const timers = controlledTimers()
   const ui = await componentHarness({ routed: true, role: 'principal', initialPath: `/principal/communication/${path}`, timers })
@@ -45,9 +47,9 @@ test('Personalized Compose shows actual samples and credits, requires confirmati
   const { ui, timers } = await setup()
   try {
     await feeMode(ui, timers)
-    await update(ui, 'fee-reminder-class', '4')
-    await update(ui, 'fee-reminder-stream', '8')
-    await update(ui, 'fee-reminder-term', '10')
+    await change(ui, 'sms-parent-selection', 'academic')
+    await check(ui, 'sms-stream-8')
+    await change(ui, 'sms-fee-term', '10')
     timers.flush(); await ui.settle()
     assert.match(ui.text(ui.root), /Brian Kamau owes KES 3,500.00/)
     assert.match(ui.text(ui.root), /Mary Kamau owes KES 7,200.00/)
@@ -61,7 +63,7 @@ test('Personalized Compose shows actual samples and credits, requires confirmati
     await send(ui)
     const call = ui.fixture.calls.find(call => call.path === 'compose/')
     assert.deepEqual(Object.keys(call.body).sort(), ['fee_reminder', 'request_id'])
-    assert.deepEqual(call.body.fee_reminder, { filters: { class_level: 4, stream: 8, term: 10 }, consent_confirmed: true, quote_hash: 'a'.repeat(64) })
+    assert.deepEqual(call.body.fee_reminder, { filters: { selection: 'academic', class_level_ids: [], stream_ids: [8], fee_condition: 'outstanding', term: 10 }, consent_confirmed: true, quote_hash: 'a'.repeat(64) })
     assert.match(call.body.request_id, /^[a-f0-9-]{36}$/)
     assert.ok(ui.button('View SMS outcomes'))
     assert.match(ui.text(ui.root), /Accepted. SMS campaign 12 has 2 recipients/)
@@ -73,8 +75,9 @@ test('Lost fee-send response preserves UUID and snapshots across navigation, irr
   const { ui, timers } = await setup()
   try {
     await feeMode(ui, timers)
-    await update(ui, 'fee-reminder-class', '4')
-    await update(ui, 'fee-reminder-stream', '8')
+    await change(ui, 'sms-parent-selection', 'academic')
+    await check(ui, 'sms-grade-4')
+    await check(ui, 'sms-stream-9')
     timers.flush(); await ui.settle()
     await update(ui, 'fee-reminder-confirm', true)
     ui.fixture.hold = call => call.path === 'compose/' ? Promise.reject(new Error('Lost after commit')) : null
@@ -83,7 +86,7 @@ test('Lost fee-send response preserves UUID and snapshots across navigation, irr
     assert.equal(input(ui, 'compose-message-type').props.disabled, true)
     await ui.router.push({ name: 'PrincipalEvents' }); await ui.settle()
     await ui.router.push({ name: 'EventCreate' }); await ui.settle()
-    assert.equal(original.fee_reminder.filters.stream, 8)
+    assert.deepEqual(original.fee_reminder.filters.stream_ids, [9])
     // The custom renderer has no native select.value; verify the restored filter
     // through the replayed HTTP payload below.
     ui.fixture.hold = null

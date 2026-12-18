@@ -101,3 +101,44 @@ test('Compose treats uncertain FCM as a saved action and recovers by the origina
     assert.ok(ui.button('View announcement'))
   } finally { await ui.unmount() }
 })
+
+
+test('Completed SMS campaigns refresh delivery reports until all outcomes are terminal, using GET only', async () => {
+  const intervals = new Map()
+  let nextInterval = 0
+  const timers = {
+    ...controlledTimers(),
+    setInterval(fn, delay) { intervals.set(++nextInterval, { fn, delay }); return nextInterval },
+    clearInterval(id) { intervals.delete(id) },
+  }
+  const ui = await componentHarness({ routed: true, role: 'principal', initialPath: '/principal/communication/sms/9', timers })
+  settingsFixture(ui)
+  let delivered = 5
+  try {
+    const fallback = ui.fixture.respond
+    ui.fixture.respond = call => {
+      if (call.path === 'campaigns/9/stats/') return { data: {
+        total: 9, queued: 0, processing: 0, sent: 9 - delivered, delivered, failed: 0,
+        skipped: 0, unknown: 0, billing_pending: 0, delivery_rate: delivered * 100 / 9,
+        campaign: { id: 9, body: 'Synthetic message', status: 'completed', target_audience: 'parents',
+          created_at: '2026-12-18T16:47:25Z', credits_reserved: 9, credits_released: 0, credits_used: 9 },
+      } }
+      if (call.path === 'campaigns/9/recipients/') return { data: { count: 0, results: [] } }
+      return fallback(call)
+    }
+    ui.mount(); await ui.settle()
+    const poll = [...intervals.values()].find(timer => timer.delay === 5000)
+    assert.ok(poll, 'Campaign delivery polling must be registered')
+    const requestsBefore = ui.fixture.calls.filter(call => call.path === 'campaigns/9/stats/').length
+    delivered = 9
+    poll.fn(); await ui.settle()
+    assert.equal(ui.fixture.calls.filter(call => call.path === 'campaigns/9/stats/').length, requestsBefore + 1)
+    assert.match(ui.text(ui.root), /Delivered: 9 of 9/)
+    poll.fn(); await ui.settle()
+    assert.equal(ui.fixture.calls.filter(call => call.path === 'campaigns/9/stats/').length, requestsBefore + 1)
+    assert.equal(ui.fixture.calls.every(call => call.method === 'get'), true)
+  } finally {
+    await ui.unmount()
+    assert.equal(intervals.size, 0)
+  }
+})

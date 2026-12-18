@@ -54,6 +54,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import * as smsApi from '../../api/sms.js'
+import { campaignAudience } from '@/communication/audience.js'
 import SmsTopUpModal from './Smstopupmodal.vue'
 import { useCommunicationScope } from '@/communication/useScope.js'
 
@@ -91,14 +92,7 @@ function campaignStatus(status) {
   return ({ queued: 'Queued', sending: 'Processing', completed: 'Processing complete', paused: 'Paused' })[status] || status
 }
 
-function audienceLabel(campaign) {
-  const filters = campaign.filters || {}
-  const selected = []
-  if (filters.class_level) selected.push(`class ${filters.class_level}`)
-  if (filters.stream) selected.push(`stream ${filters.stream}`)
-  if (filters.fees_unpaid) selected.push(filters.term ? `unpaid invoices, term ${filters.term}` : 'unpaid invoices')
-  return selected.length ? `${campaign.target_audience} · ${selected.join(', ')}` : campaign.target_audience
-}
+const audienceLabel = campaignAudience
 
 function formatDate(value) {
   return new Date(value).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })

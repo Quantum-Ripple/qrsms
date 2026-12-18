@@ -35,27 +35,21 @@
       <section v-if="isFeeReminder" class="space-y-4 rounded-lg border border-slate-200 bg-white p-4 sm:p-5">
         <h3 class="text-sm font-semibold text-slate-900">Personalized fee reminders</h3>
         <p class="text-xs leading-5 text-slate-500">SMS only, using the school's saved fee reminder template. Each child's balance is kept separate, including siblings sharing a guardian phone. Reminders are sent only when you submit this form.</p>
-        <div class="grid gap-3 sm:grid-cols-2">
-          <label class="text-sm text-slate-700">Class
-            <select id="fee-reminder-class" v-model="filters.class_level" :disabled="hasPending" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"><option value="">All active students</option><option v-for="level in classLevels" :key="level.id" :value="String(level.id)">{{ level.name }}</option></select>
-          </label>
-          <label class="text-sm text-slate-700">Stream
-            <select id="fee-reminder-stream" v-model="filters.stream" :disabled="hasPending" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"><option value="">All streams</option><option v-for="stream in streams" :key="stream.id" :value="String(stream.id)">{{ stream.name }}</option></select>
-          </label>
-        </div>
-        <label class="block text-sm text-slate-700">Fee scope
-          <select id="fee-reminder-term" v-model="filters.term" :disabled="hasPending" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"><option value="">All recorded terms, including approved fee arrears</option><option v-for="term in terms" :key="term.id" :value="String(term.id)">{{ term.name }} · selected term only</option></select>
-        </label>
-        <p class="text-xs leading-5 text-slate-500">Uses the fee statement's outstanding obligations. Transport and unapplied credit are excluded; charges on school-fee invoices are included. A selected term excludes prior debt.</p>
+        <SmsAudienceSelector :model-value="filters" :grades="classLevels" :terms="terms" :disabled="hasPending" personalized @update:model-value="updateFilters" />
         <p v-if="previewLoading" role="status" class="text-sm text-slate-500">Preparing personalized preview…</p>
         <p v-else-if="previewError" role="alert" class="text-sm text-red-700">{{ previewError }}</p>
         <div v-else-if="preview" class="space-y-3 border-t border-slate-100 pt-4 text-sm text-slate-700">
+          <p class="break-words font-medium">{{ preview.audience_summary }}</p>
           <p class="text-xs font-medium text-slate-500">{{ preview.balance_scope }}</p>
           <div class="grid gap-2 sm:grid-cols-2">
-            <p>Students with outstanding fees: <strong>{{ preview.students }}</strong></p><p>SMS messages: <strong>{{ preview.recipients }}</strong></p>
+            <p>Students with outstanding fees: <strong>{{ preview.students }}</strong></p><p>Personalized messages: <strong>{{ preview.recipients }}</strong></p>
+            <p>Unique recipient phones: <strong>{{ preview.unique_phones }}</strong></p>
+            <p>Balance after reservation: <strong>{{ preview.balance_after }}</strong></p>
             <p>Credits required: <strong>{{ preview.credits_needed }}</strong></p><p>Current credits: <strong>{{ preview.balance }}</strong></p>
             <p>Parts per message: <strong>{{ preview.parts_min }}–{{ preview.parts_max }}</strong></p>
-            <p>Skipped contacts: <strong>{{ (preview.skipped_invalid_numbers || 0) + (preview.skipped_opted_out_numbers || 0) }}</strong></p>
+            <p>Invalid numbers: <strong>{{ preview.skipped_invalid_numbers || 0 }}</strong></p>
+            <p>Missing numbers (included in invalid): <strong>{{ preview.skipped_missing_numbers || 0 }}</strong></p>
+            <p>Opted-out contacts: <strong>{{ preview.skipped_opted_out_numbers || 0 }}</strong></p>
             <p>Duplicate contacts within one child: <strong>{{ preview.skipped_duplicate_numbers || 0 }}</strong></p>
             <p>Students without guardians: <strong>{{ preview.skipped?.no_guardians || 0 }}</strong></p>
           </div>
@@ -66,6 +60,7 @@
           </div>
           <p class="text-xs text-slate-500">Representative messages from this school. Values and contacts are checked again before acceptance; a changed preview needs confirmation again.</p>
         </div>
+        <SmsRecipientPreview v-if="preview?.recipient_preview" :preview="preview.recipient_preview" personalized :disabled="hasPending || previewLoading" @page="loadPreview" />
         <label class="flex items-start gap-2 text-sm text-slate-700"><input id="fee-reminder-confirm" v-model="feeConfirmed" type="checkbox" :disabled="hasPending || !preview?.recipients" class="mt-1 accent-blue-600" />I confirm the personalized messages and total SMS credits shown above.</label>
       </section>
       <section v-if="!isFeeReminder" class="space-y-4 rounded-lg border border-slate-200 bg-white p-4 sm:p-5">
@@ -117,36 +112,7 @@
           </select>
         </label>
 
-        <template v-if="smsAudience === 'parents'">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <label class="block text-sm font-medium text-slate-700">
-              Class (optional)
-              <select v-model="filters.class_level" :disabled="hasPending" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal">
-                <option value="">All classes</option>
-                <option v-for="level in classLevels" :key="level.id" :value="String(level.id)">{{ level.name }}</option>
-              </select>
-            </label>
-            <label class="block text-sm font-medium text-slate-700">
-              Stream (optional)
-              <select v-model="filters.stream" :disabled="hasPending" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal">
-                <option value="">All streams</option>
-                <option v-for="stream in streams" :key="stream.id" :value="String(stream.id)">{{ stream.name }}</option>
-              </select>
-            </label>
-          </div>
-          <label class="flex items-center gap-2 text-sm text-gray-700">
-            <input v-model="filters.fees_unpaid" type="checkbox" :disabled="hasPending" class="mt-0.5 h-4 w-4 shrink-0 accent-blue-600" />
-            Parents of students with an invoice balance due
-          </label>
-          <label v-if="filters.fees_unpaid" class="block text-sm font-medium text-slate-700">
-            Term (optional)
-            <select v-model="filters.term" :disabled="hasPending" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal">
-              <option value="">Any term</option>
-              <option v-for="term in terms" :key="term.id" :value="String(term.id)">{{ term.name }}</option>
-            </select>
-          </label>
-          <p class="text-xs text-gray-500">Includes parents with unpaid school invoices. Transport invoices are excluded.</p>
-        </template>
+        <SmsAudienceSelector v-if="smsAudience === 'parents'" :model-value="filters" :grades="classLevels" :terms="terms" :disabled="hasPending" @update:model-value="updateFilters" />
 
         <template v-if="smsAudience === 'direct'">
           <label class="block text-sm font-medium text-slate-700">
@@ -161,7 +127,7 @@
 
         <label class="block text-sm font-medium text-slate-700">
           SMS text
-          <textarea v-model="smsText" :disabled="hasPending" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal h-28" placeholder="SMS text" />
+          <textarea v-model="smsText" @input="smsEdited = true" :disabled="hasPending" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal h-28" placeholder="SMS text" />
         </label>
 
         <p v-if="sendAnnouncement && !combinedCompatible" role="alert" class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
@@ -171,7 +137,11 @@
         <p v-if="previewLoading" class="text-sm text-gray-500">Updating preview...</p>
         <p v-else-if="previewError" class="text-sm text-red-600">{{ previewError }}</p>
         <div v-else-if="preview" class="grid gap-x-6 gap-y-2 border-t border-slate-200 pt-4 text-sm text-slate-700 sm:grid-cols-2">
-          <p>Recipients: <strong>{{ preview.recipients }}</strong></p>
+          <p class="break-words font-medium sm:col-span-2">{{ preview.audience_summary }}</p>
+          <p v-if="preview.students !== null && preview.students !== undefined">Matching students: <strong>{{ preview.students }}</strong></p>
+          <p>Unique recipient phones: <strong>{{ preview.unique_phones ?? preview.recipients }}</strong></p>
+          <p>Missing numbers (included in invalid): <strong>{{ preview.skipped_missing_numbers || 0 }}</strong></p>
+          <p>Students without guardians: <strong>{{ preview.skipped_no_guardians || 0 }}</strong></p>
           <p>Skipped invalid numbers: <strong>{{ preview.skipped_invalid_numbers }}</strong></p>
           <p>Skipped duplicate numbers: <strong>{{ preview.skipped_duplicate_numbers }}</strong></p>
           <p>Skipped opted-out numbers: <strong>{{ preview.skipped_opted_out_numbers }}</strong></p>
@@ -184,6 +154,7 @@
           <p class="pt-2 text-xs leading-5 text-slate-500 sm:col-span-2">Preview is an estimate. Recipients and credits are checked again when a new send is accepted.</p>
           <button v-if="!preview.sufficient" type="button" class="mt-2 justify-self-start rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-medium text-blue-700" @click="showTopUp = true">Top up credits</button>
         </div>
+        <SmsRecipientPreview v-if="preview?.recipient_preview" :preview="preview.recipient_preview" :disabled="hasPending || previewLoading" @page="loadPreview" />
       </section>
 
       <button type="submit" :disabled="!canSubmit" class="w-full rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 sm:w-auto">
@@ -192,7 +163,7 @@
     </form>
 
     <p v-if="unresolvedPlaceholders && !hasPending" role="alert" class="text-sm text-red-700">{{ manualPlaceholderMessage }}</p>
-    <SmsTopUpModal v-model="showTopUp" :suggested-amount="preview?.shortfall_kes || 0" @done="loadPreview" />
+    <SmsTopUpModal v-model="showTopUp" :suggested-amount="preview?.shortfall_kes || 0" @done="loadPreview()" />
   </div>
 </template>
 
@@ -200,9 +171,9 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import * as smsApi from '../../api/sms.js'
-import * as promotionsApi from '../../api/promotions.js'
-import * as configApi from '../../api/config.js'
-import { listTerms } from '../../api/term.js'
+import SmsAudienceSelector from '@/communication/SmsAudienceSelector.vue'
+import SmsRecipientPreview from '@/communication/SmsRecipientPreview.vue'
+import { allOptions, audienceFilters, emptyAudience, restoreAudience } from '@/communication/audience.js'
 import SmsTopUpModal from './Smstopupmodal.vue'
 import { useAuthStore } from '@/stores/authStore.js'
 import { getErrorMessage } from '@/utils/apiError.js'
@@ -229,13 +200,13 @@ const smsText = ref('')
 const smsEdited = ref(false)
 const directPhones = ref('')
 const consentConfirmed = ref(false)
-const filters = reactive({ class_level: '', stream: '', fees_unpaid: false, term: '' })
+const filters = reactive(emptyAudience())
+function updateFilters(value) { Object.assign(filters, value) }
 const preview = ref(null)
 const previewLoading = ref(false)
 const previewError = ref('')
 const optionsError = ref('')
 const classLevels = ref([])
-const streams = ref([])
 const terms = ref([])
 const loading = ref(false)
 const successMessage = ref('')
@@ -248,23 +219,21 @@ let previewTimer = null
 let previewRequestId = 0
 
 const hasPending = computed(() => !!pendingCompose.value)
-const activeFilters = computed(() => ({
-  ...(filters.class_level ? { class_level: Number(filters.class_level) } : {}),
-  ...(filters.stream ? { stream: Number(filters.stream) } : {}),
-  ...(filters.fees_unpaid ? { fees_unpaid: true } : {}),
-  ...(filters.fees_unpaid && filters.term ? { term: Number(filters.term) } : {}),
-}))
-const feeFilters = computed(() => ({
-  ...(filters.class_level ? { class_level: Number(filters.class_level) } : {}),
-  ...(filters.stream ? { stream: Number(filters.stream) } : {}),
-  ...(filters.term ? { term: Number(filters.term) } : {}),
-}))
+const activeFilters = computed(() => smsAudience.value === 'parents' ? audienceFilters(filters) : {})
+const feeFilters = computed(() => audienceFilters(filters, true))
+const selectionValid = computed(() => {
+  if (filters.selection === 'academic' && !filters.class_level_ids.length && !filters.stream_ids.length) return false
+  if (filters.selection === 'students' && !filters.student_ids.length) return false
+  if (filters.selection === 'parents' && !filters.parent_ids.length) return false
+  if (filters.fee_condition === 'above' && (filters.balance_above === '' || !Number.isFinite(Number(filters.balance_above)) || Number(filters.balance_above) < 0)) return false
+  return true
+})
 const directNumberList = computed(() => directPhones.value.split(/[\n,]+/).map(value => value.trim()).filter(Boolean))
 const combinedCompatible = computed(() => {
   if (!sendAnnouncement.value || !sendSms.value) return true
   if (smsAudience.value !== form.announcementAudience) return false
   if (['direct', 'staff', 'students'].includes(smsAudience.value)) return false
-  return Object.keys(activeFilters.value).length === 0
+  return Object.entries(activeFilters.value).every(([key, value]) => (key === 'selection' && value === 'all') || (key === 'fee_condition' && value === 'none'))
 })
 const submitLabel = computed(() => {
   if (isFeeReminder.value) return 'Send personalized fee reminders'
@@ -275,12 +244,14 @@ const submitLabel = computed(() => {
 const canSubmit = computed(() => {
   if (loading.value) return false
   if (hasPending.value) return true
-  if (isFeeReminder.value) return !!preview.value?.recipients && preview.value.sufficient && !previewLoading.value && feeConfirmed.value
+  if ((isFeeReminder.value || (sendSms.value && smsAudience.value === 'parents')) && !selectionValid.value) return false
+  if (optionsError.value && (isFeeReminder.value || (sendSms.value && smsAudience.value === 'parents'))) return false
+  if (isFeeReminder.value) return !!preview.value?.recipients && preview.value.sufficient && !previewLoading.value && !previewError.value && feeConfirmed.value
   if (unresolvedPlaceholders.value) return false
   if (!sendAnnouncement.value && !sendSms.value) return false
   if (sendAnnouncement.value && (!form.title.trim() || !form.message.trim())) return false
   if (sendSms.value) {
-    if (!smsText.value.trim() || !preview.value || previewLoading.value || !preview.value.sufficient || !preview.value.recipients) return false
+    if (!smsText.value.trim() || !preview.value || previewLoading.value || !preview.value.sufficient || !preview.value.recipients || previewError.value) return false
     if (smsAudience.value === 'direct' && (!directNumberList.value.length || !consentConfirmed.value)) return false
   }
   return combinedCompatible.value
@@ -290,37 +261,16 @@ const unresolvedPlaceholders = computed(() => !isFeeReminder.value && hasManualP
   ...(sendSms.value ? [smsText.value] : []),
 ))
 
-function unwrapList(value) {
-  const data = value?.data ?? value
-  if (Array.isArray(data)) return data
-  return data?.results || data?.data || []
-}
-
 async function loadOptions() {
   if (!current()) return
+  optionsError.value = ''
   try {
-    const [levelsResponse, termResponse] = await Promise.all([
-      promotionsApi.fetchClassLevels(),
-      listTerms(),
-    ])
+    const [levels, availableTerms] = await Promise.all([allOptions('/class-levels/', current), allOptions('/terms/', current)])
     if (!current()) return
-    classLevels.value = unwrapList(levelsResponse)
-    terms.value = unwrapList(termResponse)
-    await loadStreams()
+    classLevels.value = levels
+    terms.value = availableTerms
   } catch {
-    optionsError.value = 'Some audience options could not be loaded. The server will validate every selected filter.'
-  }
-}
-
-async function loadStreams() {
-  if (!current()) return
-  try {
-    const response = await configApi.fetchStreams(filters.class_level ? { class_level: filters.class_level } : {})
-    if (!current()) return
-    streams.value = unwrapList(response)
-  } catch {
-    streams.value = []
-    optionsError.value = 'Streams could not be loaded. The server will validate the selected stream.'
+    if (current()) optionsError.value = 'Audience options could not be loaded. Reload this page before sending.'
   }
 }
 
@@ -349,7 +299,7 @@ function currentPayload(requestId) {
         target_audience: form.announcementAudience,
       },
     } : {}),
-    ...(sendSms.value ? { sms: buildSmsPayload() } : {}),
+    ...(sendSms.value ? { sms: { ...buildSmsPayload(), quote_hash: preview.value?.quote_hash } } : {}),
   }
 }
 
@@ -366,16 +316,16 @@ function invalidatePreview() {
   clearTimeout(previewTimer)
   preview.value = null
   previewError.value = ''
-  if (!isFeeReminder.value && (!sendSms.value || !smsText.value.trim())) {
+  if ((!isFeeReminder.value && (!sendSms.value || !smsText.value.trim())) || ((isFeeReminder.value || smsAudience.value === 'parents') && !selectionValid.value)) {
     previewLoading.value = false
     return
   }
   previewLoading.value = true
-  previewTimer = setTimeout(loadPreview, 450)
+  previewTimer = setTimeout(() => loadPreview(), 450)
 }
 
-async function loadPreview() {
-  if (!current() || (!isFeeReminder.value && (!sendSms.value || !smsText.value.trim()))) return
+async function loadPreview(page = 1) {
+  if (!current() || (!isFeeReminder.value && (!sendSms.value || !smsText.value.trim())) || ((isFeeReminder.value || smsAudience.value === 'parents') && !selectionValid.value)) return
   if (!isFeeReminder.value && hasManualPlaceholders(smsText.value)) {
     preview.value = null
     previewLoading.value = false
@@ -386,12 +336,15 @@ async function loadPreview() {
   previewLoading.value = true
   previewError.value = ''
   try {
-    const data = await smsApi.previewSms(buildSmsPayload())
-    if (current() && thisRequest === previewRequestId) preview.value = data
+    const data = await smsApi.previewSms({ ...buildSmsPayload(), preview_page: page })
+    if (current() && thisRequest === previewRequestId) {
+      if (preview.value?.quote_hash && preview.value.quote_hash !== data.quote_hash) feeConfirmed.value = false
+      preview.value = data
+    }
   } catch (err) {
-    if (thisRequest === previewRequestId) previewError.value = smsApi.errorText(err)
+    if (current() && thisRequest === previewRequestId) { preview.value = null; previewError.value = smsApi.errorText(err) }
   } finally {
-    if (thisRequest === previewRequestId) previewLoading.value = false
+    if (current() && thisRequest === previewRequestId) previewLoading.value = false
   }
 }
 
@@ -401,9 +354,7 @@ function restorePending() {
   if (payload.fee_reminder) {
     composeMode.value = 'fee_balance_reminder'
     feeConfirmed.value = !!payload.fee_reminder.consent_confirmed
-    filters.class_level = payload.fee_reminder.filters?.class_level ? String(payload.fee_reminder.filters.class_level) : ''
-    filters.stream = payload.fee_reminder.filters?.stream ? String(payload.fee_reminder.filters.stream) : ''
-    filters.term = payload.fee_reminder.filters?.term ? String(payload.fee_reminder.filters.term) : ''
+    Object.assign(filters, restoreAudience(payload.fee_reminder.filters, true))
     return
   }
   sendAnnouncement.value = !!payload.announcement
@@ -419,10 +370,7 @@ function restorePending() {
     smsEdited.value = true
     directPhones.value = (payload.sms.phone_numbers || []).join('\n')
     consentConfirmed.value = !!payload.sms.consent_confirmed
-    filters.class_level = payload.sms.filters?.class_level ? String(payload.sms.filters.class_level) : ''
-    filters.stream = payload.sms.filters?.stream ? String(payload.sms.filters.stream) : ''
-    filters.fees_unpaid = !!payload.sms.filters?.fees_unpaid
-    filters.term = payload.sms.filters?.term ? String(payload.sms.filters.term) : ''
+    Object.assign(filters, restoreAudience(payload.sms.filters))
   }
 }
 
@@ -445,10 +393,7 @@ function startNewSend() {
   smsEdited.value = false
   directPhones.value = ''
   consentConfirmed.value = false
-  filters.class_level = ''
-  filters.stream = ''
-  filters.fees_unpaid = false
-  filters.term = ''
+  Object.assign(filters, emptyAudience(isFeeReminder.value))
   successMessage.value = ''
   fcmMessage.value = ''
   acceptedResult.value = null
@@ -468,10 +413,7 @@ function resetFormAfterAcceptance() {
   smsEdited.value = false
   directPhones.value = ''
   consentConfirmed.value = false
-  filters.class_level = ''
-  filters.stream = ''
-  filters.fees_unpaid = false
-  filters.term = ''
+  Object.assign(filters, emptyAudience(isFeeReminder.value))
   invalidatePreview()
 }
 
@@ -484,7 +426,7 @@ async function submitCompose() {
     errorMessage.value = manualPlaceholderMessage
     return
   }
-  if (!pendingCompose.value && isFeeReminder.value && !canSubmit.value) return
+  if (!pendingCompose.value && !canSubmit.value) return
   loading.value = true
   errorMessage.value = ''
   successMessage.value = ''
@@ -532,10 +474,10 @@ async function submitCompose() {
     resetFormAfterAcceptance()
   } catch (err) {
     if (!current()) return
-    if (err?.response?.data?.code === 'fee_preview_changed') {
+    if (['fee_preview_changed', 'sms_preview_changed'].includes(err?.response?.data?.code)) {
       clearStoredPending()
       feeConfirmed.value = false
-      errorMessage.value = 'The financial preview changed. Review the refreshed messages and confirm again.'
+      errorMessage.value = isFeeReminder.value ? 'The financial preview changed. Review the refreshed messages and confirm again.' : 'The SMS audience or cost changed. Review the refreshed preview before sending again.'
       await loadPreview()
       return
     }
@@ -554,23 +496,18 @@ async function submitCompose() {
   }
 }
 
-watch(composeMode, () => { if (!hasPending.value) { feeConfirmed.value = false; invalidatePreview() } })
-watch(feeFilters, () => { if (isFeeReminder.value && !hasPending.value) { feeConfirmed.value = false; invalidatePreview() } })
-
-watch(() => form.message, (message) => {
-  if (!smsEdited.value && !hasPending.value) smsText.value = message
-})
-watch(smsText, () => { if (!hasPending.value) invalidatePreview() })
-watch([sendSms, smsAudience, () => filters.class_level, () => filters.stream, () => filters.fees_unpaid, () => filters.term, directPhones, consentConfirmed], () => {
-  if (!hasPending.value) invalidatePreview()
-})
-watch(() => filters.class_level, async (value, previous) => {
-  if (value !== previous) {
-    if (!hasPending.value) filters.stream = ''
-    await loadStreams()
+watch(composeMode, () => {
+  if (!hasPending.value) {
+    feeConfirmed.value = false
+    if (isFeeReminder.value && filters.selection === 'parents') Object.assign(filters, emptyAudience(true))
+    if (isFeeReminder.value && (filters.fee_condition === 'none' || filters.fees_unpaid)) { filters.fee_condition = 'outstanding'; filters.fees_unpaid = false }
+    invalidatePreview()
   }
 })
-watch(() => form.announcementAudience, () => { if (!hasPending.value) invalidatePreview() })
+watch(() => form.message, message => { if (!smsEdited.value && !hasPending.value) smsText.value = message })
+watch([sendSms, smsAudience, smsText, directPhones, consentConfirmed, () => JSON.stringify(filters)], () => {
+  if (!hasPending.value) { feeConfirmed.value = false; invalidatePreview() }
+})
 
 function applyRequestedMode() {
   if (hasPending.value || loading.value) return

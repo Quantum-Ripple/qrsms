@@ -113,6 +113,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import * as smsApi from '../../api/sms.js'
+import { campaignAudience } from '@/communication/audience.js'
 import { useCommunicationScope } from '@/communication/useScope.js'
 
 const current = useCommunicationScope('principal')
@@ -164,14 +165,7 @@ function recipientStatus(status) {
   return ({ queued: 'Queued', processing: 'Submission in progress', sent: 'Accepted; delivery unconfirmed', skipped: 'Skipped before submission', unknown: 'Unknown; awaiting confirmation' })[status] || status
 }
 
-function audienceLabel(campaign) {
-  const filters = campaign.filters || {}
-  const selected = []
-  if (filters.class_level) selected.push(`class ${filters.class_level}`)
-  if (filters.stream) selected.push(`stream ${filters.stream}`)
-  if (filters.fees_unpaid) selected.push(filters.term ? `unpaid invoices, term ${filters.term}` : 'unpaid invoices')
-  return selected.length ? `${campaign.target_audience} · ${selected.join(', ')}` : campaign.target_audience
-}
+const audienceLabel = campaignAudience
 
 function formatDate(value) {
   return new Date(value).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })
@@ -185,7 +179,10 @@ watch(statusFilter, () => {
 onMounted(() => {
   load()
   timer = setInterval(() => {
-    if (stats.value && ['completed', 'paused'].includes(stats.value.campaign.status)) return
+    const summary = stats.value
+    const awaitingReport = summary && [summary.sent, summary.unknown, summary.processing, summary.billing_pending]
+      .some(count => Number(count) > 0)
+    if (summary && ['completed', 'paused'].includes(summary.campaign.status) && !awaitingReport) return
     load()
   }, 5000)
 })

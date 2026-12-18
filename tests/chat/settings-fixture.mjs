@@ -26,7 +26,7 @@ export function settingsFixture(ui) {
       max_length: 1000, preview: preview(body), validation_error: '' }
   }
   ui.fixture.respond = call => {
-    if (call.path === 'class-levels/') return { data: [{ id: 4, name: 'Grade 4' }] }
+    if (call.path === 'class-levels/') return { data: [{ id: 4, name: 'Grade 4', streams: [{ id: 8, name: 'A' }] }, { id: 5, name: 'Grade 5', streams: [{ id: 9, name: 'Blue' }] }] }
     if (call.path === 'streams/') return { data: [{ id: 8, name: 'A' }] }
     if (call.path === 'terms/') return { data: [{ id: 10, name: 'Term 1' }] }
     if (call.path === 'communication-templates/') return { data: { results: definitions.map(item => row(item[0])) } }
@@ -53,12 +53,13 @@ export function settingsFixture(ui) {
     if (call.path === 'compose/') return { data: { announcement: { id: 3 }, fcm: { status: 'no_devices' } } }
     if (call.path === 'preview/' && call.body.template_type === 'fee_balance_reminder') return { data: {
       sufficient: true, students: 2, recipients: 2, parts_min: 1, parts_max: 2, credits_needed: 3, balance: 42,
+      unique_phones: 1, balance_after: 39, audience_summary: 'Selected parents · Outstanding school fees',
       quote_hash: 'a'.repeat(64), balance_scope: 'Term 1 only', skipped_invalid_numbers: 1, skipped_duplicate_numbers: 1,
       skipped_opted_out_numbers: 0, skipped_no_guardians: 0,
       samples: [{ student_name: 'Brian Kamau', message: 'Brian Kamau owes KES 3,500.00.', parts: 1, guardian_destinations: 1 },
         { student_name: 'Mary Kamau', message: 'Mary Kamau owes KES 7,200.00.', parts: 2, guardian_destinations: 1 }],
     } }
-    if (call.path === 'preview/') return { data: { sufficient: true, recipients: 1, parts_per_sms: 1, credits_needed: 1, balance: 42 } }
+    if (call.path === 'preview/') return { data: { sufficient: true, recipients: 1, unique_phones: 1, parts_per_sms: 1, credits_needed: 1, balance: 42, balance_after: 41, quote_hash: 'b'.repeat(64), audience_summary: 'All eligible parents' } }
     if (call.path.startsWith('chat/') || call.path.startsWith('messages/')) return undefined
     return { data: { count: 0, results: [] } }
   }
