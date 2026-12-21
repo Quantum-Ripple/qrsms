@@ -26,3 +26,5 @@ dist-ssr
 *.mjs
 *.txt
 tests/responsive/artifacts/
+!tests/lifecycle/*.mjs
+tests/lifecycle/artifacts/

@@ -1,0 +1,467 @@
+{
+  "database": "disposable PostgreSQL synthetic school",
+  "integration": "real Django HTTP through the browser proxy",
+  "measurements": [
+    {
+      "width": 1280,
+      "height": 720,
+      "state": "period-dialog",
+      "documentOverflow": 0,
+      "contentOverflow": 0,
+      "headerOverflow": 0,
+      "dialog": {
+        "left": 384,
+        "right": 896,
+        "top": 128,
+        "bottom": 592
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "state": "academic-years",
+      "documentOverflow": 0,
+      "contentOverflow": 0,
+      "headerOverflow": 0,
+      "dialog": null
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "state": "academic-years",
+      "documentOverflow": 0,
+      "contentOverflow": 0,
+      "headerOverflow": 0,
+      "dialog": null
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "state": "academic-years",
+      "documentOverflow": 0,
+      "contentOverflow": 0,
+      "headerOverflow": 0,
+      "dialog": null
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "state": "academic-years",
+      "documentOverflow": 0,
+      "contentOverflow": 0,
+      "headerOverflow": 0,
+      "dialog": null
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "state": "academic-years",
+      "documentOverflow": -15,
+      "contentOverflow": 0,
+      "headerOverflow": 0,
+      "dialog": null
+    },
+    {
+      "width": 1024,
+      "height": 600,
+      "state": "academic-years",
+      "documentOverflow": -15,
+      "contentOverflow": 0,
+      "headerOverflow": 0,
+      "dialog": null
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "state": "academic-years",
+      "documentOverflow": 0,
+      "contentOverflow": 0,
+      "headerOverflow": 0,
+      "dialog": null
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "state": "academic-years",
+      "documentOverflow": -15,
+      "contentOverflow": 0,
+      "headerOverflow": 0,
+      "dialog": null
+    },
+    {
+      "width": 360,
+      "height": 640,
+      "state": "academic-years",
+      "documentOverflow": -15,
+      "contentOverflow": 0,
+      "headerOverflow": 0,
+      "dialog": null
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "state": "term-dialog",
+      "documentOverflow": -15,
+      "contentOverflow": 0,
+      "headerOverflow": 0,
+      "dialog": {
+        "left": 12,
+        "right": 363,
+        "top": 222,
+        "bottom": 622
+      }
+    },
+    {
+      "width": 360,
+      "height": 640,
+      "state": "grades-streams",
+      "documentOverflow": -15,
+      "contentOverflow": 0,
+      "headerOverflow": 0,
+      "dialog": null
+    }
+  ],
+  "calls": [
+    {
+      "method": "POST",
+      "path": "/api/v1/token/refresh/",
+      "query": "",
+      "status": 200,
+      "ms": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/users/me/",
+      "query": "",
+      "status": 200,
+      "ms": 929
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/academic-context/",
+      "query": "",
+      "status": 200,
+      "ms": 235
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/academic-context/",
+      "query": "",
+      "status": 200,
+      "ms": 517
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/notifications/",
+      "query": "?is_read=false&page=1",
+      "status": 200,
+      "ms": 576
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/class-instances/",
+      "query": "?academic_year=1&page=1&page_size=100",
+      "status": 200,
+      "ms": 835
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/academic-years/",
+      "query": "",
+      "status": 201,
+      "ms": 244
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/academic-context/",
+      "query": "",
+      "status": 200,
+      "ms": 196
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/class-instances/",
+      "query": "?academic_year=3&page=1&page_size=100",
+      "status": 200,
+      "ms": 153
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/terms/",
+      "query": "",
+      "status": 201,
+      "ms": 267
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/academic-context/",
+      "query": "",
+      "status": 200,
+      "ms": 191
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/terms/",
+      "query": "",
+      "status": 201,
+      "ms": 173
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/academic-context/",
+      "query": "",
+      "status": 200,
+      "ms": 147
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/class-instances/generate-next-year/",
+      "query": "",
+      "status": 200,
+      "ms": 142
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/class-instances/",
+      "query": "?academic_year=3&page=1&page_size=100",
+      "status": 200,
+      "ms": 140
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/academic-context/",
+      "query": "",
+      "status": 200,
+      "ms": 136
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/academic-period/",
+      "query": "",
+      "status": 200,
+      "ms": 191
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/academic-context/",
+      "query": "",
+      "status": 200,
+      "ms": 131
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/academic-context/",
+      "query": "",
+      "status": 200,
+      "ms": 144
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/academic-period/",
+      "query": "",
+      "status": 200,
+      "ms": 142
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/academic-context/",
+      "query": "",
+      "status": 200,
+      "ms": 110
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/academic-context/",
+      "query": "",
+      "status": 200,
+      "ms": 116
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/academic-period/",
+      "query": "",
+      "status": 200,
+      "ms": 122
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/academic-context/",
+      "query": "",
+      "status": 200,
+      "ms": 119
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/terms/30/date-review/",
+      "query": "",
+      "status": 400,
+      "ms": 109
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/academic-years/1/usage/",
+      "query": "",
+      "status": 200,
+      "ms": 171
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/terms/1/date-review/",
+      "query": "",
+      "status": 200,
+      "ms": 305
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/terms/1/",
+      "query": "",
+      "status": 200,
+      "ms": 548
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/academic-context/",
+      "query": "",
+      "status": 200,
+      "ms": 263
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/class-instances/",
+      "query": "?academic_year=2&page=1&page_size=100",
+      "status": 200,
+      "ms": 113
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/academic-context/",
+      "query": "",
+      "status": 200,
+      "ms": 109
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/academic-period/",
+      "query": "",
+      "status": 409,
+      "ms": 212
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/academic-context/",
+      "query": "",
+      "status": 200,
+      "ms": 123
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/academic-period/",
+      "query": "",
+      "status": 200,
+      "ms": 130
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/academic-context/",
+      "query": "",
+      "status": 200,
+      "ms": 293
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/configurations/",
+      "query": "",
+      "status": 200,
+      "ms": 133
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/class-levels/",
+      "query": "",
+      "status": 201,
+      "ms": 107
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/configurations/",
+      "query": "",
+      "status": 200,
+      "ms": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/streams/",
+      "query": "",
+      "status": 201,
+      "ms": 116
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/configurations/",
+      "query": "",
+      "status": 200,
+      "ms": 111
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/notifications/",
+      "query": "?is_read=false&page=1",
+      "status": 200,
+      "ms": 123
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/streams/4/",
+      "query": "",
+      "status": 204,
+      "ms": 194
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/configurations/",
+      "query": "",
+      "status": 200,
+      "ms": 159
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/notifications/",
+      "query": "?is_read=false&page=1",
+      "status": 200,
+      "ms": 127
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/class-levels/4/",
+      "query": "",
+      "status": 204,
+      "ms": 316
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/configurations/",
+      "query": "",
+      "status": 200,
+      "ms": 109
+    }
+  ],
+  "browserErrors": [],
+  "checks": {
+    "completeTermCount": 29,
+    "structureCopyPreservedRecords": true,
+    "immediatePromotion": true,
+    "activationPreservedRecords": true,
+    "historicalHeaderIndependent": true,
+    "termChange": true,
+    "yearWithoutTerm": true,
+    "operationRecovery": true,
+    "protectedDeletion": true,
+    "validationVisible": true,
+    "reviewedDateCorrection": true,
+    "stalePeriodConflict": true,
+    "dialogKeyboard": true,
+    "gradeStreamCRUD": true,
+    "duplicateSubmitGuard": true,
+    "malformedHistoryVisible": true
+  }
+}

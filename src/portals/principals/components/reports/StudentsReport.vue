@@ -3,6 +3,13 @@
 <template>
   <div class="portal-page w-full max-w-full bg-gray-50">
     
+    <div class="mb-4">
+      <label class="mb-1 block text-sm font-medium" for="student-report-year">Placement context</label>
+      <select id="student-report-year" v-model="reportYear" class="rounded border bg-white px-3 py-2 text-sm">
+        <option value="">Current operational placements (all academic years)</option>
+        <option v-for="year in reportYears" :key="year.id" :value="year.id">Historical {{ year.year }} enrollments</option>
+      </select>
+    </div>
     <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
       <button
         @click="exportPDF"
@@ -95,11 +102,12 @@
         <div class="mt-3 grid grid-cols-1 gap-2 text-sm text-gray-700 sm:grid-cols-2">
           <div class="min-w-0">
             <span class="block text-xs font-medium uppercase tracking-wide text-gray-400">Class</span>
-            <span class="break-words">{{ student.class_level }}</span>
+            <span class="break-words">{{ reportedPlacement(student, "class_level") }}</span>
+            <span v-if="placementIssue(student)" class="block text-xs text-amber-800">{{ placementIssue(student) }}</span>
           </div>
           <div class="min-w-0">
             <span class="block text-xs font-medium uppercase tracking-wide text-gray-400">Stream</span>
-            <span class="break-words">{{ student.stream }}</span>
+            <span class="break-words">{{ reportedPlacement(student, "stream") }}</span>
           </div>
           <div class="min-w-0">
             <span class="block text-xs font-medium uppercase tracking-wide text-gray-400">Gender</span>
@@ -144,10 +152,10 @@
                 {{ student.admission_number }}
               </td>
               <td class="border-b px-4 py-3 align-top whitespace-nowrap">
-                {{ student.class_level }}
+                {{ reportedPlacement(student, "class_level") }}
               </td>
               <td class="border-b px-4 py-3 align-top whitespace-nowrap">
-                {{ student.stream }}
+                {{ reportedPlacement(student, "stream") }}
               </td>
               <td class="border-b px-4 py-3 align-top whitespace-nowrap">
                 {{ student.gender }}
@@ -171,6 +179,8 @@
 <script setup>
 
 import { ref, computed } from "vue"
+import { placementIssue, reportedPlacement } from "@/utils/studentPlacement"
+import { fetchAcademicYears } from "../../api/promotions"
 import { useQuery } from "@tanstack/vue-query"
 import studentsApi from "../../api/Students.js"
 import { fetchClassLevels } from "../../api/config.js"
@@ -189,6 +199,8 @@ const auth = useAuthStore()
 
 const user = auth.user || {}
 const school_id = user.school?.id || user.school_id
+const reportYear = ref('')
+const { data: reportYears } = useQuery({ queryKey: ['academic-years', school_id], queryFn: fetchAcademicYears })
 
 
 // --------------------------------------------------
@@ -199,10 +211,10 @@ const {
   data: studentsData,
   isFetching: studentsFetching,
 } = useQuery({
-  queryKey: ["students-report", school_id],
+  queryKey: ["students-report", school_id, reportYear],
 
   queryFn: async () => {
-    const response = await studentsApi.listAll()
+    const response = await studentsApi.listAll(reportYear.value ? { academic_year: reportYear.value, status: "all" } : {})
 
     return Array.isArray(response?.results)
       ? response.results
@@ -309,19 +321,15 @@ const filters = ref({
 // FILTERED REPORT
 // --------------------------------------------------
 
-const filteredStudents = computed(() =>
-  students.value.filter(s =>
-    (!filters.value.class_level ||
-      s.class_level === filters.value.class_level) &&
-
-    (!filters.value.stream ||
-      s.stream === filters.value.stream) &&
-
-    (!filters.value.gender ||
-      s.gender === filters.value.gender)
-  )
-)
-
+const filteredStudents = computed(() => students.value.filter(student => {
+  const placements = student.placement_context?.startsWith('historical')
+    ? student.historical_placements || []
+    : [student]
+  const matchesClass = (!filters.value.class_level && !filters.value.stream) || placements.some(p =>
+    (!filters.value.class_level || p.class_level === filters.value.class_level) &&
+    (!filters.value.stream || p.stream === filters.value.stream))
+  return matchesClass && (!filters.value.gender || student.gender === filters.value.gender)
+}))
 
 // --------------------------------------------------
 // TOTALS
@@ -356,8 +364,8 @@ function exportPDF() {
     body: filteredStudents.value.map(s => [
       s.full_name,
       s.admission_number,
-      s.class_level,
-      s.stream,
+      reportedPlacement(s, 'class_level'),
+      reportedPlacement(s, 'stream'),
       s.gender
     ])
   })
@@ -369,7 +377,8 @@ function exportPDF() {
 function exportExcel() {
 
   const ws = XLSX.utils.json_to_sheet(
-    filteredStudents.value
+    filteredStudents.value.map(s => ({ full_name: s.full_name, admission_number: s.admission_number,
+      class_level: reportedPlacement(s, 'class_level'), stream: reportedPlacement(s, 'stream'), gender: s.gender }))
   )
 
   const wb = XLSX.utils.book_new()

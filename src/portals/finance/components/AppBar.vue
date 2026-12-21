@@ -207,7 +207,7 @@ import {
 
 import { useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
-import { useAcademicContextStore } from '@/stores/academicContextStore'
+import { useAcademicContextStore, academicIdentity } from '@/stores/academicContextStore'
 import AcademicContextSelector from '@/components/AcademicContextSelector.vue'
 import { useGlobalSearch } from '@/search/useGlobalSearch.js'
 import NotificationBell from '@/components/NotificationBell.vue'
@@ -259,9 +259,9 @@ const userInitial = computed(() =>
   Retain the existing academic-context initialization.
 */
 watch(
-  () => auth.user?.id,
+  () => academicIdentity(auth.user),
   (id) => {
-    if (id) academicContext.init()
+    if (id) academicContext.init().catch(() => {})
     else academicContext.clear()
   },
   { immediate: true }
@@ -316,12 +316,16 @@ function handleLogout() {
   emit('logout')
 }
 
+const refreshAcademicContext = () => academicContext.init().catch(() => {})
+
 onMounted(() => {
+  window.addEventListener('focus', refreshAcademicContext)
   document.addEventListener('keydown', handleGlobalKeydown)
   document.addEventListener('pointerdown', handleDocumentClick)
 })
 
 onBeforeUnmount(() => {
+  window.removeEventListener('focus', refreshAcademicContext)
   document.removeEventListener('keydown', handleGlobalKeydown)
   document.removeEventListener('pointerdown', handleDocumentClick)
 })

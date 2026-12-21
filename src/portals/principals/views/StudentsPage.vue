@@ -27,6 +27,9 @@
     </div>
 
     <!-- TABLE CARD -->
+    <label class="flex items-center gap-2 text-sm">
+      <input v-model="needsReview" type="checkbox" /> Show students needing placement review, including inactive inconsistencies
+    </label>
     <div class="bg-white rounded-xl shadow overflow-hidden">
 
       <!-- DESKTOP TABLE -->
@@ -52,7 +55,7 @@
             >
               <td class="px-4 py-3">{{ student.full_name }}</td>
               <td class="px-4 py-3">{{ student.admission_number }}</td>
-              <td class="px-4 py-3">{{ student.class_level }}</td>
+              <td class="px-4 py-3">{{ student.class_level || '—' }}<p v-if="placementIssue(student)" class="text-xs text-amber-800">{{ placementIssue(student) }}</p></td>
               <td class="px-4 py-3">{{ student.stream }}</td>
               <td class="px-4 py-3">{{ student.gender }}</td>
               <td class="px-4 py-3 text-center">
@@ -93,8 +96,9 @@
           </p>
 
           <p class="text-sm text-gray-600">
-            {{ student.class_level_name }} - {{ student.stream_name }}
+            {{ student.class_level || '—' }} - {{ student.stream || '—' }}
           </p>
+          <p v-if="placementIssue(student)" class="text-xs text-amber-800">{{ placementIssue(student) }}</p>
 
           <button
             @click="viewStudent(student)"
@@ -134,6 +138,7 @@
 </template>
 
 <script setup>
+import { placementIssue } from '@/utils/studentPlacement'
 
 import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
@@ -145,6 +150,8 @@ const router = useRouter()
 const searchQuery = ref('')
 const debouncedSearch = ref('')
 const page = ref(1)
+const needsReview = ref(false)
+watch(needsReview, () => { page.value = 1 })
 
 let searchTimeout = null
 
@@ -170,12 +177,13 @@ const { data } = useQuery({
   keepPreviousData: true,
 })*/
 const { data, isLoading, isFetching } = useQuery({
-  queryKey: ['students', page, debouncedSearch],
+  queryKey: ['students', page, debouncedSearch, needsReview],
 
   queryFn: () =>
     studentsApi.listpaginate(
       page.value,
-      debouncedSearch.value
+      debouncedSearch.value,
+      needsReview.value ? { needs_review: true, status: 'all' } : {}
     ),
 
   keepPreviousData: true,

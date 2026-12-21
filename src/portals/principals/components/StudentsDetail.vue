@@ -1,4 +1,7 @@
 <template>
+  <div v-if="student && placementIssue(student)" role="status" class="m-4 rounded border border-amber-300 bg-amber-50 p-3 text-sm">
+    {{ placementIssue(student) }}. Existing records are retained; review placement separately from personal details.
+  </div>
   <div class="portal-page bg-gray-50">
     <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow p-6">
 
@@ -392,6 +395,7 @@
   </div>
 </template>
 <script setup>
+import { placementIssue } from '@/utils/studentPlacement'
 import { ref, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useToast } from 'vue-toastification'
@@ -574,6 +578,8 @@ async function updateStudent() {
   try {
     const payload = {
       ...form.value,
+      expected_enrollment_id: student.value.active_enrollment_id ?? null,
+      ...(student.value.placement_revision ? { expected_placement_revision: student.value.placement_revision } : {}),
 
       parent1: form.value.parent1.first_name
         ? form.value.parent1
@@ -584,6 +590,10 @@ async function updateStudent() {
         : undefined,
     }
 
+    if (!payload.class_level) delete payload.class_level
+    if (!payload.stream) delete payload.stream
+    if (payload.is_active === student.value.is_active) delete payload.is_active
+    else payload.expected_is_active = student.value.is_active
     await studentsApi.update(student.value.id, payload)
 
     toast.success('Student updated successfully!')

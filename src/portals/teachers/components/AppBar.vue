@@ -219,7 +219,7 @@
             :aria-pressed="isSelectedClass(cls)"
             @click="selectClass(cls)"
           >
-            <strong>{{ cls.class_level_name || cls.class_level }} {{ cls.stream_name || cls.stream }}</strong>
+            <strong>{{ cls.class_level_name || cls.class_level }} {{ cls.stream_name || cls.stream }} {{ cls.academic_year_label || '' }}</strong>
             <span v-if="cls.subject">{{ cls.subject }}</span>
           </button>
         </div>
@@ -254,7 +254,11 @@ const profileRoot = ref(null)
 const contextRoot = ref(null)
 const search = useGlobalSearch()
 const { root: searchRoot, input: searchInput, query: searchQuery } = search
-const classes = computed(() => auth.user?.teaching_assignments || [])
+const classes = computed(() => (auth.user?.teaching_assignments || []).flatMap(assignment =>
+  assignment.class_instances?.length
+    ? assignment.class_instances.map(ci => ({ ...assignment, class_instance: ci.id,
+        academic_year_label: ci.academic_year_label }))
+    : [assignment]))
 const activeClass = computed(() => classStore.activeClass)
 
 const fullName = computed(() => {
@@ -268,7 +272,7 @@ const classLabel = computed(() => {
   if (!activeClass.value) return 'Select class'
   const grade = activeClass.value.class_level_name || activeClass.value.class_level || ''
   const stream = activeClass.value.stream_name || activeClass.value.stream || ''
-  return (grade + ' ' + stream).trim()
+  return (grade + ' ' + stream + ' ' + (activeClass.value.academic_year_label || '')).trim()
 })
 
 const compactClassLabel = computed(() => {
@@ -297,9 +301,9 @@ function selectClass(cls) {
 
 function loadClasses() {
   const saved = classStore.activeClass
-  const isValid = saved && classes.value.some(cls => isSameClass(saved, cls))
-  if (isValid) {
-    classStore.setClass(saved)
+  const updated = saved && classes.value.find(cls => isSameClass(saved, cls) && cls.subject === saved.subject)
+  if (updated) {
+    classStore.setClass(updated)
   } else if (classes.value.length) {
     classStore.setClass(classes.value[0])
   } else {

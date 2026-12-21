@@ -110,6 +110,7 @@ export async function componentHarness({ role = 'parent', routed = false, initia
   function element(type, text = '') {
     const node = events({ type, tagName: type.toUpperCase(), text, props: {}, dataset: {}, children: [], parent: null, style: {} })
     node.focus = () => { document.activeElement = node }
+    node.contains = target => nodes(node).includes(target)
     node.querySelectorAll = () => nodes(node).filter(item => item.props['data-message-id'] !== undefined)
     Object.defineProperty(node, 'options', { get: () => nodes(node).filter(item => item.type === 'option') })
     return node

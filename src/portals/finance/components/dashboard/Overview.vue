@@ -1,6 +1,10 @@
 <template>
   <div class="w-full max-w-full min-w-0 bg-gray-50 rounded-lg shadow-sm">
 
+    <p v-if="loading" role="status" class="p-4 text-sm text-gray-500">Loading financial overview…</p>
+    <p v-else-if="loadError" role="alert" class="p-4 text-sm text-red-700">{{ loadError }} <button class="underline" @click="fetchOverview">Retry</button></p>
+    <template v-else>
+    <p v-if="overviewData.term_resolution === 'date_compatibility'" class="text-sm text-amber-800 mb-3">No official term is set. This overview uses {{ overviewData.term?.name }} from the configured dates.</p>
     <!-- School Fees -->
     <section class="w-full max-w-full min-w-0 mb-6 sm:mb-8">
       <h2 class="text-base sm:text-lg font-semibold text-gray-800 mb-3 sm:mb-4">
@@ -102,12 +106,14 @@
       </div>
     </section>
 
+    </template>
   </div>
 </template>
 
 
 <script setup>
-import { ref, onMounted, watch } from 'vue'
+import { ref, watch } from 'vue'
+import { academicIdentity } from '@/stores/academicContextStore'
 import { overview } from '../../api/dashboard.js'
 
 const props = defineProps({
@@ -135,22 +141,17 @@ const formatAmount = (amount) => {
   return Number(amount || 0).toLocaleString()
 }
 
+const loading = ref(true), loadError = ref('')
+let request = 0
 const fetchOverview = async () => {
+  const generation = ++request, scope = academicIdentity()
+  loading.value = true; loadError.value = ''
   try {
     const data = await overview(props.termId || undefined)
-    overviewData.value = data
+    if (generation === request && scope === academicIdentity()) overviewData.value = data
   } catch (error) {
-    console.error('Error fetching dashboard overview:', error)
-  }
+    if (generation === request && scope === academicIdentity()) loadError.value = error.response?.data?.detail || 'The financial overview could not be loaded.'
+  } finally { if (generation === request && scope === academicIdentity()) loading.value = false }
 }
-
-watch(() => props.termId, (newTermId) => {
-  if (newTermId) {
-    fetchOverview()
-  }
-})
-
-onMounted(() => {
-  fetchOverview()
-})
+watch(() => [props.termId, academicIdentity()], fetchOverview, { immediate: true })
 </script>

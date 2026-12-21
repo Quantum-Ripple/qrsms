@@ -1,5 +1,5 @@
 <template>
-  <div v-if="ctx.loaded && ctx.availableYears.length" class="relative">
+  <div v-if="ctx.error || (ctx.loaded && ctx.availableYears.length)" class="relative">
     <button
       type="button"
       class="flex items-center gap-2 px-3 py-1.5 rounded-md border text-sm hover:bg-gray-50"
@@ -21,6 +21,11 @@
       v-if="open"
       class="academic-context-menu absolute right-0 top-12 w-72 max-w-[calc(100vw-1rem)] max-h-96 overflow-y-auto bg-white border border-gray-200 rounded-lg shadow-lg p-2 z-50"
     >
+      <p class="px-3 py-2 text-xs text-gray-600 border-b">Official: {{ ctx.loaded ? ctx.officialLabel : 'Unavailable' }}</p>
+      <p v-if="ctx.selectionNotice" role="status" class="px-3 py-2 text-xs text-amber-800">{{ ctx.selectionNotice }}</p>
+      <div v-if="ctx.error" role="alert" class="p-2 text-sm text-red-700">{{ ctx.error }}
+        <button class="underline" @click="ctx.init({ force: true }).catch(() => {})">Retry</button>
+      </div>
       <!-- Year section: principal / finance only -->
       <div v-if="ctx.canSwitchYear" class="mb-2">
         <p class="px-2 py-1 text-xs font-semibold uppercase text-gray-400">Academic year</p>
@@ -62,7 +67,7 @@
         class="w-full mt-2 px-3 py-2 text-sm text-blue-600 hover:bg-blue-50 rounded-md border-t"
         @click="backToCurrent"
       >
-        Back to current term
+        View official period
       </button>
     </div>
   </div>
@@ -76,7 +81,8 @@ const ctx = useAcademicContextStore()
 const open = ref(false)
 
 const label = computed(() => {
-  const year = ctx.selectedAcademicYear?.year ?? ""
+  if (ctx.error && !ctx.loaded) return 'Academic context unavailable'
+  const year = ctx.selectedAcademicYear?.year ?? "No period selected"
   const term = ctx.selectedTerm?.name
   if (ctx.canSwitchYear) return term ? `${year} · ${term}` : year
   return term ? `${term} · ${year}` : year

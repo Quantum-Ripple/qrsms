@@ -1,142 +1,125 @@
-import { defineStore } from "pinia"
-import api from "@/api/axios"
-import { useAuthStore } from "./authStore" // adjust path to your auth store
+import { defineStore } from 'pinia'
+import api from '@/api/axios'
+import { useAuthStore } from './authStore'
 
-const YEAR_SWITCHING_ROLES = ["principal", "finance"]
-
+const flights = new WeakMap()
+export function academicIdentity(user = useAuthStore().user) {
+  if (!user?.id) return ''
+  const school = user.school?.id ?? user.school_id ?? user.school
+  return `${school ?? ''}:${user.id}:${user.role}:${useAuthStore().sessionGeneration ?? 0}`
+}
 function storageKey() {
   const user = useAuthStore().user
-  if (!user) return null
-  const school = user.school?.id ?? user.school
-  return `academicContext:${school}:${user.id}:${user.role}`
+  if (!user?.id) return null
+  return `academicContext:${user.school?.id ?? user.school_id ?? user.school}:${user.id}:${user.role}`
+}
+function savedSelection() {
+  try { return JSON.parse(localStorage.getItem(storageKey())) } catch { return null }
 }
 
-function readSaved() {
-  try {
-    const key = storageKey()
-    return key ? JSON.parse(localStorage.getItem(key)) : null
-  } catch {
-    return null
-  }
-}
-
-export const useAcademicContextStore = defineStore("academicContext", {
-  state: () => ({
-    years: [],              // newest first, each with nested terms (oldest first)
-    currentYearId: null,    // official, from backend
-    currentTermId: null,    // official, from backend
-    selectedYearId: null,   // what the user is viewing
-    selectedTermId: null,
-    loaded: false,
-    loading: false,
-  }),
-
+export const useAcademicContextStore = defineStore('academicContext', {
+  state: () => ({ years: [], _currentYearId: null, _currentTermId: null,
+    _selectedYearId: null, _selectedTermId: null, officialPeriod: null,
+    loaded: false, loading: false, error: '', selectionNotice: '',
+    scope: '', generation: 0, fetchedAt: 0 }),
   getters: {
-    availableYears: (s) => s.years,
-
-    allTerms: (s) =>
-      s.years.flatMap((y) => y.terms.map((t) => ({ ...t, yearId: y.id }))),
-
-    canSwitchYear: () =>
-      YEAR_SWITCHING_ROLES.includes(useAuthStore().user?.role),
-
-    currentAcademicYear: (s) => s.years.find((y) => y.id === s.currentYearId) || null,
-    currentTerm() {
-      return this.allTerms.find((t) => t.id === this.currentTermId) || null
-    },
-
-    selectedAcademicYear: (s) => s.years.find((y) => y.id === s.selectedYearId) || null,
-    selectedTerm() {
-      return this.allTerms.find((t) => t.id === this.selectedTermId) || null
-    },
-
-    isViewingCurrentYear: (s) => s.selectedYearId === s.currentYearId,
-    isViewingCurrentTerm: (s) => s.selectedTermId === s.currentTermId,
-    isViewingCurrent() {
-      return this.isViewingCurrentYear && this.isViewingCurrentTerm
+    currentYearId: s => s.scope === academicIdentity() ? s._currentYearId : null,
+    currentTermId: s => s.scope === academicIdentity() ? s._currentTermId : null,
+    selectedYearId: s => s.scope === academicIdentity() ? s._selectedYearId : null,
+    selectedTermId: s => s.scope === academicIdentity() ? s._selectedTermId : null,
+    availableYears: s => s.scope === academicIdentity() ? s.years : [],
+    allTerms() { return this.availableYears.flatMap(y => y.terms.map(t => ({ ...t, yearId: y.id }))) },
+    canSwitchYear: () => ['principal', 'finance', 'admin'].includes(useAuthStore().user?.role),
+    currentAcademicYear() { return this.availableYears.find(y => y.id === this._currentYearId) || null },
+    currentTerm() { return this.allTerms.find(t => t.id === this._currentTermId) || null },
+    selectedAcademicYear() { return this.availableYears.find(y => y.id === this._selectedYearId) || null },
+    selectedTerm() { return this.allTerms.find(t => t.id === this._selectedTermId) || null },
+    isViewingCurrentYear: s => s._selectedYearId === s._currentYearId,
+    isViewingCurrentTerm: s => s._selectedTermId === s._currentTermId,
+    isViewingCurrent() { return this.isViewingCurrentYear && this.isViewingCurrentTerm },
+    officialLabel() {
+      if (this.officialPeriod?.status === 'inconsistent') return 'Official period needs review'
+      if (!this.currentAcademicYear) return 'No official academic year'
+      return `${this.currentAcademicYear.year} · ${this.currentTerm?.name || 'No current term'}`
     },
   },
-
   actions: {
-    async init() {
-      if (!useAuthStore().user) return
-      this.loading = true
-      try {
-        const { data } = await api.get("academic-context/")
-        this.years = data.years
-        this.currentYearId = data.current_year_id
-        this.currentTermId = data.current_term_id
-        this.restoreOrDefault()
-        this.loaded = true
-      } finally {
-        this.loading = false
-      }
+    setOfficialPeriod(period) {
+      if (this.scope !== academicIdentity()) return
+      this._currentYearId = period.year_id; this._currentTermId = period.term_id; this.officialPeriod = period
     },
-
-    // Current year -> current term. Any other year -> its last term.
+    async init({ force = false, maxAge = 60000 } = {}) {
+      const scope = academicIdentity()
+      if (!scope) { this.clear(); return }
+      if (this.scope !== scope) { this.clear(); this.scope = scope }
+      const pending = flights.get(this)
+      if (!force && pending?.scope === scope) return pending.promise
+      if (!force && this.loaded && Date.now() - this.fetchedAt < maxAge) return
+      const generation = ++this.generation
+      this.loading = true; this.error = ''
+      const promise = (async () => {
+        try {
+          const { data } = await api.get('academic-context/')
+          if (this.scope !== scope || academicIdentity() !== scope || generation !== this.generation) return
+          if (!Array.isArray(data.years) || data.years.some(y => !Array.isArray(y.terms))) throw Error('Incomplete academic catalog')
+          const previous = this.loaded ? { yearId: this._selectedYearId, termId: this._selectedTermId } : savedSelection()
+          this.years = data.years
+          this._currentYearId = data.current_year_id ?? null
+          this._currentTermId = data.current_term_id ?? null
+          this.officialPeriod = data.official_period ?? { status: this._currentTermId ? 'configured' : this._currentYearId ? 'year_only' : 'unconfigured' }
+          this.restoreOrDefault(previous)
+          this.loaded = true; this.fetchedAt = Date.now()
+        } catch (error) {
+          if (this.scope === scope && academicIdentity() === scope && generation === this.generation) {
+            this.error = 'Academic configuration could not be refreshed. Retry before changing the official period.'
+          }
+          throw error
+        } finally {
+          if (this.scope === scope && generation === this.generation) this.loading = false
+          if (flights.get(this)?.promise === promise) flights.delete(this)
+        }
+      })()
+      flights.set(this, { scope, promise })
+      return promise
+    },
     defaultTermId(year) {
       if (!year) return null
-      if (year.id === this.currentYearId && this.currentTermId) return this.currentTermId
+      // A historical viewing default is separate from the official period.
+      if (year.id === this._currentYearId) return this._currentTermId
       return year.terms.at(-1)?.id ?? null
     },
-
-    restoreOrDefault() {
-      let yearId = this.currentYearId
-      let termId = this.defaultTermId(this.currentAcademicYear)
-
-      const saved = readSaved()
-      if (saved) {
-        const savedTerm = this.allTerms.find((t) => t.id === saved.termId)
-        const savedYear = this.years.find((y) => y.id === saved.yearId)
-        if (this.canSwitchYear && savedYear) {
-          yearId = savedYear.id
-          termId = savedTerm && savedTerm.yearId === savedYear.id
-            ? savedTerm.id
-            : this.defaultTermId(savedYear)
-        } else if (savedTerm) {
-          yearId = savedTerm.yearId
-          termId = savedTerm.id
-        }
+    restoreOrDefault(saved = savedSelection()) {
+      this.selectionNotice = ''
+      const year = this.availableYears.find(y => y.id === saved?.yearId)
+      const term = this.allTerms.find(t => t.id === saved?.termId)
+      if (year && (this.canSwitchYear || term?.yearId === year.id)) {
+        this._selectedYearId = year.id
+        this._selectedTermId = term?.yearId === year.id ? term.id : saved?.termId == null ? null : this.defaultTermId(year)
+        if (saved?.termId && !term) this.selectionNotice = 'The previously viewed term is unavailable. Review your selection.'
+      } else {
+        this._selectedYearId = this._currentYearId
+        this._selectedTermId = this._currentTermId
+        if (saved?.yearId || saved?.termId) this.selectionNotice = 'The previously viewed period is unavailable. The official period is shown.'
       }
-
-      this.selectedYearId = yearId
-      this.selectedTermId = termId
     },
-
-    setYear(yearId) {
+    setYear(id) {
       if (!this.canSwitchYear) return
-      const year = this.years.find((y) => y.id === yearId)
+      const year = this.availableYears.find(y => y.id === Number(id))
       if (!year) return
-      this.selectedYearId = year.id
-      this.selectedTermId = this.defaultTermId(year) // never strand on the wrong year's term
-      this.persist()
+      this._selectedYearId = year.id; this._selectedTermId = this.defaultTermId(year); this.selectionNotice = ''; this.persist()
     },
-
-    setTerm(termId) {
-      const term = this.allTerms.find((t) => t.id === termId)
+    setTerm(id) {
+      const term = this.allTerms.find(t => t.id === Number(id))
       if (!term) return
-      this.selectedTermId = term.id
-      this.selectedYearId = term.yearId // year always follows the term
-      this.persist()
+      this._selectedTermId = term.id; this._selectedYearId = term.yearId; this.selectionNotice = ''; this.persist()
     },
-
     resetToCurrent() {
-      this.selectedYearId = this.currentYearId
-      this.selectedTermId = this.defaultTermId(this.currentAcademicYear)
-      this.persist()
+      this._selectedYearId = this._currentYearId; this._selectedTermId = this._currentTermId; this.selectionNotice = ''; this.persist()
     },
-
     persist() {
-      const key = storageKey()
-      if (!key) return
-      localStorage.setItem(
-        key,
-        JSON.stringify({ yearId: this.selectedYearId, termId: this.selectedTermId })
-      )
+      if (this.scope !== academicIdentity()) return
+      try { localStorage.setItem(storageKey(), JSON.stringify({ yearId: this._selectedYearId, termId: this._selectedTermId })) } catch { /* Viewing still works without storage. */ }
     },
-
-    clear() {
-      this.$reset() // memory only; saved selection stays under its namespaced key
-    },
+    clear() { const generation = this.generation + 1; flights.delete(this); this.$reset(); this.generation = generation },
   },
 })

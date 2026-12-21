@@ -1,6 +1,9 @@
 <template>
   <div class="w-full max-w-full min-w-0 space-y-4 sm:space-y-6">
 
+    <p v-if="loading" role="status" class="text-sm text-gray-500">Loading financial charts…</p>
+    <p v-else-if="loadError" role="alert" class="text-sm text-red-700">{{ loadError }} <button class="underline" @click="fetchCharts">Retry</button></p>
+    <template v-else>
     <!-- Fees Collected by Month -->
     <div class="w-full max-w-full min-w-0 bg-white p-3 sm:p-5 md:p-6 rounded-xl shadow-lg">
       <p class="text-gray-500 font-medium text-sm sm:text-base mb-3">
@@ -52,11 +55,13 @@
       </div>
     </div>
 
+    </template>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from 'vue'
+import { ref, watch } from 'vue'
+import { academicIdentity } from '@/stores/academicContextStore'
 import ApexCharts from 'apexcharts'
 import VueApexCharts from 'vue3-apexcharts'
 import { feeByMonth, feeByClass } from '../../api/dashboard'
@@ -138,9 +143,17 @@ const classChartData = ref({
   }
 })
 
+const loading = ref(true), loadError = ref('')
+let request = 0
 const fetchCharts = async () => {
+  const generation = ++request, scope = academicIdentity()
+  loading.value = true; loadError.value = ''
+  monthChartData.value.series = []; classChartData.value.series = []
   try {
-    const monthData = await feeByMonth(props.termId || undefined)
+    const [monthData, classData] = await Promise.all([
+      feeByMonth(props.termId || undefined), feeByClass(props.termId || undefined),
+    ])
+    if (generation !== request || scope !== academicIdentity()) return
 
     if (monthData && monthData.length) {
       monthChartData.value.series = [
@@ -160,7 +173,6 @@ const fetchCharts = async () => {
       monthChartData.value.series = []
     }
 
-    const classData = await feeByClass(props.termId || undefined)
 
     if (classData && classData.length) {
       classChartData.value.series = classData.map(d => d.collected_amount)
@@ -173,31 +185,9 @@ const fetchCharts = async () => {
       classChartData.value.series = []
     }
   } catch (error) {
-    console.error('Error fetching category charts:', error)
-  }
+    if (generation === request && scope === academicIdentity()) loadError.value = error.response?.data?.detail || 'The financial charts could not be loaded.'
+  } finally { if (generation === request && scope === academicIdentity()) loading.value = false }
 }
 
-watch(() => props.termId, (newTermId) => {
-  if (newTermId) {
-    fetchCharts()
-  }
-})
-
-onMounted(() => {
-  fetchCharts()
-})
+watch(() => [props.termId, academicIdentity()], fetchCharts, { immediate: true })
 </script>
-
-<script>
-export default {
-  components: { apexchart: VueApexCharts }
-}
-</script>
-
-<style scoped>
-:deep(.apexcharts-canvas),
-:deep(.apexcharts-svg) {
-  max-width: 100% !important;
-}
-
-</style>

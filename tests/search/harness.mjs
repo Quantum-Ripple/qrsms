@@ -17,7 +17,7 @@ export async function harness(role = 'principal') {
   const previousDocument = globalThis.document
   globalThis.document = document
   const api = { get(path, config) { return new Promise((resolve, reject) => calls.push({ path, ...config, resolve, reject })) } }
-  const context = vm.createContext({ document, window: {}, AbortController,
+  const context = vm.createContext({ document, window: { addEventListener: document.addEventListener, removeEventListener: document.removeEventListener }, AbortController,
     setTimeout(fn) { const id = ++timerId; timers.set(id, fn); return id }, clearTimeout(id) { timers.delete(id) } })
   const emptyComponent = { render: () => null }
   function synthetic(key, exports) {
@@ -33,7 +33,7 @@ export async function harness(role = 'principal') {
     if (url.pathname.endsWith('/api/axios.js')) return synthetic('api', { default: api })
     if (url.pathname.endsWith('/authStore.js')) return synthetic('auth', { useAuthStore: () => auth })
     if (url.pathname.endsWith('/childStore.js')) return synthetic('child', { useChildStore: () => child })
-    if (url.pathname.endsWith('/academicContextStore.js')) return synthetic('academic', { useAcademicContextStore: () => ({ init() {}, clear() {} }) })
+    if (url.pathname.endsWith('/academicContextStore.js')) return synthetic('academic', { academicIdentity: user => user?.id ? `${user.school?.id ?? user.school_id ?? user.school}:${user.id}:${user.role}:${auth.sessionGeneration}` : '', useAcademicContextStore: () => ({ async init() {}, clear() {} }) })
     if (url.pathname.endsWith('/classStore.js')) return synthetic('class', { useClassStore: () => ({ activeClass: null, setClass() {}, clearClass() {} }) })
     if (url.pathname.endsWith('.vue') && !url.pathname.endsWith('/AppBar.vue')) return synthetic(url.href, { default: emptyComponent })
     let source = await fs.readFile(url, 'utf8')

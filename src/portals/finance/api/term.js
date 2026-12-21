@@ -1,13 +1,12 @@
 import api from '../../../api/axios'
+import { fetchAllPages } from '@/api/pagination'
 
 export const listTerms = async () => {
-    const response = await api.get('/terms/')
-    return response.data
+    return fetchAllPages(api, '/terms/')
 }
 
 export const fetchTerms = async () => {
-    const response = await api.get('/terms/')
-    return response.data
+    return fetchAllPages(api, '/terms/')
 }
 
 export const fetchAcademicYears = async () => {

@@ -54,6 +54,7 @@
       <label for="payment-term" class="block text-sm font-semibold text-gray-700">
         Academic Term
       </label>
+      <p v-if="periodNotice" role="status" class="text-sm text-amber-800">{{ periodNotice }}</p>
       <select
         id="payment-term"
         v-model="selectedTermId"
@@ -465,7 +466,7 @@ import {
 } from "vue";
 
 import { getStudent } from "../../api/Students";
-import { fetchTerms } from "../../api/terms";
+import { fetchTerms, fetchOfficialPeriod } from "../../api/terms";
 import { MIN_MPESA_AMOUNT } from "@/constants/payment";
 
 import {
@@ -492,27 +493,6 @@ let financeRequestId = 0;
 const termLabel = (term) => {
   const year = term.academic_year_name || term.academic_year?.year || term.academic_year || "";
   return [term.name, year].filter(Boolean).join(" · ");
-};
-
-const resolveCurrentTerm = (availableTerms) => {
-  if (!availableTerms.length) return null;
-
-  const marked = availableTerms.find((term) =>
-    term.is_current === true || term.is_current === 1 ||
-    String(term.is_current).toLowerCase() === "true"
-  );
-  if (marked) return marked;
-
-  const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const dated = availableTerms.find((term) => {
-    if (!term.start_date || !term.end_date) return false;
-    const start = new Date(`${term.start_date}T00:00:00`);
-    const end = new Date(`${term.end_date}T00:00:00`);
-    return !Number.isNaN(start.getTime()) && !Number.isNaN(end.getTime()) &&
-      today >= start && today <= end;
-  });
-  return dated || availableTerms[0];
 };
 
 const selectedInvoiceId = ref("");
@@ -565,6 +545,7 @@ const paymentSuccess = ref(false);
 const paymentFailed = ref(false);
 
 const error = ref(null);
+const periodNotice = ref("");
 
 const successMessage = ref(null);
 
@@ -1312,9 +1293,10 @@ onMounted(async () => {
   error.value = null;
 
   try {
-    const [studentResponse, termResponse] = await Promise.all([
+    const [studentResponse, termResponse, context] = await Promise.all([
       getStudent(),
       fetchTerms(),
+      fetchOfficialPeriod(),
     ]);
 
     students.value = Array.isArray(studentResponse)
@@ -1334,8 +1316,10 @@ onMounted(async () => {
     }
 
     selectedStudentId.value = students.value[0].id;
-    const currentTerm = resolveCurrentTerm(terms.value);
-    selectedTermId.value = String(currentTerm.id);
+    const officialTerm = terms.value.find(term => term.id === context.current_term_id &&
+      term.academic_year === context.current_year_id);
+    selectedTermId.value = officialTerm ? String(officialTerm.id) : "";
+    periodNotice.value = officialTerm ? "" : "No official current term is configured. Select the term whose obligations you want to view.";
 
     await loadStudentFinance(selectedStudentId.value);
   } catch (err) {

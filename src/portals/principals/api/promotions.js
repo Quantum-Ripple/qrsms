@@ -1,10 +1,9 @@
 import api from '../../../api/axios'
+import { fetchAllPages } from '../../../api/pagination'
 
 
 
-export const getAcademicYears = () => {
-  return api.get("/academic-years/");
-};
+export const getAcademicYears = async () => ({ data: await fetchAcademicYears() })
 
 export const createAcademicYear = (data) =>
   api.post("/academic-years/", data);
@@ -14,8 +13,7 @@ export const createAcademicYear = (data) =>
 
 export const fetchClassInstances = async (params = {}) => {
   // params: { academic_year, page }
-  const response = await api.get('/class-instances/', { params })
-  return response.data
+  return fetchAllPages(api, '/class-instances/', params)
 }
 
 
@@ -26,16 +24,7 @@ export const fetchEnrollments = async (params = {}) => {
     ...(params.class_instance ? { class_instance_id: params.class_instance } : {}),
   }
 
-  const response = await api.get('/enrollments/', { params: normalizedParams })
-  const data = response.data
-
-  if (Array.isArray(data)) return data
-  if (Array.isArray(data?.results)) return data.results
-  if (Array.isArray(data?.data)) return data.data
-  if (Array.isArray(data?.items)) return data.items
-  if (Array.isArray(data?.students)) return data.students
-
-  return []
+  return fetchAllPages(api, '/enrollments/', normalizedParams)
 }
 
 
@@ -53,6 +42,12 @@ export const promoteStudents = async (payload) => {
   return response.data
 }
 
+export const fetchTransitionOverview = async (params) => (await api.get('/transitions/', { params })).data
+export const fetchTransitionStudents = async (params, pageSize = 100) =>
+  fetchAllPages(api, '/transitions/', { ...params, detail: true }, pageSize, 'student')
+export const fetchLifecycleOperations = async () => (await api.get('/lifecycle-operations/')).data.results
+export const fetchLifecycleOperation = async (id) => (await api.get(`/lifecycle-operations/${encodeURIComponent(id)}/`)).data
+
 export const createClassInstance = async (payload) => {
   /*
     payload:
@@ -67,12 +62,10 @@ export const createClassInstance = async (payload) => {
 }
 
 export const fetchAcademicYears = async () => {
-  const res = await api.get('/academic-years/')
-  return res.data
+  return fetchAllPages(api, '/academic-years/')
 }
 export const fetchClassLevels = async () => {
-  const res = await api.get('/class-levels/')
-  return res.data
+  return fetchAllPages(api, '/class-levels/')
 }
 
 

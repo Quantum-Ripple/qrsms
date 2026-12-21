@@ -18,6 +18,8 @@
         <option value="">All outcomes</option>
         <option value="GRADUATED">Graduated</option>
         <option value="WITHDRAWN">Withdrawn</option>
+        <option value="TRANSFERRED_OUT">Transferred to another school</option>
+        <option value="REVIEW_REQUIRED">Needs status or placement review</option>
       </select>
     </div>
 
@@ -41,7 +43,7 @@
           </thead>
           <tbody>
             <tr v-for="s in students" :key="s.id" class="border-t hover:bg-gray-50">
-              <td class="px-4 py-3">{{ s.full_name }}</td>
+              <td class="px-4 py-3">{{ s.full_name }}<p v-if="placementIssue(s)" class="text-xs text-amber-800">{{ placementIssue(s) }}</p></td>
               <td class="px-4 py-3">{{ s.admission_number }}</td>
               <td class="px-4 py-3">{{ s.last_class || 'No record' }}<span v-if="s.last_year" class="text-gray-500"> · {{ s.last_year }}</span></td>
               <td class="px-4 py-3"><span class="rounded px-2 py-0.5 text-xs font-medium" :class="badge(s.outcome)">{{ label(s.outcome) }}</span></td>
@@ -49,7 +51,7 @@
               <td class="px-4 py-3 max-w-xs truncate" :title="s.note">{{ s.note || '—' }}</td>
               <td class="px-4 py-3 text-center whitespace-nowrap space-x-2">
                 <button @click="viewStudent(s)" class="text-blue-600 hover:underline">View</button>
-                <button @click="openReinstate(s)" class="text-green-700 hover:underline">Reinstate</button>
+                <button v-if="s.placement_status === 'INACTIVE'" @click="openReinstate(s)" class="text-green-700 hover:underline">Reinstate</button>
               </td>
             </tr>
             <tr v-if="!isLoading && !students.length">
@@ -66,11 +68,12 @@
             <span class="shrink-0 rounded px-2 py-0.5 text-xs font-medium" :class="badge(s.outcome)">{{ label(s.outcome) }}</span>
           </div>
           <p class="text-sm text-gray-600">Adm: {{ s.admission_number }}</p>
+          <p v-if="placementIssue(s)" class="text-xs text-amber-800">{{ placementIssue(s) }}</p>
           <p class="text-sm text-gray-600">{{ s.last_class || 'No record' }} <span v-if="s.last_year">· {{ s.last_year }}</span> · {{ formatDate(s.left_on) }}</p>
           <p v-if="s.note" class="text-sm text-gray-500">{{ s.note }}</p>
           <div class="grid grid-cols-2 gap-2 pt-2">
             <button @click="viewStudent(s)" class="rounded border border-blue-200 py-2 text-blue-700">View</button>
-            <button @click="openReinstate(s)" class="rounded border border-green-200 py-2 text-green-700">Reinstate</button>
+            <button v-if="s.placement_status === 'INACTIVE'" @click="openReinstate(s)" class="rounded border border-green-200 py-2 text-green-700">Reinstate</button>
           </div>
         </div>
       </div>
@@ -94,6 +97,7 @@
           <option disabled value="">Select class</option>
           <option v-for="c in classes" :key="c.id" :value="c.id">{{ c.display_name }}</option>
         </select>
+        <input v-model="reinstateNote" maxlength="255" placeholder="Return note (optional)" class="w-full border px-3 py-2 rounded" />
         <div class="flex justify-end gap-2">
           <button @click="reinstating = null" class="border px-4 py-2 rounded">Cancel</button>
           <button @click="confirmReinstate" :disabled="!classId || saving"
@@ -107,6 +111,7 @@
 </template>
 
 <script setup>
+import { placementIssue } from "@/utils/studentPlacement"
 import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
@@ -140,7 +145,7 @@ const { data, isLoading, isError } = useQuery({
 })
 const students = computed(() => unwrap(data.value))
 
-const label = (o) => ({ GRADUATED: 'Graduated', WITHDRAWN: 'Withdrawn' }[o] ?? 'Inactive')
+const label = (o) => ({ GRADUATED: 'Graduated', WITHDRAWN: 'Withdrawn', TRANSFERRED_OUT: 'Transferred to another school', REVIEW_REQUIRED: 'Needs review' }[o] ?? 'Inactive')
 const badge = (o) => ({ GRADUATED: 'bg-green-100 text-green-800', WITHDRAWN: 'bg-amber-100 text-amber-800' }[o] ?? 'bg-gray-200 text-gray-700')
 const formatDate = (d) => (d ? new Date(d).toLocaleDateString('en-KE', { day: 'numeric', month: 'short', year: 'numeric' }) : '—')
 const viewStudent = (s) => router.push({ name: 'PrincipalStudentDetail', params: { id: s.id } })
@@ -150,11 +155,13 @@ const reinstating = ref(null)
 const classes = ref([])
 const classId = ref('')
 const saving = ref(false)
+const reinstateNote = ref('')
 
 const openReinstate = async (s) => {
   reinstating.value = s
   classId.value = ''
-  if (classes.value.length) return
+  reinstateNote.value = ''
+  classes.value = []
   try {
     const years = unwrap(await fetchAcademicYears())
     const current = years.find((y) => y.is_current) ?? years[0]
@@ -165,9 +172,10 @@ const openReinstate = async (s) => {
 }
 
 const confirmReinstate = async () => {
+  if (saving.value || !reinstating.value || !classId.value) return
   saving.value = true
   try {
-    await studentsApi.reinstate(reinstating.value.id, classId.value)
+    await studentsApi.reinstate(reinstating.value.id, classId.value, reinstating.value.last_enrollment_id, reinstateNote.value)
     toast.success(`${reinstating.value.full_name} reinstated`)
     reinstating.value = null
     queryClient.invalidateQueries({ queryKey: ['inactive-students'] })

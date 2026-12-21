@@ -162,12 +162,7 @@ export default {
     async loadStudents() {
           try {
             if (!this.classInstance) return
-            this.students = await studentApi.filter(this.classLevel, this.stream);
-
-            // preserve the active class instance when the API returns students
-            if (!this.classInstance && this.students.length > 0) {
-              this.classInstance = this.students[0].class_instance_id;
-            }
+            this.students = await studentApi.filter(this.classLevel, this.stream, this.classInstance);
 
             this.students.forEach(s => {
               this.attendanceMap[s.id] = "PRESENT";

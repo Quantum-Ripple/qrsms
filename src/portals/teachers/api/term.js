@@ -1,6 +1,6 @@
 import api from '../../../api/axios'
+import { fetchAllPages } from '@/api/pagination'
 
 export async function listTerms() {
-  const res = await api.get("/terms/");
-  return res.data;
+  return fetchAllPages(api, '/terms/');
 }

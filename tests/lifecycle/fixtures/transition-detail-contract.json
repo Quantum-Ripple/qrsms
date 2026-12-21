@@ -1,0 +1,144 @@
+{
+  "origin": "Reduced from actual local Django-rendered responses; student/enrollment identifiers and names anonymized. Nullability and field structure retained.",
+  "class_total_observed": 30,
+  "class_completed_observed": 23,
+  "class_review_observed": 7,
+  "results": [
+    {
+      "student": 1001,
+      "id": 5000,
+      "outcome": "PROMOTED",
+      "reason": "Exact audited destination retained. Current placement is shown separately.",
+      "placement_status": "PLACED",
+      "source": {
+        "enrollment_id": 5001,
+        "class_instance": 26,
+        "academic_year": 3,
+        "year": "2026",
+        "label": "Grade 7 West \u00b7 2026"
+      },
+      "destination": {
+        "enrollment_id": 5000,
+        "class_instance": 56,
+        "academic_year": 5,
+        "year": "2027",
+        "label": "Grade 8 West \u00b7 2027"
+      },
+      "current": {
+        "enrollment_id": 5000,
+        "class_instance": 56,
+        "academic_year": 5,
+        "year": "2027",
+        "label": "Grade 8 West \u00b7 2027"
+      },
+      "active_record": null,
+      "last_recorded": {
+        "enrollment_id": 5001,
+        "class_instance": 26,
+        "academic_year": 3,
+        "year": "2026",
+        "label": "Grade 7 West \u00b7 2026"
+      },
+      "source_class": 26,
+      "eligible": false,
+      "student_name": "Contract Student 1",
+      "admission_number": "CONTRACT-001"
+    },
+    {
+      "student": 1002,
+      "id": null,
+      "outcome": "REVIEW",
+      "reason": "Missing active enrollment",
+      "placement_status": "MISSING_ACTIVE_ENROLLMENT",
+      "source": {
+        "enrollment_id": 5002,
+        "class_instance": 26,
+        "academic_year": 3,
+        "year": "2026",
+        "label": "Grade 7 West \u00b7 2026"
+      },
+      "destination": null,
+      "current": null,
+      "active_record": null,
+      "last_recorded": {
+        "enrollment_id": 5002,
+        "class_instance": 26,
+        "academic_year": 3,
+        "year": "2026",
+        "label": "Grade 7 West \u00b7 2026"
+      },
+      "source_class": 26,
+      "eligible": false,
+      "student_name": "Contract Student 2",
+      "admission_number": "CONTRACT-002"
+    },
+    {
+      "student": 1003,
+      "id": null,
+      "outcome": "REVIEW",
+      "reason": "Missing active enrollment",
+      "placement_status": "MISSING_ACTIVE_ENROLLMENT",
+      "source": {
+        "enrollment_id": 5003,
+        "class_instance": 26,
+        "academic_year": 3,
+        "year": "2026",
+        "label": "Grade 7 West \u00b7 2026"
+      },
+      "destination": null,
+      "current": null,
+      "active_record": null,
+      "last_recorded": {
+        "enrollment_id": 5003,
+        "class_instance": 26,
+        "academic_year": 3,
+        "year": "2026",
+        "label": "Grade 7 West \u00b7 2026"
+      },
+      "source_class": 26,
+      "eligible": false,
+      "student_name": "Contract Student 3",
+      "admission_number": "CONTRACT-003"
+    },
+    {
+      "student": 1004,
+      "id": 5004,
+      "outcome": "PROMOTED",
+      "reason": "Exact audited destination retained. Current placement is shown separately.",
+      "placement_status": "PLACED",
+      "source": {
+        "enrollment_id": 5005,
+        "class_instance": 29,
+        "academic_year": 3,
+        "year": "2026",
+        "label": "Grade 8 East \u00b7 2026"
+      },
+      "destination": {
+        "enrollment_id": 5004,
+        "class_instance": 59,
+        "academic_year": 5,
+        "year": "2027",
+        "label": "Grade 9 East \u00b7 2027"
+      },
+      "current": {
+        "enrollment_id": 5004,
+        "class_instance": 59,
+        "academic_year": 5,
+        "year": "2027",
+        "label": "Grade 9 East \u00b7 2027"
+      },
+      "active_record": null,
+      "last_recorded": {
+        "enrollment_id": 5005,
+        "class_instance": 29,
+        "academic_year": 3,
+        "year": "2026",
+        "label": "Grade 8 East \u00b7 2026"
+      },
+      "source_class": 29,
+      "eligible": false,
+      "student_name": "Contract Student 4",
+      "admission_number": "CONTRACT-004"
+    }
+  ]
+}

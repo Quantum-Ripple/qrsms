@@ -6,11 +6,12 @@ export default {
     return res.data
   },
 
-  async filter(class_level, stream) {
+  async filter(class_level, stream, class_instance) {
     const res = await api.get('/students/filter/', {
       params: {
       class_level,
-      stream
+      stream,
+      class_instance
     }
     })
     return res.data

@@ -1,5 +1,6 @@
 
 import api from '../../../api/axios'
+import { fetchAllPages } from '../../../api/pagination'
 
 export default {
   
@@ -40,69 +41,11 @@ export default {
   },
 */
 async listAll(params = {}) {
-  // First request tells us how many records/pages exist.
-  const firstResponse = await api.get('/students/', {
-    params: {
-      ...params,
-      page: 1,
-    },
-  })
-
-  const firstData = firstResponse.data
-
-  // Non-paginated response
-  if (Array.isArray(firstData)) {
-    return firstData
-  }
-
-  const firstResults = Array.isArray(firstData?.results)
-    ? firstData.results
-    : []
-
-  const totalCount = Number(firstData?.count || firstResults.length)
-
-  // Determine page size from the first response.
-  const pageSize = firstResults.length || totalCount
-
-  if (!pageSize || totalCount <= pageSize) {
-    return firstResults
-  }
-
-  const totalPages = Math.ceil(totalCount / pageSize)
-
-  // Fetch remaining pages concurrently.
-  const requests = []
-
-  for (let page = 2; page <= totalPages; page++) {
-    requests.push(
-      api.get('/students/', {
-        params: {
-          ...params,
-          page,
-        },
-      })
-    )
-  }
-
-  const responses = await Promise.all(requests)
-
-  const remainingResults = responses.flatMap((response) => {
-    const data = response.data
-
-    return Array.isArray(data?.results)
-      ? data.results
-      : Array.isArray(data)
-        ? data
-        : []
-  })
-
-  return [...firstResults, ...remainingResults]
+  return fetchAllPages(api, '/students/', params, 200)
 },
   
-  async listpaginate(page = 1, search = '') {
-    const params = {
-        page,
-    }
+  async listpaginate(page = 1, search = '', filters = {}) {
+    const params = { ...filters, page }
 
     if (search.trim()) {
         params.search = search.trim()
@@ -147,8 +90,9 @@ async listAll(params = {}) {
     return res.data
   },
 
-  async reinstate(studentId, classInstanceId) {
-    const res = await api.post('/enrollments/place/', { student: studentId, class_instance: classInstanceId })
+  async reinstate(studentId, classInstanceId, expectedLastEnrollmentId, note = '') {
+    const res = await api.post('/enrollments/place/', { student: studentId, class_instance: classInstanceId,
+      ...(expectedLastEnrollmentId !== undefined ? { expected_last_enrollment_id: expectedLastEnrollmentId } : {}), note })
     return res.data
   },
 }

@@ -25,6 +25,7 @@
     </div>
 
     <p v-if="errorMessage" class="text-sm text-red-600">{{ errorMessage }}</p>
+    <p v-if="scopeYear && !errorMessage" class="text-sm text-gray-500">Compliance scope: classes in the official academic year {{ scopeYear }}. The date filter changes the reporting window.</p>
 
     <!-- KPI Cards -->
     <div class="portal-charts grid gap-6">
@@ -135,6 +136,7 @@ const activeTab = ref('all')
 
 const loading = ref(false)
 const errorMessage = ref('')
+const scopeYear = ref('')
 
 const attendanceRate = ref({ percentage: 0, present: 0, total: 0 })
 const submission = ref({ submitted: 0, total: 0 })
@@ -228,6 +230,7 @@ async function loadDashboard() {
   errorMessage.value = ''
   try {
     const data = await fetchComplianceDashboard(buildParams())
+    scopeYear.value = data.academic_year?.year || ''
     attendanceRate.value = data.attendance_rate
     submission.value = data.submission
     classes.value = data.classes

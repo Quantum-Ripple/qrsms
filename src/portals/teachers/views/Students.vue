@@ -163,7 +163,8 @@ async function fetchStudents() {
   try {
     students.value = await studentsApi.filter(
       activeClass.class_level,
-      activeClass.stream
+      activeClass.stream,
+      activeClass.class_instance
     )
   } catch (error) {
     console.error("Failed to fetch students:", error)
