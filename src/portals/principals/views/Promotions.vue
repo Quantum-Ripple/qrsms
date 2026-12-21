@@ -226,6 +226,7 @@
 </template>
 
 <script>
+import { operationalSchoolId } from '@/schoolContext/transport.js'
 import { useToast } from 'vue-toastification'
 import { useAuthStore } from '@/stores/authStore'
 import { readLifecyclePending, saveLifecyclePending, clearLifecyclePending } from '@/utils/lifecycleRecovery.js'
@@ -287,7 +288,7 @@ export default {
 
   computed: {
     accountScope() { return `${this.auth.user?.id || ''}:${this.schoolId || ''}` },
-    schoolId() { return this.auth.user?.school_id || this.auth.user?.school?.id || this.auth.user?.school },
+    schoolId() { return operationalSchoolId(this.auth.user) },
     laterYears() {
       const source = this.academicYears.find(y => y.id === Number(this.sourceYear))
       return this.academicYears.filter(y => source && y.start_date > source.start_date).sort((a,b) => a.start_date.localeCompare(b.start_date))

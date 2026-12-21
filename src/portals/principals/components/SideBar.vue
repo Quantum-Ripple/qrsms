@@ -266,6 +266,8 @@ const openSubmenu = ref(null)
 
 function isActive(target) {
   if (!target?.name) return false
+  if (target.params && !Object.entries(target.params).every(([key, value]) =>
+    String(route.params[key] || (key === 'section' ? route.meta.institutionDefault : '')) === String(value))) return false
 
   return route.matched.some(
     (record) => record.name === target.name

@@ -32,6 +32,7 @@ export async function harness(role = 'principal') {
     if (url.pathname.endsWith('.css')) return synthetic(url.href, {})
     if (url.pathname.endsWith('/api/axios.js')) return synthetic('api', { default: api })
     if (url.pathname.endsWith('/authStore.js')) return synthetic('auth', { useAuthStore: () => auth })
+    if (url.pathname.endsWith('/schoolContextStore.js')) return synthetic('school', { useSchoolContextStore: () => ({ selected: { school_id: 10 }, assignments: [{ school_id: 10 }], schoolId: 10, scopeKey: '1:10:0' }) })
     if (url.pathname.endsWith('/childStore.js')) return synthetic('child', { useChildStore: () => child })
     if (url.pathname.endsWith('/academicContextStore.js')) return synthetic('academic', { academicIdentity: user => user?.id ? `${user.school?.id ?? user.school_id ?? user.school}:${user.id}:${user.role}:${auth.sessionGeneration}` : '', useAcademicContextStore: () => ({ async init() {}, clear() {} }) })
     if (url.pathname.endsWith('/classStore.js')) return synthetic('class', { useClassStore: () => ({ activeClass: null, setClass() {}, clearClass() {} }) })

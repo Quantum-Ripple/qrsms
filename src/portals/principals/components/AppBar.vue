@@ -52,7 +52,7 @@
     </div>
 
     <!-- CENTER: Search -->
-    <div ref="searchRoot" class="qr-search-wrap" :data-open="search.isOpen.value" @keydown="search.keydown">
+    <div v-if="showSearch" ref="searchRoot" class="qr-search-wrap" :data-open="search.isOpen.value" @keydown="search.keydown">
       <button type="button" class="qr-search-mobile" aria-label="Open search" :aria-expanded="search.isOpen.value" @click="search.open">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="10.8" cy="10.8" r="7.2" /><path d="m16 16 5 5" /></svg>
       </button>
@@ -97,13 +97,16 @@
 
     <!-- RIGHT: Academic context and profile -->
     <div class="qr-appbar-right">
-      <NotificationBell />
-      <div class="qr-context-desktop">
+      <slot name="workspace-identity" />
+      <SchoolSwitcher />
+      <NotificationBell v-if="!managementIdentity(auth.user) || (schoolContext.workspace === 'principal' && schoolContext.selected)" />
+      <div v-if="!managementIdentity(auth.user) || (schoolContext.workspace === 'principal' && schoolContext.selected)" class="qr-context-desktop">
         <AcademicContextSelector />
       </div>
 
       <!-- Mobile academic context -->
       <button
+        v-if="!managementIdentity(auth.user) || (schoolContext.workspace === 'principal' && schoolContext.selected)"
         type="button"
         class="qr-icon-button qr-mobile-context"
         aria-label="Academic context"
@@ -145,7 +148,7 @@
 
               <div class="qr-profile-info">
                 <strong>{{ fullName }}</strong>
-                <span>Principal</span>
+                <span>{{ auth.user?.role === 'director' ? 'Director' : 'Principal' }}</span>
               </div>
             </div>
 
@@ -198,6 +201,7 @@
 </template>
 
 <script setup>
+import { managementIdentity } from '@/schoolContext/transport.js'
 import {
   computed,
   ref,
@@ -210,10 +214,13 @@ import { useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
 import { useAcademicContextStore, academicIdentity } from '@/stores/academicContextStore'
 import AcademicContextSelector from '@/components/AcademicContextSelector.vue'
+import SchoolSwitcher from '@/components/SchoolSwitcher.vue'
+import { useSchoolContextStore } from '@/stores/schoolContextStore'
 import { useGlobalSearch } from '@/search/useGlobalSearch.js'
 import NotificationBell from '@/components/NotificationBell.vue'
 
 const props = defineProps({
+  showSearch: { type: Boolean, default: true },
   title: {
     type: String,
     default: '',
@@ -236,6 +243,7 @@ const emit = defineEmits([
 
 const auth = useAuthStore()
 const academicContext = useAcademicContextStore()
+const schoolContext = useSchoolContextStore()
 const route = useRoute()
 
 const showProfileMenu = ref(false)
@@ -249,7 +257,7 @@ const fullName = computed(() => {
   const firstName = auth.user?.first_name || ''
   const lastName = auth.user?.last_name || ''
 
-  return `${firstName} ${lastName}`.trim() || 'Principal'
+  return `${firstName} ${lastName}`.trim() || (auth.user?.role === 'director' ? 'Director' : 'Principal')
 })
 
 const userInitial = computed(() =>
@@ -278,7 +286,7 @@ watch(
 
 function handleGlobalKeydown(event) {
   if (
-    (event.ctrlKey || event.metaKey) &&
+    props.showSearch && (event.ctrlKey || event.metaKey) &&
     event.key.toLowerCase() === 'k'
   ) {
     event.preventDefault()

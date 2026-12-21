@@ -1,6 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import Auth from '../api/Auth'
+import { useSchoolContextStore } from '@/stores/schoolContextStore'
 import { communicationAccess } from '@/communication/navigation.js'
+import { managementIdentity } from '@/schoolContext/transport.js'
 
 import LoginPage from '../views/LoginPage.vue'
 import PrivacyPage from '../views/privacy.vue'
@@ -19,6 +21,7 @@ const ROLE_TO_PORTAL_PATH = {
   student: '/student',
   teacher: '/teachers',
   principal: '/principal',
+  director: '/director',
   admin: '/principal',
   finance: '/finance',
   parent: '/parent',
@@ -28,6 +31,8 @@ const PORTAL_PREFIX_TO_ROLE = {
   student: 'student',
   teachers: 'teacher',
   principal: 'principal',
+  director: 'director',
+  'principal-reports': 'principal-reports',
   finance: 'finance',
   parent: 'parent',
 }
@@ -101,6 +106,24 @@ const routes = [
     meta: { requiresAuth: true, portalRole: 'teacher' }
   },
   {
+    path: '/director/:section(overview|schools|finance|academics|reports)?',
+    name: 'DirectorPortal',
+    component: () => import('../portals/directors/InstitutionalWorkspace.vue'),
+    props: route => ({ capability: 'director', section: route.params.section || 'overview' }),
+    meta: { requiresAuth: true, portalRole: 'director', institutionDefault: 'overview' }
+  },
+  {
+    path: '/principal-reports/:section(overview|schools|finance|academics|reports)?',
+    name: 'PrincipalInstitutionalReports',
+    component: () => import('../portals/directors/InstitutionalWorkspace.vue'),
+    props: route => ({ capability: 'principal', section: route.params.section || 'reports' }),
+    meta: { requiresAuth: true, portalRole: 'principal-reports', institutionDefault: 'reports' }
+  },
+  {
+    path: '/access-unavailable', name: 'AccessUnavailable',
+    component: () => import('../views/AccessUnavailable.vue'), meta: { requiresAuth: true }
+  },
+  {
     path: '/principal',
     name: 'PrincipalPortal',
     component: () => import('../portals/principals/layouts/DashboardLayout.vue'),
@@ -131,7 +154,7 @@ const router = createRouter({
 })
 
 
-router.beforeEach((to, from, next) => {
+router.beforeEach(async (to, from, next) => {
   const isAuthenticated = Auth.isAuthenticated()
   const user = Auth.getUser()
   const userPortalPath = getPortalPathForUser(user)
@@ -154,10 +177,18 @@ router.beforeEach((to, from, next) => {
     return next('/login')
   }
 
-  const communicationResult = communicationAccess(to, user)
-  if (communicationResult !== true) return next(communicationResult)
-
   if (requestedPortalRole) {
+    if (managementIdentity(user)) {
+      const context = useSchoolContextStore()
+      await context.init({ select: context.workspace === 'principal' }).catch(() => {})
+      if (['principal', 'director', 'principal-reports'].includes(requestedPortalRole)) {
+        if (requestedPortalRole === 'director' && !context.canOversee) return next(user.role === 'principal' || context.assignments.length ? '/principal' : '/access-unavailable')
+        if (requestedPortalRole === 'principal-reports' && !context.canReport) return next(userPortalPath)
+        if (!await context.enterWorkspace(requestedPortalRole)) return next(false)
+        const result = communicationAccess(to, user)
+        return next(result === true ? undefined : result)
+      }
+    }
     const normalizedUserRole = normalizeRole(user?.role)
     const expectedPortalPath = ROLE_TO_PORTAL_PATH[normalizedUserRole]
 
@@ -170,7 +201,8 @@ router.beforeEach((to, from, next) => {
       return next(expectedPortalPath)
     }
   }
-
+  const communicationResult = communicationAccess(to, user)
+  if (communicationResult !== true) return next(communicationResult)
   next()
 })
 

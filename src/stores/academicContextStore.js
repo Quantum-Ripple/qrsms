@@ -1,17 +1,18 @@
+import { operationalRole } from '@/schoolContext/transport.js'
 import { defineStore } from 'pinia'
 import api from '@/api/axios'
 import { useAuthStore } from './authStore'
+import { operationalSchoolId, operationalScope } from '@/schoolContext/transport.js'
 
 const flights = new WeakMap()
 export function academicIdentity(user = useAuthStore().user) {
   if (!user?.id) return ''
-  const school = user.school?.id ?? user.school_id ?? user.school
-  return `${school ?? ''}:${user.id}:${user.role}:${useAuthStore().sessionGeneration ?? 0}`
+  return `${operationalScope(user)}:${useAuthStore().sessionGeneration ?? 0}`
 }
 function storageKey() {
   const user = useAuthStore().user
   if (!user?.id) return null
-  return `academicContext:${user.school?.id ?? user.school_id ?? user.school}:${user.id}:${user.role}`
+  return `academicContext:${operationalSchoolId(user)}:${user.id}:${user.role}`
 }
 function savedSelection() {
   try { return JSON.parse(localStorage.getItem(storageKey())) } catch { return null }
@@ -29,7 +30,7 @@ export const useAcademicContextStore = defineStore('academicContext', {
     selectedTermId: s => s.scope === academicIdentity() ? s._selectedTermId : null,
     availableYears: s => s.scope === academicIdentity() ? s.years : [],
     allTerms() { return this.availableYears.flatMap(y => y.terms.map(t => ({ ...t, yearId: y.id }))) },
-    canSwitchYear: () => ['principal', 'finance', 'admin'].includes(useAuthStore().user?.role),
+    canSwitchYear: () => ['principal', 'finance', 'admin'].includes(operationalRole(useAuthStore().user)),
     currentAcademicYear() { return this.availableYears.find(y => y.id === this._currentYearId) || null },
     currentTerm() { return this.allTerms.find(t => t.id === this._currentTermId) || null },
     selectedAcademicYear() { return this.availableYears.find(y => y.id === this._selectedYearId) || null },

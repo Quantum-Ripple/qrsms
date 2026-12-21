@@ -1,5 +1,6 @@
 
 <script setup>
+import { operationalSchoolName } from '@/schoolContext/transport.js'
 import { ref, watch, computed, onMounted } from 'vue'
 import { getResultsFilters, getClassResults } from '../api/Grades'
 import StudentResults from '../components/assessments/results/StudentResults.vue'
@@ -150,7 +151,7 @@ function exportResults() {
 
 function printResults() {
   const previousTitle = document.title
-  document.title = auth.user?.school_name || previousTitle
+  document.title = operationalSchoolName(auth.user) || previousTitle
 
   window.addEventListener('afterprint', () => {
     document.title = previousTitle

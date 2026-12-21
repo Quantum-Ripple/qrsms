@@ -177,6 +177,7 @@
 </template>
 
 <script setup>
+import { operationalSchoolId } from '@/schoolContext/transport.js'
 
 import { ref, computed } from "vue"
 import { placementIssue, reportedPlacement } from "@/utils/studentPlacement"
@@ -198,7 +199,7 @@ const auth = useAuthStore()
 // --------------------------------------------------
 
 const user = auth.user || {}
-const school_id = user.school?.id || user.school_id
+const school_id = operationalSchoolId(user)
 const reportYear = ref('')
 const { data: reportYears } = useQuery({ queryKey: ['academic-years', school_id], queryFn: fetchAcademicYears })
 

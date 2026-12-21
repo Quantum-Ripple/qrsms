@@ -2,7 +2,7 @@
   <section v-if="authorized" class="communication-area min-w-0 space-y-5" aria-label="Communication">
     <header class="flex flex-wrap items-center justify-between gap-3">
       <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Communication</h1>
-      <RouterLink v-if="auth.user.role === 'principal'" :to="{ name: names.compose }" :aria-current="route.meta.communicationTab === 'compose' ? 'page' : undefined" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Compose</RouterLink>
+      <RouterLink v-if="operationalRole(auth.user) === 'principal'" :to="{ name: names.compose }" :aria-current="route.meta.communicationTab === 'compose' ? 'page' : undefined" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Compose</RouterLink>
     </header>
     <nav class="communication-tabs flex min-w-0 max-w-full gap-1 overflow-x-auto border-b border-slate-200" aria-label="Communication pages">
       <RouterLink v-for="tab in tabs" :key="tab.key" :to="{ name: tab.name }"
@@ -18,6 +18,7 @@
 </template>
 
 <script setup>
+import { operationalRole } from '@/schoolContext/transport.js'
 import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
@@ -27,9 +28,9 @@ import { communicationIdentity, communicationNames, communicationTabs } from './
 
 const auth = useAuthStore()
 const route = useRoute()
-const authorized = computed(() => auth.user?.role === route.meta.communicationRole)
-const names = computed(() => communicationNames[auth.user?.role] || {})
-const tabs = computed(() => communicationTabs(auth.user?.role))
+const authorized = computed(() => operationalRole(auth.user) === route.meta.communicationRole)
+const names = computed(() => communicationNames[operationalRole(auth.user)] || {})
+const tabs = computed(() => communicationTabs(operationalRole(auth.user)))
 const identity = computed(() => communicationIdentity(auth.user))
 const pageKey = computed(() => `${identity.value}:${route.name}:${route.params.id || ''}`)
 watch(identity, () => { resetPrivateChat(auth.user); syncNotificationIdentity(auth.user) }, { immediate: true, flush: 'sync' })

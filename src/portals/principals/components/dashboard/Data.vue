@@ -84,6 +84,7 @@
 
 
 <script setup>
+import { operationalSchoolId } from '@/schoolContext/transport.js'
 
 import { ref, computed, watch, nextTick, onBeforeUnmount } from 'vue'
 
@@ -120,7 +121,7 @@ let roleChart = null
 
 // School
 const auth = useAuthStore()
-const school_id = auth.user?.school || ""
+const school_id = operationalSchoolId(auth.user) || ""
 
 
 // Dashboard statistics

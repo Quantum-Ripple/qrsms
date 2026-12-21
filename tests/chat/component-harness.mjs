@@ -74,6 +74,10 @@ export async function componentHarness({ role = 'parent', routed = false, initia
     })
     return module
   }
+  // Prime the dependency shared by several independently linked SFC graphs.
+  // Concurrent VM linking of the same uncached source can otherwise race.
+  const transportModule = await load(new URL('../../src/schoolContext/transport.js', import.meta.url))
+  await transportModule.evaluate()
   const chatModule = await load(new URL('../../src/api/privateChat.js', import.meta.url))
   await chatModule.evaluate()
   const inboxModule = await load(new URL('../../src/api/notificationInbox.js', import.meta.url))

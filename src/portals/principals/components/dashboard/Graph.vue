@@ -35,6 +35,7 @@
 </template>
 
 <script setup>
+import { operationalSchoolId } from '@/schoolContext/transport.js'
 import { ref, onMounted, onUnmounted, watch } from 'vue'
 import {
   Chart,
@@ -102,7 +103,7 @@ const defaultClassLevels = []
 const defaultStudentsPerClass = []
 
 // Read user -> school id
-const school_id = auth.user?.school || ""
+const school_id = operationalSchoolId(auth.user) || ""
 
 let dashboardRequest = 0
 let isMounted = false

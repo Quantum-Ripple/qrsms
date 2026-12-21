@@ -50,7 +50,7 @@ export async function launchBrowser() {
       pending.delete(message.id)
       if (message.error) request?.reject(new Error(JSON.stringify(message.error)))
       else request?.resolve(message.result)
-    } else for (const handler of listeners.get(message.method) || []) handler(message.params)
+    } else for (const handler of listeners.get(message.method) || []) handler(message.params, message.sessionId)
   }
   function send(method, params = {}, sessionId) {
     return new Promise((resolve, reject) => {
@@ -68,6 +68,24 @@ export async function launchBrowser() {
   listeners.set('Runtime.exceptionThrown', [event => errors.push(event.exceptionDetails.exception?.description || event.exceptionDetails.text)])
   return {
     command, errors,
+    async newTab() {
+      const target = await send('Target.createTarget', { url: 'about:blank' })
+      const attached = await send('Target.attachToTarget', { targetId: target.targetId, flatten: true })
+      const tabCommand = (method, params) => send(method, params, attached.sessionId)
+      await tabCommand('Page.enable'); await tabCommand('Runtime.enable')
+      return {
+        command: tabCommand,
+        on(name, handler) {
+          if (!listeners.has(name)) listeners.set(name, [])
+          listeners.get(name).push((params, id) => { if (id === attached.sessionId) handler(params) })
+        },
+        async evaluate(expression) {
+          const result = await tabCommand('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })
+          if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description || result.exceptionDetails.text)
+          return result.result.value
+        },
+      }
+    },
     on(name, handler) { if (!listeners.has(name)) listeners.set(name, []); listeners.get(name).push(handler) },
     async evaluate(expression) {
       const result = await command('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })

@@ -10,6 +10,7 @@
 </template>
 
 <script setup>
+import { operationalRole } from '@/schoolContext/transport.js'
 import { computed } from 'vue'
 import { useAuthStore } from '@/stores/authStore'
 import { communicationIdentity } from './navigation.js'
@@ -19,5 +20,5 @@ import MessageTemplateEditor from './MessageTemplateEditor.vue'
 
 const auth = useAuthStore()
 const identity = computed(() => communicationIdentity(auth.user))
-const authorized = computed(() => auth.user?.role === 'principal')
+const authorized = computed(() => operationalRole(auth.user) === 'principal')
 </script>

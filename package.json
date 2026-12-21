@@ -4,6 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "test:school-context": "node --experimental-vm-modules tests/school-context/context.test.mjs && node --experimental-vm-modules tests/school-context/router.test.mjs",
+    "test:school-context:browser": "node tests/school-context/browser.mjs",
+    "test:institutional": "node --experimental-vm-modules tests/school-context/institutional.test.mjs",
     "test:academic-configuration": "node --experimental-vm-modules tests/academic-configuration/configuration.test.mjs",
     "test:lifecycle": "node --experimental-vm-modules tests/lifecycle/promotions.test.mjs",
     "test:responsive": "node tests/responsive/check.js && node tests/responsive/routes.js && node tests/responsive/interactions.js",

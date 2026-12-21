@@ -1,3 +1,4 @@
+import { operationalRole } from '../schoolContext/transport.js'
 import { PAYMENTS } from '../constants/payment'
 
 export const PROOF_STATUSES = Object.freeze([
@@ -16,7 +17,7 @@ export const schoolToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'A
 export const paymentMethodLabel = (value) => PAYMENTS.find((item) => item.value === value)?.label || value || '—'
 export const proofMoney = (value) => Number(value).toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 export const proofDateTime = (value) => value ? new Date(value).toLocaleString('en-KE', { timeZone: 'Africa/Nairobi', dateStyle: 'medium', timeStyle: 'short' }) : '—'
-export const canReviewPaymentProofs = (user) => user?.is_active !== false && ['finance', 'admin', 'principal', 'bursar'].includes(String(user?.role || '').toLowerCase())
+export const canReviewPaymentProofs = (user) => user?.is_active !== false && ['finance', 'admin', 'principal', 'bursar'].includes(String(operationalRole(user) || '').toLowerCase())
 
 export function validateProofFile(file) {
   if (!file) return 'Choose a receipt image or PDF.'

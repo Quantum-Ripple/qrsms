@@ -64,6 +64,7 @@
 
 
 <script setup>
+import { operationalSchoolId } from '@/schoolContext/transport.js'
 
 import { ref, computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
@@ -87,7 +88,7 @@ const auth = useAuthStore()
 
 const user = auth.user || {}
 
-const school_id = user.school?.id || user.school_id || ''
+const school_id = operationalSchoolId(user) || ''
 
 
 // =========================================================

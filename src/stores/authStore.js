@@ -68,8 +68,18 @@ export const useAuthStore = defineStore('auth', {
       if (refreshFlight) return refreshFlight
       const generation = this.sessionGeneration
       const flight = (async () => {
-        const { data } = await api.post('token/refresh/') // cookie sent automatically
+        const refresh = () => api.post('token/refresh/') // cookie sent automatically
+        const { data } = typeof navigator !== 'undefined' && navigator.locks?.request
+          ? await navigator.locks.request('qrsms:session-refresh', refresh) : await refresh()
         if (generation !== this.sessionGeneration) throw new Error('The session changed during refresh.')
+        let identity
+        try {
+          identity = JSON.parse(atob(data.access.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).user_id
+        } catch { /* The API validates JWTs; old fixtures need not contain a user ID. */ }
+        if (identity != null && this.user && String(identity) !== String(this.user.id)) {
+          this.forceLogout()
+          throw new Error('This browser session changed accounts. Sign in again before continuing.')
+        }
         this.accessToken = data.access
         return data.access
       })()

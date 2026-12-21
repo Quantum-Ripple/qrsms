@@ -6,6 +6,7 @@ import { readFile } from 'node:fs/promises'
 import vm from 'node:vm'
 import axios from 'axios'
 import * as pinia from 'pinia'
+import * as schoolTransport from '../../src/schoolContext/transport.js'
 
 const token = seconds => `header.${Buffer.from(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + seconds })).toString('base64url')}.signature`
 
@@ -17,7 +18,8 @@ async function fixture(handler) {
     for (const [key, value] of Object.entries(exports)) this.setExport(key, value)
   }, { context })
   const apiModule = new vm.SourceTextModule(await readFile(new URL('../../src/api/axios.js', import.meta.url), 'utf8'), { context })
-  await apiModule.link(name => synthetic(name === 'axios' ? { default: axios } : { useAuthStore: () => auth }))
+  await apiModule.link(name => synthetic(name === 'axios' ? { default: axios } :
+    name.includes('schoolContext/transport') ? schoolTransport : { useAuthStore: () => auth }))
   await apiModule.evaluate()
   api = apiModule.namespace.default
   const storeModule = new vm.SourceTextModule(await readFile(new URL('../../src/stores/authStore.js', import.meta.url), 'utf8'), { context })
@@ -55,6 +57,14 @@ test('healthy access tokens do not cause extra refresh requests', async () => {
   const ui = await fixture(() => ({ data: { count: 0 } }))
   await ui.api.get('notifications/')
   assert.equal(ui.calls.length, 1)
+})
+
+test('refresh cannot silently replace the account when another tab changes its cookie session', async () => {
+  const switched = `header.${Buffer.from(JSON.stringify({ user_id: 99, exp: 4000000000 })).toString('base64url')}.signature`
+  const ui = await fixture(() => ({ data: { access: switched } }))
+  await assert.rejects(ui.auth.refreshAccessToken(), /changed accounts/)
+  assert.equal(ui.auth.user, null)
+  assert.equal(ui.auth.accessToken, null)
 })
 
 test('public recovery bypasses expired sessions and never refreshes on its own 401', async () => {

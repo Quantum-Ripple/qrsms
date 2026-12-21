@@ -89,7 +89,7 @@ function startAgain() {
 
 async function completeLogin(user) {
   if (!user?.role) throw new Error('The sign-in response is incomplete.')
-  const paths = { student: '/student', teacher: '/teachers', principal: '/principal',
+  const paths = { student: '/student', teacher: '/teachers', principal: '/principal', director: '/director',
     admin: '/principal', finance: '/finance', parent: '/parent' }
   const path = paths[user.role.toLowerCase()]
   if (!path) {

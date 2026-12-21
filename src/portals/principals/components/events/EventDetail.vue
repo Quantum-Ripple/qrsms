@@ -12,7 +12,7 @@
       </div>
       <h2 class="mb-4 break-words text-xl font-semibold text-slate-900">{{ announcement.title }}</h2>
       <p class="whitespace-pre-line break-words text-sm leading-7 text-slate-700">{{ announcement.message }}</p>
-      <div v-if="auth.user?.role === 'principal' && announcement.fcm_status && announcement.fcm_status !== 'not_requested'" class="mt-5 border-t border-slate-100 pt-4 text-xs text-slate-500">
+      <div v-if="operationalRole(auth.user) === 'principal' && announcement.fcm_status && announcement.fcm_status !== 'not_requested'" class="mt-5 border-t border-slate-100 pt-4 text-xs text-slate-500">
         <p>Mobile push: {{ pushLabel(announcement.fcm_status) }}. Provider acceptance does not confirm handset delivery.</p>
         <p v-if="announcement.fcm_result?.error" class="mt-2">{{ announcement.fcm_result.error }}</p>
         <button v-if="['pending', 'not_submitted'].includes(announcement.fcm_status)" type="button" :disabled="retrying" class="mt-3 text-sm text-blue-700 underline disabled:opacity-50" @click="retryPush">Retry mobile push</button>
@@ -24,6 +24,7 @@
 </template>
 
 <script setup>
+import { operationalRole } from '@/schoolContext/transport.js'
 import { onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
@@ -61,7 +62,7 @@ function pushLabel(value) {
 }
 
 async function retryPush() {
-  if (!current() || auth.user?.role !== 'principal' || retrying.value || !['pending', 'not_submitted'].includes(announcement.value?.fcm_status)) return
+  if (!current() || operationalRole(auth.user) !== 'principal' || retrying.value || !['pending', 'not_submitted'].includes(announcement.value?.fcm_status)) return
   retrying.value = true
   try { await eventApi.retryAnnouncementPush(props.id); if (current()) await load() }
   catch (err) { if (current()) error.value = err?.response?.data?.detail || 'Mobile push cannot be retried.' }

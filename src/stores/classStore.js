@@ -1,4 +1,11 @@
 import { defineStore } from "pinia"
+import { useAuthStore } from './authStore'
+import { operationalSchoolId } from '@/schoolContext/transport.js'
+
+const storageKey = () => {
+  const user = useAuthStore().user
+  return `qrsms:activeClass:${user?.id || ''}:${operationalSchoolId(user) || ''}`
+}
 
 export const useClassStore = defineStore("classStore", {
   state: () => ({
@@ -8,7 +15,8 @@ export const useClassStore = defineStore("classStore", {
   actions: {
 
     loadInitialClass() {
-      const saved = JSON.parse(localStorage.getItem("activeClass"))
+      let saved
+      try { saved = JSON.parse(sessionStorage.getItem(storageKey())) } catch { saved = null }
       if (saved && typeof saved === "object") {
         this.activeClass = saved
       }
@@ -18,15 +26,15 @@ export const useClassStore = defineStore("classStore", {
       this.activeClass = cls && typeof cls === "object" ? { ...cls } : null
 
       if (this.activeClass) {
-        localStorage.setItem("activeClass", JSON.stringify(this.activeClass))
+        try { sessionStorage.setItem(storageKey(), JSON.stringify(this.activeClass)) } catch { /* Memory remains available. */ }
       } else {
-        localStorage.removeItem("activeClass")
+        try { sessionStorage.removeItem(storageKey()) } catch { /* Memory remains available. */ }
       }
     },
 
     clearClass() {
       this.activeClass = null
-      localStorage.removeItem("activeClass")
+      try { sessionStorage.removeItem(storageKey()) } catch { /* Memory remains available. */ }
     }
 
   }

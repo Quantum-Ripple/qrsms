@@ -168,6 +168,7 @@
 </template>
 
 <script setup>
+import { operationalSchoolId } from '@/schoolContext/transport.js'
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import * as smsApi from '../../api/sms.js'
@@ -186,7 +187,7 @@ const router = useRouter()
 const route = useRoute()
 const current = useCommunicationScope('principal')
 const user = auth.user || {}
-const schoolId = user.school_id ?? user.school?.id ?? user.school
+const schoolId = operationalSchoolId(user)
 const userId = user.id
 
 const form = reactive({ title: '', message: '', announcementAudience: 'parents' })

@@ -27,4 +27,6 @@ dist-ssr
 *.txt
 tests/responsive/artifacts/
 !tests/lifecycle/*.mjs
+!tests/school-context/*.mjs
+!tests/finance/payment-proof.test.mjs
 tests/lifecycle/artifacts/

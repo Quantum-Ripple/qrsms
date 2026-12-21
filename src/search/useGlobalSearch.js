@@ -1,3 +1,5 @@
+import { operationalRole } from '@/schoolContext/transport.js'
+import { operationalScope } from '@/schoolContext/transport.js'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
@@ -63,7 +65,7 @@ export function useGlobalSearch() {
   }
   async function navigate(result) {
     const current = generation
-    const target = resolveSearchResult(result, auth.user?.role)
+    const target = resolveSearchResult(result, operationalRole(auth.user))
     if (!target || !router.hasRoute(target.name)) return
     // Parent learner endpoints use the existing child store's selection.
     if (auth.user?.role === 'parent' && ['assignment', 'note'].includes(result.entity_type)) {
@@ -116,7 +118,7 @@ export function useGlobalSearch() {
         const rows = await searchRecords(text, controller.signal)
         if (current !== generation) return
         results.value = rows.filter(result => {
-          const target = resolveSearchResult(result, auth.user?.role)
+          const target = resolveSearchResult(result, operationalRole(auth.user))
           return target && router.hasRoute(target.name)
         })
         selected.value = results.value.length ? 0 : -1
@@ -128,7 +130,7 @@ export function useGlobalSearch() {
     }, 300)
   }, { flush: 'sync' })
   watch(() => route.fullPath, () => close())
-  watch(() => [auth.user?.id, auth.user?.role, auth.user?.school, auth.sessionGeneration], () => {
+  watch(() => [operationalScope(auth.user), auth.sessionGeneration], () => {
     close()
     query.value = ''
   })

@@ -153,6 +153,7 @@
 </template>
 
 <script setup>
+import { operationalSchoolId } from '@/schoolContext/transport.js'
 import { ref, computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import teachersApi from '../../api/Teachers.js'
@@ -168,7 +169,7 @@ import { useAuthStore } from '@/stores/authStore.js'
 // --------------------------------------------------
 
 const user = useAuthStore().user || {}
-const school_id = user.school?.id || user.school_id
+const school_id = operationalSchoolId(user)
 
 
 // --------------------------------------------------

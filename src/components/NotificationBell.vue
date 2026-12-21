@@ -54,6 +54,7 @@
 </template>
 
 <script setup>
+import { operationalRole } from '@/schoolContext/transport.js'
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
@@ -117,7 +118,7 @@ async function toggle() {
 }
 
 async function openInbox() {
-  const name = inboxRoutes[auth.user?.role]
+  const name = inboxRoutes[operationalRole(auth.user)]
   open.value = false
   if (name) await router.push({ name })
 }

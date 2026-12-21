@@ -1,3 +1,4 @@
+import { operationalSchoolId, operationalRole } from '../schoolContext/transport.js'
 export const communicationRoles = ['principal', 'parent', 'teacher', 'finance']
 
 export const communicationNames = {
@@ -11,7 +12,7 @@ export function communicationIdentity(user) {
   if (!user?.id) return ''
   // Keep the established account namespace. Parent accounts without a school
   // continue to use the API's canonical parent-profile school resolution.
-  return `${user.id}:${user.school_id ?? user.school?.id ?? user.school ?? ''}:${user.role || ''}`
+  return `${user.id}:${operationalSchoolId(user) ?? ''}:${user.role || ''}`
 }
 
 export function communicationTabs(role) {
@@ -30,9 +31,9 @@ export function communicationSidebar(role) {
 export function communicationAccess(to, user) {
   if (to.meta.legacyAnnouncementTarget) {
     if (user?.role === 'admin') return true
-    if (user?.role === 'principal') return { name: to.meta.legacyAnnouncementTarget, params: to.params, query: to.query, hash: to.hash }
+    if (operationalRole(user) === 'principal') return { name: to.meta.legacyAnnouncementTarget, params: to.params, query: to.query, hash: to.hash }
   }
-  if (!to.meta.communicationRole || to.meta.communicationRole === user?.role) return true
-  const paths = { principal: '/principal', parent: '/parent', teacher: '/teachers', finance: '/finance', student: '/student', admin: '/principal' }
+  if (!to.meta.communicationRole || to.meta.communicationRole === operationalRole(user)) return true
+  const paths = { principal: '/principal', director: '/director', parent: '/parent', teacher: '/teachers', finance: '/finance', student: '/student', admin: '/principal' }
   return paths[user?.role] || '/login'
 }
