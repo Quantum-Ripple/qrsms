@@ -11,7 +11,7 @@
       </p>
 
       <div class="w-full max-w-full min-w-0">
-        <apexchart
+        <VueApexCharts
           v-if="monthChartData.series.length"
           type="bar"
           height="300"
@@ -37,7 +37,7 @@
       </p>
 
       <div class="w-full max-w-full min-w-0">
-        <apexchart
+        <VueApexCharts
           v-if="classChartData.series.length"
           type="pie"
           height="300"
@@ -62,7 +62,6 @@
 <script setup>
 import { ref, watch } from 'vue'
 import { academicIdentity } from '@/stores/academicContextStore'
-import ApexCharts from 'apexcharts'
 import VueApexCharts from 'vue3-apexcharts'
 import { feeByMonth, feeByClass } from '../../api/dashboard'
 
