@@ -152,7 +152,11 @@
           </div>
 
 
-          <!-- Active Status -->
+          <p class="portal-span-full text-sm text-gray-600">
+            Effective status: {{ parent.effective_is_active ? 'Active' : 'Inactive' }}.
+            Access also requires an active associated student and an unrestricted account.
+          </p>
+          <!-- Administrative restriction -->
           <div class="portal-span-full">
 
             <label class="flex items-center gap-3 cursor-pointer">
@@ -164,7 +168,7 @@
               />
 
               <span class="text-sm font-medium text-gray-700">
-                Parent is active
+                Administrative access enabled
               </span>
 
             </label>

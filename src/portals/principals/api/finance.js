@@ -1,3 +1,4 @@
+import { listExpenditures } from '../../../api/expenditures'
 import api from '../../../api/axios'
 
 
@@ -69,15 +70,7 @@ export const getStudentPayments = async (studentId) => {
 }
 
 
-export const getExpenditures = async () => {
-  try {
-    const response = await api.get('/expenditures/')
-    return response.data
-  } catch (error) {
-    console.error('Error fetching expenditures:', error)
-    throw error
-  }
-}
+export const getExpenditures = listExpenditures
 
 export const createInvoice = async (data) => {
   try {

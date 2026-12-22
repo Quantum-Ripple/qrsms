@@ -40,7 +40,7 @@
           <div class="shrink-0">
 
             <span
-              v-if="parent.is_active"
+              v-if="parent.effective_is_active"
               class="inline-flex rounded-full bg-green-100 px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-medium text-green-700"
             >
               Active Parent
@@ -127,67 +127,14 @@
 
       </section>
 
-      <!-- Parent Account -->
-       <!--
-      <section
-        class="w-full min-w-0 rounded-2xl bg-white p-4 sm:p-6 shadow overflow-hidden"
-      >
-
-        <h3 class="mb-5 text-lg font-semibold text-gray-800">
-          Parent Account
-        </h3>
-
-
-        <div class="mb-5">
-
-          <div
-            v-if="hasAccount"
-            class="w-full min-w-0 rounded-lg bg-green-50 p-4 overflow-hidden"
-          >
-            <p class="font-medium text-green-800">
-              Parent account exists
-            </p>
-
-            <p class="mt-1 text-sm text-green-700 break-words overflow-wrap-anywhere">
-              {{ parent.user_details }}
-            </p>
-          </div>
-
-
-          <div
-            v-else
-            class="w-full min-w-0 rounded-lg bg-yellow-50 p-4 overflow-hidden"
-          >
-            <p class="font-medium text-yellow-800">
-              No parent account
-            </p>
-
-            <p class="mt-1 text-sm text-yellow-700 break-words">
-              This parent does not currently have a user account.
-            </p>
-          </div>
-
-        </div>
-
-
-        <button
-          v-if="hasAccount"
-          @click="openResetPassword"
-          class="w-full sm:w-auto rounded-lg bg-green-600 px-5 py-3 text-white transition hover:bg-green-700"
-        >
-          Reset Parent Password
-        </button>
-
-
-        <button
-        v-else
-        @click="openCreateAccount"
-        class="w-full sm:w-auto rounded-lg bg-blue-600 px-5 py-3 text-white transition hover:bg-blue-700"
-      >
-        Create Parent Account
-      </button>
-      </section>-->
-
+      <section class="rounded-2xl bg-white p-4 sm:p-6 shadow mb-5">
+        <h3 class="text-lg font-semibold">Parent account</h3>
+        <p class="mt-2">{{ parent.user ? 'Authentication account exists' : 'No authentication account' }}</p>
+        <p class="text-sm text-gray-600">Parents choose their own credentials using “Set or forgot password?”.</p>
+        <button v-if="!parent.user && parent.is_active && parent.active_students > 0" type="button"
+          :disabled="provisioning" class="mt-3 px-4 py-2 rounded-lg bg-blue-600 text-white"
+          @click="provisionAccount">{{ provisioning ? 'Provisioning...' : 'Provision missing account' }}</button>
+      </section>
 
       <!-- Students -->
       <section
@@ -203,8 +150,7 @@
           <span
             class="shrink-0 rounded-full bg-gray-100 px-3 py-1 text-xs sm:text-sm text-gray-600"
           >
-            {{ parent.students?.length || 0 }}
-            {{ parent.students?.length === 1 ? 'Student' : 'Students' }}
+            {{ parent.total_students ?? parent.students?.length ?? 0 }} total / {{ parent.active_students ?? 0 }} active
           </span>
 
         </div>
@@ -387,156 +333,7 @@
       </section>
 
 
-      <!-- Password Reset Modal -->
-      <div
-        v-if="resetModalVisible"
-        class="portal-dialog-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-4 overflow-y-auto"
-      >
-
-        <div
-          class="portal-dialog w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-white p-4 sm:p-6 shadow-xl"
-        >
-
-          <h3 class="text-lg sm:text-xl font-semibold text-gray-800">
-            Reset Parent Password
-          </h3>
-
-          <p class="mt-2 text-sm text-gray-500 break-words">
-            Enter a new password for {{ parent.full_name }}.
-          </p>
-
-
-          <div class="mt-5">
-
-            <label class="mb-2 block text-sm font-medium text-gray-700">
-              New Password
-            </label>
-
-            <input
-              v-model="newPassword"
-              type="password"
-              placeholder="Enter new password"
-              class="w-full min-w-0 rounded-lg border border-gray-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-
-          </div>
-
-
-          <div class="mt-4">
-
-            <label class="mb-2 block text-sm font-medium text-gray-700">
-              Confirm Password
-            </label>
-
-            <input
-              v-model="confirmPassword"
-              type="password"
-              placeholder="Confirm new password"
-              class="w-full min-w-0 rounded-lg border border-gray-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-
-          </div>
-
-
-          <div class="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
-
-            <button
-              @click="closeResetPassword"
-              class="w-full sm:w-auto rounded-lg border border-gray-300 px-4 py-2.5 text-gray-700 transition hover:bg-gray-50"
-            >
-              Cancel
-            </button>
-
-            <button
-              @click="resetPassword"
-              :disabled="!newPassword || resetting"
-              class="w-full sm:w-auto rounded-lg bg-green-600 px-4 py-2.5 text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {{ resetting ? 'Resetting...' : 'Reset Password' }}
-            </button>
-
-          </div>
-
-        </div>
-
-      </div>
-
-        <!-- Create Parent Account Modal -->
-  <div
-    v-if="createAccountModalVisible"
-    class="portal-dialog-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-4 overflow-y-auto"
-  >
-
-    <div
-      class="portal-dialog w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl bg-white p-4 sm:p-6 shadow-xl"
-    >
-
-      <h3 class="text-lg sm:text-xl font-semibold text-gray-800">
-        Create Parent Account
-      </h3>
-
-      <p class="mt-2 text-sm text-gray-500 break-words">
-        Set login credentials for {{ parent.full_name }}.
-      </p>
-
-
-      <div class="mt-5">
-
-        <label class="mb-2 block text-sm font-medium text-gray-700">
-          Username / Email
-        </label>
-
-        <input
-          v-model="newUsername"
-          type="text"
-          placeholder="Enter username or email"
-          class="w-full min-w-0 rounded-lg border border-gray-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-
-      </div>
-
-
-      <div class="mt-4">
-
-        <label class="mb-2 block text-sm font-medium text-gray-700">
-          Password
-        </label>
-
-        <input
-          v-model="accountPassword"
-          type="password"
-          placeholder="Enter password"
-          class="w-full min-w-0 rounded-lg border border-gray-300 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-
-      </div>
-
-
-      <div class="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
-
-        <button
-          @click="closeCreateAccount"
-          class="w-full sm:w-auto rounded-lg border border-gray-300 px-4 py-2.5 text-gray-700 transition hover:bg-gray-50"
-        >
-          Cancel
-        </button>
-
-        <button
-          @click="submitCreateAccount"
-          :disabled="!newUsername || !accountPassword || creatingAccount"
-          class="w-full sm:w-auto rounded-lg bg-blue-600 px-4 py-2.5 text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {{ creatingAccount ? 'Creating...' : 'Create Account' }}
-        </button>
-
-      </div>
-
     </div>
-
-  </div>
-
-    </div>
-
 
     <!-- Loading -->
     <div
@@ -552,7 +349,7 @@
 
 <script setup>
 
-import { ref, computed, onMounted } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useToast } from 'vue-toastification'
 
@@ -568,24 +365,7 @@ const toast = useToast()
 
 const parent = ref(null)
 
-const resetModalVisible = ref(false)
-
-const resetting = ref(false)
-
-const newPassword = ref('')
-const confirmPassword = ref('')
-
-
-const createAccountModalVisible = ref(false)
-const creatingAccount = ref(false)
-const newUsername = ref('')
-const accountPassword = ref('')
-
-
-const hasAccount = computed(() => {
-  return !!parent.value?.user
-})
-
+const provisioning = ref(false)
 
 function editParent() {
   router.push({
@@ -607,97 +387,18 @@ function viewStudent(student) {
 }
 
 
-function openResetPassword() {
-  newPassword.value = ''
-  resetModalVisible.value = true
-}
-
-
-function closeResetPassword() {
-  resetModalVisible.value = false
-  newPassword.value = ''
-  confirmPassword.value = ''
-}
-
-
-async function resetPassword() {
-  if (newPassword.value.length < 8) {
-    toast.error('Password must be at least 8 characters.')
-    return
-  }
-
-  if (newPassword.value !== confirmPassword.value) {
-    toast.error('Passwords do not match.')
-    return
-  }
-
+async function provisionAccount() {
+  provisioning.value = true
   try {
-    resetting.value = true
-
-    await parentsApi.resetPassword(parent.value.id, {
-      password: newPassword.value,
-      confirm_password: confirmPassword.value
-    })
-
-    toast.success('Parent password reset successfully.')
-
-    newPassword.value = ''
-    confirmPassword.value = ''
-    resetModalVisible.value = false
-
+    await parentsApi.createAccount(parent.value.id, {})
+    parent.value = await parentsApi.get(parent.value.id)
+    toast.success('Account provisioned. The parent can set their credentials through OTP.')
   } catch (error) {
-    toast.error(getErrorMessage(error, 'Failed to reset parent password.'))
-
+    toast.error(getErrorMessage(error, 'Unable to provision this account.'))
   } finally {
-    resetting.value = false
+    provisioning.value = false
   }
 }
-
-
-function openCreateAccount() {
-  newUsername.value = parent.value.email || ''
-  accountPassword.value = ''
-  createAccountModalVisible.value = true
-}
-
-function closeCreateAccount() {
-  createAccountModalVisible.value = false
-  newUsername.value = ''
-  accountPassword.value = ''
-}
-
-async function submitCreateAccount() {
-  if (accountPassword.value.length < 8) {
-    toast.error('Password must be at least 8 characters.')
-    return
-  }
-
-  try {
-    creatingAccount.value = true
-
-    console.log('Creating account for parent', parent.value.id, {
-      username: newUsername.value
-    }) // temporary — remove once confirmed working
-
-    parent.value = await parentsApi.createAccount(parent.value.id, {
-      username: newUsername.value,
-      password: accountPassword.value
-    })
-
-    toast.success('Parent account created successfully.')
-    createAccountModalVisible.value = false
-
-  } catch (error) {
-    console.error('createAccount failed:', error) // temporary — shows the real cause in devtools
-
-    toast.error(getErrorMessage(error, 'Failed to create parent account.'))
-
-  } finally {
-    creatingAccount.value = false
-  }
-}
-
-
 
 onMounted(async () => {
 

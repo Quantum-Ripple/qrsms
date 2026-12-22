@@ -103,7 +103,7 @@
             <!-- ACTIONS -->
             <div class="flex gap-3 pt-4">
               <button
-                @click="editMode = true"
+                @click="beginEdit"
                 class="bg-blue-600 text-white px-4 py-2 rounded-lg"
               >
                 Edit
@@ -303,82 +303,14 @@
 
 </div>
 
-          <h4 class="text-lg font-medium mt-6 mb-4 portal-span-full">Parent 1 Details</h4>
-          <div class="portal-form-grid grid gap-4 portal-span-full">
-            <div>
-              <label class="block text-sm font-medium text-gray-600 mb-1">First Name</label>
-              <input v-model="form.parent1.first_name" class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"/>
-            </div>
-            <div>
-              <label class="block text-sm font-medium text-gray-600 mb-1">Last Name</label>
-              <input v-model="form.parent1.last_name" class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"/>
-            </div>
-            <div>
-              <label class="block text-sm font-medium text-gray-600 mb-1">Email</label>
-              <input v-model="form.parent1.email" type="email" class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"/>
-            </div>
-            <div>
-              <label class="block text-sm font-medium text-gray-600 mb-1">Phone</label>
-              <input v-model="form.parent1.phone" class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"/>
-            </div>
-            <div>
-              <label class="block text-sm font-medium text-gray-600 mb-1">Relationship</label>
-              <select v-model="form.parent1.relationship" class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400">
-                <option value="">Select Relationship</option>
-                <option value="Father">Father</option>
-                <option value="Mother">Mother</option>
-                <option value="Guardian">Guardian</option>
-              </select>
-            </div>
-            <div class="portal-span-full">
-              <label class="block text-sm font-medium text-gray-600 mb-1">Address</label>
-              <textarea v-model="form.parent1.address" rows="2" class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"></textarea>
-            </div>
-          </div>
+        <div class="portal-span-full space-y-4">
+          <ParentEditor v-for="(parent, index) in parentForms" :key="index"
+            v-model="parentForms[index]" :label="`Parent ${index + 1} details`"
+            @remove="parentForms.splice(index, 1)" />
+          <button type="button" class="px-4 py-2 bg-green-600 text-white rounded-lg"
+            @click="parentForms.push(emptyParent())">+ Add another parent</button>
+        </div>
 
-         
-          <div v-if="showParent2" class="portal-span-full">
-            <h4 class="text-lg font-medium mt-6 mb-4 portal-span-full">Parent 2 Details</h4>
-            <div class="portal-form-grid grid gap-4 portal-span-full">
-              <div>
-                <label class="block text-sm font-medium text-gray-600 mb-1">First Name</label>
-                <input v-model="form.parent2.first_name" class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"/>
-              </div>
-              <div>
-                <label class="block text-sm font-medium text-gray-600 mb-1">Last Name</label>
-                <input v-model="form.parent2.last_name" class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"/>
-              </div>
-              <div>
-                <label class="block text-sm font-medium text-gray-600 mb-1">Email</label>
-                <input v-model="form.parent2.email" type="email" class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"/>
-              </div>
-              <div>
-                <label class="block text-sm font-medium text-gray-600 mb-1">Phone</label>
-                <input v-model="form.parent2.phone" class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"/>
-              </div>
-              <div>
-                <label class="block text-sm font-medium text-gray-600 mb-1">Relationship</label>
-                <select v-model="form.parent2.relationship" class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400">
-                  <option value="">Select Relationship</option>
-                  <option value="Father">Father</option>
-                  <option value="Mother">Mother</option>
-                  <option value="Guardian">Guardian</option>
-                </select>
-              </div>
-              <div class="portal-span-full">
-                <label class="block text-sm font-medium text-gray-600 mb-1">Address</label>
-                <textarea v-model="form.parent2.address" rows="2" class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"></textarea>
-              </div>
-            </div>
-          </div>
-
-          <div v-if="!showParent2" class="portal-span-full mt-4">
-            <button type="button" @click="showParent2 = true" class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700">
-              Add Another Parent
-            </button>
-          </div>
-
-          
           <div class="portal-span-full flex justify-end gap-3 mt-4">
             <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
               Save
@@ -400,6 +332,8 @@ import { ref, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useToast } from 'vue-toastification'
 import studentsApi from '../api/Students.js'
+import ParentEditor from './parents/ParentEditor.vue'
+import { emptyParent, parentPayloads } from '../utils/parentRegistration.js'
 import { fetchClassLevels } from "@/api/classes.js"
 import { fetchTransportRoutes } from "@/api/transport.js"
 import { getErrorMessage } from '@/utils/apiError.js'
@@ -411,7 +345,7 @@ const toast = useToast()
 const transportRoutes = ref([])
 const student = ref(null)
 const editMode = ref(false)
-const showParent2 = ref(false)
+const parentForms = ref([emptyParent()])
 
 /**
  * Class & Stream state
@@ -441,24 +375,7 @@ const form = ref({
   transport_route: '',
   transport_trip_type: 'ROUND_TRIP',
 
-  parent1: {
-    first_name: '',
-    last_name: '',
-    email: '',
-    phone: '',
-    relationship: '',
-    address: '',
-    id: null
-  },
-  parent2: {
-    first_name: '',
-    last_name: '',
-    email: '',
-    phone: '',
-    relationship: '',
-    address: '',
-    id: null
-  },
+
 })
 
 function resolveClassLevelId(value) {
@@ -555,13 +472,10 @@ onMounted(async () => {
       transport_route: transport?.route || '',
       transport_trip_type: transport?.trip_type || 'ROUND_TRIP',
 
-      parent1: s.parents?.[0] || {},
-      parent2: s.parents?.[1] || {},
+
     }
 
-    if (s.parents?.length > 1) {
-      showParent2.value = true
-    }
+    parentForms.value = (s.parents || []).map(parent => ({ ...parent }))
 
     const selectedClass = Array.isArray(classLevels.value)
       ? classLevels.value.find(c => Number(c.id) === Number(classLevelId))
@@ -574,6 +488,11 @@ onMounted(async () => {
     toast.error('Failed to load student data')
   }
 })
+function beginEdit() {
+  parentForms.value = (student.value.parents || []).map(parent => ({ ...parent }))
+  editMode.value = true
+}
+
 async function updateStudent() {
   try {
     const payload = {
@@ -581,13 +500,7 @@ async function updateStudent() {
       expected_enrollment_id: student.value.active_enrollment_id ?? null,
       ...(student.value.placement_revision ? { expected_placement_revision: student.value.placement_revision } : {}),
 
-      parent1: form.value.parent1.first_name
-        ? form.value.parent1
-        : undefined,
-
-      parent2: showParent2.value && form.value.parent2.first_name
-        ? form.value.parent2
-        : undefined,
+      parents: parentPayloads(parentForms.value),
     }
 
     if (!payload.class_level) delete payload.class_level
@@ -600,6 +513,7 @@ async function updateStudent() {
     editMode.value = false
 
     student.value = await studentsApi.get(student.value.id)
+    parentForms.value = (student.value.parents || []).map(parent => ({ ...parent }))
 
   } catch (error) {
     console.error(error)

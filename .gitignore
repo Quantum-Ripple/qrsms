@@ -29,4 +29,6 @@ tests/responsive/artifacts/
 !tests/lifecycle/*.mjs
 !tests/school-context/*.mjs
 !tests/finance/payment-proof.test.mjs
+!tests/finance/expenditure.test.mjs
+!tests/finance/expenditure.browser.mjs
 tests/lifecycle/artifacts/

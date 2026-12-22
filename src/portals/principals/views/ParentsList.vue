@@ -82,6 +82,7 @@
 
               <td class="py-3 px-4 border-b font-medium text-gray-800">
                 {{ parent.full_name }}
+                <span class="block text-xs font-normal" :class="parent.effective_is_active ? 'text-green-700' : 'text-red-700'">{{ parent.effective_is_active ? 'Active parent' : 'Inactive parent' }}</span>
               </td>
 
               <td class="py-3 px-4 border-b">
@@ -97,7 +98,7 @@
               </td>
 
               <td class="py-3 px-4 border-b">
-                {{ parent.students?.length || 0 }}
+                {{ parent.total_students ?? parent.students?.length ?? 0 }} total / {{ parent.active_students ?? 0 }} active
               </td>
 
               <td class="py-3 px-4 border-b">
@@ -106,7 +107,7 @@
                   v-if="parent.user"
                   class="text-green-700 bg-green-100 px-2 py-1 rounded-md text-xs font-medium"
                 >
-                  Active
+                  Account exists
                 </span>
 
                 <span
@@ -176,6 +177,7 @@
 
             <h3 class="font-semibold text-gray-800">
               {{ parent.full_name }}
+                <span class="block text-xs font-normal" :class="parent.effective_is_active ? 'text-green-700' : 'text-red-700'">{{ parent.effective_is_active ? 'Active parent' : 'Inactive parent' }}</span>
             </h3>
 
             <span
@@ -201,7 +203,7 @@
 
             <p>
               <strong>Students:</strong>
-              {{ parent.students?.length || 0 }}
+              {{ parent.total_students ?? parent.students?.length ?? 0 }} total / {{ parent.active_students ?? 0 }} active
             </p>
 
             <p>
@@ -211,7 +213,7 @@
                 v-if="parent.user"
                 class="text-green-700 font-medium"
               >
-                Active
+                Account exists
               </span>
 
               <span

@@ -336,69 +336,12 @@
   </div>
 </div>
 
-        <!-- PARENT 1 -->
-        <div class="border rounded-xl p-6 bg-gray-50">
-          <h4 class="text-md font-semibold mb-5 text-gray-700">
-            Parent 1 Details
-          </h4>
-
-          <div class="portal-form-grid grid gap-6">
-
-            <input v-model="form.parent1.first_name" placeholder="First Name" class="field" />
-            <input v-model="form.parent1.last_name" placeholder="Last Name" class="field" />
-            <input v-model="form.parent1.email" placeholder="Email" type="email" class="field" />
-            <input v-model="form.parent1.phone" placeholder="Phone" type="tel" class="field" />
-
-            <select v-model="form.parent1.relationship" class="field">
-              <option value="">Relationship</option>
-              <option value="Father">Father</option>
-              <option value="Mother">Mother</option>
-              <option value="Guardian">Guardian</option>
-            </select>
-
-            <input v-model="form.parent1.password" placeholder="Password" type="password" class="field" />
-
-            <textarea v-model="form.parent1.address" rows="2" placeholder="Address"
-              class="field portal-span-full"></textarea>
-
-          </div>
-        </div>
-
-        <!-- PARENT 2 -->
-        <div v-if="showParent2" class="border rounded-xl p-6 bg-gray-50">
-          <h4 class="text-md font-semibold mb-5 text-gray-700">
-            Parent 2 Details
-          </h4>
-
-          <div class="portal-form-grid grid gap-6">
-
-            <input v-model="form.parent2.first_name" placeholder="First Name" class="field" />
-            <input v-model="form.parent2.last_name" placeholder="Last Name" class="field" />
-            <input v-model="form.parent2.email" placeholder="Email" type="email" class="field" />
-            <input v-model="form.parent2.phone" placeholder="Phone" type="tel" class="field" />
-
-            <select v-model="form.parent2.relationship" class="field">
-              <option value="">Relationship</option>
-              <option value="Father">Father</option>
-              <option value="Mother">Mother</option>
-              <option value="Guardian">Guardian</option>
-            </select>
-
-            <textarea v-model="form.parent2.address" rows="2" placeholder="Address"
-              class="field portal-span-full"></textarea>
-
-          </div>
-        </div>
-
-        <!-- ADD PARENT -->
-        <div v-if="!showParent2">
-          <button
-            type="button"
-            @click="showParent2 = true"
-            class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition"
-          >
-            + Add Another Parent
-          </button>
+        <div class="portal-span-full space-y-4">
+          <ParentEditor v-for="(parent, index) in parentForms" :key="index"
+            v-model="parentForms[index]" :label="`Parent ${index + 1} details`"
+            @remove="parentForms.splice(index, 1)" />
+          <button type="button" class="px-4 py-2 bg-green-600 text-white rounded-lg"
+            @click="parentForms.push(emptyParent())">+ Add another parent</button>
         </div>
 
         <!-- ACTIONS -->
@@ -431,6 +374,8 @@ import { useRouter } from 'vue-router'
 import { useToast } from 'vue-toastification'
 
 import studentsApi from '../api/Students.js'
+import ParentEditor from './parents/ParentEditor.vue'
+import { emptyParent, parentPayloads } from '../utils/parentRegistration.js'
 import { onMounted, ref, watch } from "vue"
 import { fetchClassLevels } from "@/api/classes.js"
 import { fetchNextAdmissionNumber } from "../api/Students.js"
@@ -445,7 +390,7 @@ const transportRoutes = ref([])
 
 const router = useRouter()
 const toast = useToast()
-const showParent2 = ref(false)
+const parentForms = ref([emptyParent()])
 
 const classLevels = ref([])
 const selectedClassLevel = ref("")
@@ -485,8 +430,6 @@ const form = ref({
   transport_route: null,
   transport_trip_type: 'ROUND_TRIP',
 
-  parent1: { first_name:'', last_name:'', email:'', phone:'', relationship:'', password:'', address:'' },
-  parent2: { first_name:'', last_name:'', email:'', phone:'', relationship:'', password:'None', address:'' },
 })
 
 async function refreshAdmissionNumber() {
@@ -510,15 +453,7 @@ async function createStudent() {
     const payload = {
       ...form.value,
 
-      parent1: form.value.parent1.first_name
-        ? form.value.parent1
-        : undefined,
-
-      parent2:
-        showParent2.value &&
-        form.value.parent2.first_name
-          ? form.value.parent2
-          : undefined,
+      parents: parentPayloads(parentForms.value),
 
       admission_charges: selectedAdmissionCharges.value,
 

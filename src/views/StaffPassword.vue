@@ -44,7 +44,7 @@ let codeDeadline = 0
 let disposed = false
 
 const pageTitle = computed(() => {
-  if (step.value === 1) return 'Forgot password?'
+  if (step.value === 1) return 'Set or forgot password?'
   if (step.value === 2) return 'Verify your identity'
   return 'Set new password'
 })
@@ -276,7 +276,7 @@ async function resendOTP() {
     applyChallenge(response)
 
     otp.value = ''
-    success.value = 'If your account is eligible, a new code will arrive shortly.'
+    success.value = 'If your account is eligible, a new code will arrive shortly. Use only the latest code.'
 
     await nextTick()
     focusOTP()
