@@ -23,12 +23,19 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-*.mjs
-*.txt
-tests/responsive/artifacts/
-!tests/lifecycle/*.mjs
-!tests/school-context/*.mjs
-!tests/finance/payment-proof.test.mjs
-!tests/finance/expenditure.test.mjs
-!tests/finance/expenditure.browser.mjs
-tests/lifecycle/artifacts/
+
+# Local secrets; tracked Vite API URL configurations remain versioned.
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# Generated evidence and temporary diagnostics.
+/investigations/
+/tests/**/artifacts/
+/test-results/
+/playwright-report/
+/diagnostic-output/
+/coverage/
+/docs/responsive-ui-report.md
+/IMPLEMENTATION_REPORT*.md
